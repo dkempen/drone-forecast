@@ -7,5 +7,7 @@
   "files.insertFinalNewline": true,
   "prettier.printWidth": 120,
   "prettier.singleQuote": true,
-  "editor.tabSize": 2
+  "editor.tabSize": 2,
+  "angular-cli.module.enabled": false,
+  "angular-cli.directive.enabled": true
 }

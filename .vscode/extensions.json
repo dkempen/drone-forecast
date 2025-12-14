@@ -1,6 +1,7 @@
 {
   "recommendations": [
-    "angular.ng-template", // Angular
+    "angular.ng-template", // Angular language
+    "segerdekort.angular-cli", // Angular CLI
     "esbenp.prettier-vscode", // Formatting
     "dbaeumer.vscode-eslint", // Linting
     "streetsidesoftware.code-spell-checker", // Spell checking
