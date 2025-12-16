@@ -1,0 +1,19 @@
+<div class="container mb-3">
+  <button
+    type="button"
+    class="btn text-center w-100"
+    [class.btn-success]="summary() == type.Safe"
+    [class.btn-warning]="summary() == type.Caution"
+    [class.btn-danger]="summary() == type.Dangerous"
+  >
+    <h3>
+      <i
+        class="bi pe-2"
+        [class.bi-hand-thumbs-up]="summary() == type.Safe"
+        [class.bi-exclamation-triangle]="summary() == type.Caution"
+        [class.bi-x-octagon]="summary() == type.Dangerous"
+      ></i>
+      <span>{{ summary() }}</span>
+    </h3>
+  </button>
+</div>

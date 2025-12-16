@@ -1,0 +1,21 @@
+@import 'bootstrap/scss/functions';
+
+$body-bg: #e7e7e7;
+$body-bg-dark: #161616;
+
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/mixins';
+
+$theme-colors-custom-btn-dark-colors: (
+  'success': #0b7e27,
+  'warning': #c24e00,
+  'danger': #a10a19,
+);
+
+@each $color, $value in $theme-colors-custom-btn-dark-colors {
+  @include color-mode(dark) {
+    .btn-#{$color} {
+      @include button-variant($value, $value);
+    }
+  }
+}

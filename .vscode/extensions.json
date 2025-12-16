@@ -2,6 +2,7 @@
   "recommendations": [
     "angular.ng-template", // Angular language
     "segerdekort.angular-cli", // Angular CLI
+    "hossaini.bootstrap-intellisense", // Bootstrap IntelliSense
     "esbenp.prettier-vscode", // Formatting
     "dbaeumer.vscode-eslint", // Linting
     "streetsidesoftware.code-spell-checker", // Spell checking

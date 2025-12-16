@@ -1,0 +1,11 @@
+<app-forecast-card [data]="data()" [class.placeholder-glow]="value() === null">
+  <p class="mb-0">
+    @if (value() !== null) {
+    <span class="fs-2 fw-bold">{{ weatherCode[value()!] }}</span>
+    } @else {
+    <span class="placeholder-glow placeholder fs-2 w-50">​</span>
+    } @if (data().unit) {
+    <span class="ms-1">{{ data().unit }}</span>
+    }
+  </p>
+</app-forecast-card>
