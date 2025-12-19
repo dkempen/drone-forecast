@@ -4,6 +4,7 @@
   [class.btn-success]="data().conclusion == type.Safe"
   [class.btn-warning]="data().conclusion == type.Caution"
   [class.btn-danger]="data().conclusion == type.Dangerous"
+  [class.placeholder-glow]="value() === null"
 >
   <h3>
     <i class="bi pe-2" [class]="data().icon"></i>

@@ -3,16 +3,16 @@ import { ForecastValueBaseComponent } from '../components/forecast-value-base/fo
 import { WeatherCode } from './weather';
 
 export interface Forecast {
-  weather: WeatherCode;
+  weatherCode: WeatherCode;
+  sun: Sun;
   isDay: boolean;
-  precipitation: number;
-  cloudCover: number;
-  visibility: number;
   temperature: HeightValue;
+  precipitationProbability: number;
   windSpeed: HeightValue;
   windGusts: number;
   windDirection: HeightValue;
-  sun: Sun;
+  cloudCover: number;
+  visibility: number;
 }
 
 export interface HeightValue {
@@ -37,9 +37,14 @@ export interface ForecastData<TValue> {
 
 export enum ForecastType {
   Conditions = 'Conditions',
+  Sun = 'Sun',
   WindSpeed = 'Wind speed',
   WindGusts = 'Wind gusts',
   Precipitation = 'Precipitation',
+  CloudCover = 'Cloud cover',
+  Visibility = 'Visibility',
+  Temperature = 'Temperature',
+  WindDirection = 'Wind direction',
 }
 
 export enum Conclusion {
@@ -54,4 +59,5 @@ export enum Unit {
   KilometersPerHour = 'km/h',
   Kilometers = 'km',
   Percent = '%',
+  Degrees = '°',
 }

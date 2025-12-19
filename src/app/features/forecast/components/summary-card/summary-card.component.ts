@@ -9,7 +9,7 @@ import { ForecastService } from '../../services/forecast/forecast.service';
   styleUrl: './summary-card.component.scss',
 })
 export class SummaryCardComponent {
-  protected summary = computed(() => {
+  protected readonly summary = computed(() => {
     const type = Object.values(Conclusion);
     return this.forecastService
       .cards()
@@ -18,7 +18,7 @@ export class SummaryCardComponent {
         return type.indexOf(b) - type.indexOf(a);
       })[0];
   });
-  protected type = Conclusion;
+  protected readonly type = Conclusion;
 
   private readonly forecastService = inject(ForecastService);
 }

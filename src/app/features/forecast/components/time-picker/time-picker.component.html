@@ -1,0 +1,15 @@
+<div class="container mt-2">
+  <ngx-slider #hours [value]="hour()" (valueChange)="hour.set($event)" [options]="sliderOptions"></ngx-slider>
+
+  <div class="row g-2">
+    @for (day of days(); track day; let i = $index) {
+    <div class="col">
+      <input type="radio" class="btn-check" name="options" [id]="'day-' + i" [value]="day" autocomplete="off" />
+      <label class="btn btn-success w-100 text-center" [for]="'day-' + i">
+        {{ day | date : 'EE' }}
+        {{ day | date : 'd MMM' }}
+      </label>
+    </div>
+    }
+  </div>
+</div>

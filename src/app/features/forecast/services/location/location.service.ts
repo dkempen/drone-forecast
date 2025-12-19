@@ -7,9 +7,6 @@ import { UserLocation } from '../../models/location';
 export class LocationService {
   public readonly currentLocation = signal<UserLocation | null>(null);
 
-  private readonly MIN_DELTA_DEGREES = 0.01; // ≈ 1 km
-  private readonly MAX_LOCATION_AGE_MS = 5 * 60 * 1000; // 5 minutes
-
   constructor() {
     this.startWatchingLocation();
   }
@@ -22,30 +19,22 @@ export class LocationService {
 
     navigator.geolocation.watchPosition(
       (position: GeolocationPosition) => {
+        // Round to 0.01° ≈ 1 km
         const next: UserLocation = {
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
+          latitude: Number(position.coords.latitude.toFixed(2)),
+          longitude: Number(position.coords.longitude.toFixed(2)),
         };
 
         const previous = this.currentLocation();
 
-        if (
-          !previous ||
-          Math.abs(previous.latitude - next.latitude) > this.MIN_DELTA_DEGREES ||
-          Math.abs(previous.longitude - next.longitude) > this.MIN_DELTA_DEGREES
-        ) {
-          // Only set on significant location change
+        if (!previous) {
+          // Only update on significant location change
           this.currentLocation.set(next);
-          console.log('Current location', next);
+          // console.log('Current location', next);
         }
       },
-      (error) => {
-        console.log('Current location error', error);
-      },
-      {
-        enableHighAccuracy: false,
-        maximumAge: this.MAX_LOCATION_AGE_MS,
-      }
+      (error) => console.log('Current location error', error),
+      { maximumAge: 5 * 60 * 1000 }
     );
   }
 }

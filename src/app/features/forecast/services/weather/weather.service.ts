@@ -12,35 +12,39 @@ export class WeatherService {
   private readonly timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   public readonly weather = httpResource<Weather>(
-    () => ({
-      url: 'https://api.open-meteo.com/v1/forecast',
-      params: {
-        latitude: this.location()!.latitude,
-        longitude: this.location()!.longitude,
-        timezone: this.timezone,
-        temperature_unit: 'celsius',
-        windspeed_unit: 'kmh',
-        hourly: [
-          'precipitation_probability',
-          'weathercode',
-          'is_day',
-          'cloudcover',
-          'visibility',
-          'temperature_2m',
-          'temperature_80m',
-          'temperature_120m',
-          'windspeed_10m',
-          'windspeed_80m',
-          'windspeed_120m',
-          'winddirection_10m',
-          'winddirection_80m',
-          'winddirection_120m',
-          'windgusts_10m',
-        ].join(','),
-        daily: ['sunrise', 'sunset'].join(','),
-        models: 'best_match',
-      },
-    }),
+    () => {
+      if (!this.location()) return undefined;
+
+      return {
+        url: 'https://api.open-meteo.com/v1/forecast',
+        params: {
+          latitude: this.location()!.latitude,
+          longitude: this.location()!.longitude,
+          timezone: this.timezone,
+          temperature_unit: 'celsius',
+          windspeed_unit: 'kmh',
+          hourly: [
+            'precipitation_probability',
+            'weathercode',
+            'is_day',
+            'cloudcover',
+            'visibility',
+            'temperature_2m',
+            'temperature_80m',
+            'temperature_120m',
+            'windspeed_10m',
+            'windspeed_80m',
+            'windspeed_120m',
+            'winddirection_10m',
+            'winddirection_80m',
+            'winddirection_120m',
+            'windgusts_10m',
+          ].join(','),
+          daily: ['sunrise', 'sunset'].join(','),
+          models: 'best_match',
+        },
+      };
+    },
     { parse: (response: unknown): Weather => this.mapToWeather(response as WeatherResponse) }
   );
 

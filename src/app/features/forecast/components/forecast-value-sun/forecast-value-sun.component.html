@@ -1,0 +1,10 @@
+<app-forecast-card [data]="data()" [value]="value() === null">
+  <div class="d-flex flex-wrap justify-content-center fs-4 fw-bold">
+    @if (value() !== null) {
+    <span class="me-2"><i class="bi bi-sunrise"></i> {{ value()?.sunrise | date : 'H:mm' }}</span>
+    <span><i class="bi bi-sunset"></i> {{ value()?.sunset | date : 'H:mm' }}</span>
+    } @else {
+    <span class="placeholder-glow placeholder fs-2 w-50">​</span>
+    }
+  </div>
+</app-forecast-card>

@@ -1,0 +1,33 @@
+$bar-height: 1rem;
+$pointer-height: 2rem;
+$pointer-width: 0.5rem;
+
+::ng-deep ngx-slider {
+  height: $bar-height !important;
+  margin-bottom: calc($pointer-height - $bar-height) !important;
+
+  .ngx-slider-full-bar > .ngx-slider-bar {
+    height: $bar-height !important;
+    border-radius: var(--bs-border-radius);
+  }
+
+  .ngx-slider-pointer {
+    top: calc($bar-height / 2 - $pointer-height / 2) !important;
+    background: transparent !important;
+  }
+
+  .ngx-slider-pointer::after {
+    width: $pointer-width !important;
+    height: $pointer-height !important;
+    top: 0px !important;
+    left: 50% !important;
+    margin-left: calc($pointer-width / -2) !important;
+    background: #ffffff00 !important;
+    backdrop-filter: blur(1rem);
+  }
+
+  .ngx-slider-bubble {
+    bottom: calc($bar-height / 2 + $pointer-height / 2) !important;
+    color: var(--bs-emphasis-color) !important;
+  }
+}

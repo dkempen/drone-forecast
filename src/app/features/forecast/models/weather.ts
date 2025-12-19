@@ -27,7 +27,7 @@ export interface DailyWeather {
   sun: Sun;
 }
 
-export interface Sun {
+interface Sun {
   sunrise: Date[];
   sunset: Date[];
 }
