@@ -8,7 +8,7 @@ import { LocationService } from '../location/location.service';
   providedIn: 'root',
 })
 export class WeatherService {
-  private location = inject(LocationService).currentLocation;
+  private readonly location = inject(LocationService).currentLocation;
   private readonly timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   public readonly weather = httpResource<Weather>(
@@ -54,27 +54,15 @@ export class WeatherService {
 
     const hourly: HourlyWeather = {
       time: h.time.map((x) => new Date(x)),
-      precipitationProbability: h.precipitation_probability,
       weatherCode: h.weathercode,
-      isDay: h.is_day,
-      cloudCover: h.cloudcover,
-      visibility: h.visibility,
-      temperature: {
-        at10m: h.temperature_2m,
-        at80m: h.temperature_80m,
-        at120m: h.temperature_120m,
-      },
-      windSpeed: {
-        at10m: h.windspeed_10m,
-        at80m: h.windspeed_80m,
-        at120m: h.windspeed_120m,
-      },
-      windDirection: {
-        at10m: h.winddirection_10m,
-        at80m: h.winddirection_80m,
-        at120m: h.winddirection_120m,
-      },
+      isDay: h.is_day.map((x) => x === 1),
+      temperature: { at10m: h.temperature_2m, at80m: h.temperature_80m, at120m: h.temperature_120m },
+      precipitation: h.precipitation_probability,
+      windSpeed: { at10m: h.windspeed_10m, at80m: h.windspeed_80m, at120m: h.windspeed_120m },
+      windDirection: { at10m: h.winddirection_10m, at80m: h.winddirection_80m, at120m: h.winddirection_120m },
       windGusts: h.windgusts_10m,
+      cloudCover: h.cloudcover,
+      visibility: h.visibility.map((x) => x / 1000),
     };
 
     const daily: DailyWeather = {
@@ -108,7 +96,7 @@ interface HourlyResponse {
   time: string[];
   precipitation_probability: number[];
   weathercode: WeatherCode[];
-  is_day: boolean[];
+  is_day: number[];
   cloudcover: number[];
   visibility: number[];
   temperature_2m: number[];

@@ -7,7 +7,7 @@ export interface Forecast {
   sun: Sun;
   isDay: boolean;
   temperature: HeightValue;
-  precipitationProbability: number;
+  precipitation: number;
   windSpeed: HeightValue;
   windGusts: number;
   windDirection: HeightValue;
@@ -31,8 +31,7 @@ export interface ForecastData<TValue> {
   type: ForecastType;
   icon: string;
   unit?: Unit;
-  conclusion: Conclusion;
-  value: (forecast: Forecast) => TValue;
+  property: keyof Forecast;
 }
 
 export enum ForecastType {

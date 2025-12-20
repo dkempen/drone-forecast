@@ -1,9 +1,9 @@
-<app-forecast-card [data]="data()" [value]="value() === null">
+<app-forecast-card [data]="data()" [value]="value()">
   <p class="mb-0">
     @if (value()) {
-    <app-number-flow class="fs-2 fw-bold" [value]="round(value()?.at10m!)" c></app-number-flow>
+    <span class="fs-2 fw-bold">{{ round(value()!.at10m) }}</span>
     } @else {
-    <span class="placeholder-glow placeholder fs-2 w-25">​</span>
+    <span class="placeholder fs-2 w-25">​</span>
     } @if (data().unit) {
     <span class="ms-1">{{ data().unit }}</span>
     }

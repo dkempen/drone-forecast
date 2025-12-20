@@ -13,7 +13,7 @@ export class LocationService {
 
   private startWatchingLocation(): void {
     if (!navigator.geolocation) {
-      console.log('No current location available');
+      console.info('No current location available');
       return;
     }
 
@@ -27,13 +27,10 @@ export class LocationService {
 
         const previous = this.currentLocation();
 
-        if (!previous) {
-          // Only update on significant location change
-          this.currentLocation.set(next);
-          // console.log('Current location', next);
-        }
+        // Only update on significant location change
+        if (!previous) this.currentLocation.set(next);
       },
-      (error) => console.log('Current location error', error),
+      (error) => console.error('Current location error', error),
       { maximumAge: 5 * 60 * 1000 }
     );
   }

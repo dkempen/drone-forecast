@@ -5,15 +5,15 @@ export interface Weather {
 
 export interface HourlyWeather {
   time: Date[];
-  precipitationProbability: number[];
   weatherCode: WeatherCode[];
   isDay: boolean[];
-  cloudCover: number[];
-  visibility: number[];
   temperature: HeightValues;
+  precipitation: number[];
   windSpeed: HeightValues;
   windDirection: HeightValues;
   windGusts: number[];
+  cloudCover: number[];
+  visibility: number[];
 }
 
 export interface HeightValues {

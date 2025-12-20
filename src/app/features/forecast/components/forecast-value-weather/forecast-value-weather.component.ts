@@ -10,5 +10,5 @@ import { ForecastValueBaseComponent } from '../forecast-value-base/forecast-valu
   styleUrl: './forecast-value-weather.component.scss',
 })
 export class ForecastValueWeatherComponent extends ForecastValueBaseComponent<WeatherCode> {
-  protected weatherCode = WeatherCode;
+  protected readonly weatherCode = WeatherCode;
 }

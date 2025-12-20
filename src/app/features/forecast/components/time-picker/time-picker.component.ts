@@ -1,7 +1,7 @@
 import { NgxSliderModule, Options } from '@angular-slider/ngx-slider';
 import { DatePipe } from '@angular/common';
-import { Component, computed, effect, inject, Renderer2, viewChild } from '@angular/core';
-import { ForecastService } from '../../services/forecast/forecast.service';
+import { Component, computed, inject, signal } from '@angular/core';
+import { timer } from 'rxjs';
 import { TimeService } from '../../services/time/time.service';
 
 @Component({
@@ -12,10 +12,31 @@ import { TimeService } from '../../services/time/time.service';
 })
 export class TimePickerComponent {
   private readonly timeService = inject(TimeService);
-  private readonly forecast = inject(ForecastService).forecast;
   protected readonly hour = this.timeService.hourNumber;
-  protected readonly days = computed(() => {
-    const now = this.timeService.time();
+  protected readonly day = this.timeService.dayNumber;
+  protected readonly days = signal(this.getNextDays());
+  protected readonly colors: string[] = ['#0b7e27'];
+  protected readonly gradient = computed(() => this.generateGradient(this.colors));
+  protected readonly sliderOptions: Options = {
+    floor: 0,
+    ceil: 23,
+    step: 1,
+    animate: false,
+    hideLimitLabels: true,
+    translate: (x: number): string => `${x}H`,
+  };
+
+  constructor() {
+    const nextDay = new Date();
+    nextDay.setHours(0, 0, 0, 0);
+    const msUntilNextDay = nextDay.getTime() - new Date().getTime();
+    const dayInMs = 60 * 60 * 1000;
+    timer(msUntilNextDay, dayInMs).subscribe(() => this.days.set(this.getNextDays()));
+  }
+
+  private getNextDays() {
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
     const days: Date[] = [];
     for (let i = 0; i < 7; i++) {
       const d = new Date(now);
@@ -23,55 +44,6 @@ export class TimePickerComponent {
       days.push(d);
     }
     return days;
-  });
-
-  protected readonly sliderOptions: Options = {
-    floor: 0,
-    ceil: 23,
-    step: 1,
-    hideLimitLabels: true,
-    animate: false,
-    translate: (x: number): string => `${x}H`,
-  };
-
-  sliderRoot = viewChild('hours');
-
-  colors: string[] = [
-    '#0b7e27',
-    '#c24e00',
-    '#a10a19',
-    '#0b7e27',
-    '#c24e00',
-    '#a10a19',
-    '#0b7e27',
-    '#c24e00',
-    '#a10a19',
-    '#0b7e27',
-    '#c24e00',
-    '#a10a19',
-    '#0b7e27',
-    '#c24e00',
-    '#a10a19',
-    '#0b7e27',
-    '#c24e00',
-    '#a10a19',
-    '#0b7e27',
-    '#c24e00',
-    '#a10a19',
-    '#0b7e27',
-    '#c24e00',
-    '#a10a19',
-  ];
-
-  constructor(private renderer: Renderer2) {
-    effect(() => {
-      const element = (this.sliderRoot() as any).elementRef.nativeElement as HTMLElement;
-      if (!element) return;
-      const bar: HTMLElement | null = element.querySelector('.ngx-slider-full-bar > .ngx-slider-bar');
-      if (bar) {
-        this.renderer.setStyle(bar, 'background', this.generateGradient(this.colors));
-      }
-    });
   }
 
   private generateGradient(colors: string[], solidFraction: number = 0.25): string {

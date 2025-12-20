@@ -5,10 +5,12 @@ $pointer-width: 0.5rem;
 ::ng-deep ngx-slider {
   height: $bar-height !important;
   margin-bottom: calc($pointer-height - $bar-height) !important;
+  margin-top: calc($pointer-height - $bar-height / 2) !important;
 
   .ngx-slider-full-bar > .ngx-slider-bar {
     height: $bar-height !important;
     border-radius: var(--bs-border-radius);
+    background: var(--gradient);
   }
 
   .ngx-slider-pointer {

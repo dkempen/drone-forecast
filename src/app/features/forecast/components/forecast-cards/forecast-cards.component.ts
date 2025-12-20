@@ -9,5 +9,5 @@ import { ForecastService } from '../../services/forecast/forecast.service';
   styleUrl: './forecast-cards.component.scss',
 })
 export class ForecastCardsComponent {
-  protected cards = inject(ForecastService).cards;
+  protected readonly cards = inject(ForecastService).cards;
 }

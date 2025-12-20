@@ -1,12 +1,15 @@
-<div class="container mb-3">
+<div class="container">
   <button
     type="button"
     class="btn text-center w-100"
     [class.btn-success]="summary() == type.Safe"
     [class.btn-warning]="summary() == type.Caution"
     [class.btn-danger]="summary() == type.Dangerous"
+    [class.btn-secondary]="summary() == type.Unknown"
+    [class.placeholder-glow]="summary() === type.Unknown"
   >
-    <h3>
+    @if (summary() !== type.Unknown) {
+    <h3 class="mb-0">
       <i
         class="bi pe-2"
         [class.bi-hand-thumbs-up]="summary() == type.Safe"
@@ -15,5 +18,8 @@
       ></i>
       <span>{{ summary() }}</span>
     </h3>
+    } @else {
+    <h3 class="placeholder w-25 mb-0">​</h3>
+    }
   </button>
 </div>

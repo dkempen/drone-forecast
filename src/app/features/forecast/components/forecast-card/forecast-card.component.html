@@ -1,9 +1,10 @@
 <button
   type="button"
   class="btn text-center w-100"
-  [class.btn-success]="data().conclusion == type.Safe"
-  [class.btn-warning]="data().conclusion == type.Caution"
-  [class.btn-danger]="data().conclusion == type.Dangerous"
+  [class.btn-success]="conclusion() == type.Safe"
+  [class.btn-warning]="conclusion() == type.Caution"
+  [class.btn-danger]="conclusion() == type.Dangerous"
+  [class.btn-secondary]="conclusion() == type.Unknown"
   [class.placeholder-glow]="value() === null"
 >
   <h3>

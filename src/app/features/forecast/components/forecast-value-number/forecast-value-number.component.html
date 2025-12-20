@@ -1,7 +1,7 @@
-<app-forecast-card [data]="data()" [value]="value() === null">
+<app-forecast-card [data]="data()" [value]="value()">
   <p class="mb-0">
     @if (value() !== null) {
-    <app-number-flow class="fs-2 fw-bold" [value]="round(value()!)"></app-number-flow>
+    <span class="fs-2 fw-bold">{{ round(value()!) }}</span>
     } @else {
     <span class="placeholder fs-2 w-25">​</span>
     } @if (data().unit) {

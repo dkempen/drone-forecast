@@ -13,34 +13,34 @@ import { throttleTime } from 'rxjs';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class NumberFlowComponent {
-  public locales = input<string | string[]>();
-  public format = input<Format>();
-  public value = input.required<Value>();
-  public throttleTime = input<number>(250);
-  protected throttledValue = toSignal(
+  public readonly locales = input<string | string[]>();
+  public readonly format = input<Format>();
+  public readonly value = input.required<Value>();
+  public readonly throttleTime = input<number>(250);
+  protected readonly throttledValue = toSignal(
     toObservable(this.value).pipe(throttleTime(this.throttleTime(), undefined, { trailing: true })),
     { initialValue: 0 }
   );
-  public prefix = input<string>();
-  public suffix = input<string>();
-  public willChange = input<boolean>(false);
-  public transformTiming = input(NumberFlowLite.defaultProps.transformTiming);
-  public spinTiming = input(NumberFlowLite.defaultProps.spinTiming);
-  public opacityTiming = input(NumberFlowLite.defaultProps.opacityTiming);
-  public animated = input(NumberFlowLite.defaultProps.animated);
-  public respectMotionPreference = input(NumberFlowLite.defaultProps.respectMotionPreference);
-  public trend = input(NumberFlowLite.defaultProps.trend);
-  public digits = input(NumberFlowLite.defaultProps.digits);
-  public plugins = input([continuous]);
+  public readonly prefix = input<string>();
+  public readonly suffix = input<string>();
+  public readonly willChange = input<boolean>(false);
+  public readonly transformTiming = input(NumberFlowLite.defaultProps.transformTiming);
+  public readonly spinTiming = input(NumberFlowLite.defaultProps.spinTiming);
+  public readonly opacityTiming = input(NumberFlowLite.defaultProps.opacityTiming);
+  public readonly animated = input(NumberFlowLite.defaultProps.animated);
+  public readonly respectMotionPreference = input(NumberFlowLite.defaultProps.respectMotionPreference);
+  public readonly trend = input(NumberFlowLite.defaultProps.trend);
+  public readonly digits = input(NumberFlowLite.defaultProps.digits);
+  public readonly plugins = input([continuous]);
 
-  public animationsstart = output();
-  public animationsfinish = output();
+  public readonly animationsStart = output();
+  public readonly animationsFinish = output();
 
-  public formatter = computed(() => new Intl.NumberFormat(this.locales(), this.format()));
-  public data = computed<Data>(() =>
+  protected readonly formatter = computed(() => new Intl.NumberFormat(this.locales(), this.format()));
+  protected readonly data = computed<Data>(() =>
     formatToData(this.throttledValue(), this.formatter(), this.prefix(), this.suffix())
   );
-  public innerHtml = computed(() =>
+  protected readonly innerHtml = computed(() =>
     renderInnerHTML(this.throttledValue(), {
       locales: this.locales(),
       format: this.format(),
@@ -48,5 +48,5 @@ export class NumberFlowComponent {
       numberSuffix: this.suffix(),
     })
   );
-  public isBrowser = isPlatformServer(inject(PLATFORM_ID));
+  protected readonly isBrowser = isPlatformServer(inject(PLATFORM_ID));
 }

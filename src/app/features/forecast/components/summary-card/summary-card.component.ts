@@ -1,6 +1,6 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Conclusion } from '../../models/forecast';
-import { ForecastService } from '../../services/forecast/forecast.service';
+import { LimitsService } from '../../services/limits/limits.service';
 
 @Component({
   selector: 'app-summary-card',
@@ -9,16 +9,6 @@ import { ForecastService } from '../../services/forecast/forecast.service';
   styleUrl: './summary-card.component.scss',
 })
 export class SummaryCardComponent {
-  protected readonly summary = computed(() => {
-    const type = Object.values(Conclusion);
-    return this.forecastService
-      .cards()
-      ?.map((x) => x.conclusion)
-      .sort((a, b) => {
-        return type.indexOf(b) - type.indexOf(a);
-      })[0];
-  });
+  protected readonly summary = inject(LimitsService).summaryConclusion;
   protected readonly type = Conclusion;
-
-  private readonly forecastService = inject(ForecastService);
 }

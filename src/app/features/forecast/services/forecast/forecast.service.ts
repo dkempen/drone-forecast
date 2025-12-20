@@ -1,9 +1,10 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { ForecastValueDirectionComponent } from '../../components/forecast-value-direction/forecast-value-direction.component';
 import { ForecastValueHeightComponent } from '../../components/forecast-value-height/forecast-value-height.component';
 import { ForecastValueNumberComponent } from '../../components/forecast-value-number/forecast-value-number.component';
 import { ForecastValueSunComponent } from '../../components/forecast-value-sun/forecast-value-sun.component';
 import { ForecastValueWeatherComponent } from '../../components/forecast-value-weather/forecast-value-weather.component';
-import { Conclusion, Forecast, ForecastData, ForecastType, Unit } from '../../models/forecast';
+import { Forecast, ForecastData, ForecastType, Unit } from '../../models/forecast';
 import { DailyWeather, HourlyWeather } from '../../models/weather';
 import { TimeService } from '../time/time.service';
 import { WeatherService } from '../weather/weather.service';
@@ -72,71 +73,62 @@ export class ForecastService {
         component: ForecastValueWeatherComponent,
         type: ForecastType.Conditions,
         icon: 'bi-cloud-sun',
-        value: (forecast: Forecast) => forecast.weatherCode,
-        conclusion: Conclusion.Safe,
+        property: 'weatherCode',
       },
       {
         component: ForecastValueSunComponent,
         type: ForecastType.Sun,
         icon: 'bi-sun',
-        value: (forecast: Forecast) => forecast.sun,
-        conclusion: Conclusion.Safe,
+        property: 'sun',
       },
       {
         component: ForecastValueHeightComponent,
         type: ForecastType.Temperature,
         icon: 'bi-thermometer-half',
-        value: (forecast: Forecast) => forecast.temperature,
         unit: Unit.DegreesCelsius,
-        conclusion: Conclusion.Safe,
+        property: 'temperature',
       },
       {
         component: ForecastValueNumberComponent,
         type: ForecastType.Precipitation,
         icon: 'bi-cloud-rain',
-        value: (forecast: Forecast) => forecast.precipitationProbability,
         unit: Unit.Percent,
-        conclusion: Conclusion.Safe,
+        property: 'precipitation',
       },
       {
         component: ForecastValueHeightComponent,
         type: ForecastType.WindSpeed,
         icon: 'bi-wind',
-        value: (forecast: Forecast) => forecast.windSpeed,
         unit: Unit.KilometersPerHour,
-        conclusion: Conclusion.Caution,
+        property: 'windSpeed',
       },
       {
         component: ForecastValueNumberComponent,
         type: ForecastType.WindGusts,
         icon: 'bi-wind',
-        value: (forecast: Forecast) => forecast.windGusts,
         unit: Unit.KilometersPerHour,
-        conclusion: Conclusion.Dangerous,
+        property: 'windGusts',
       },
       {
-        component: ForecastValueHeightComponent,
+        component: ForecastValueDirectionComponent,
         type: ForecastType.WindDirection,
         icon: 'bi-compass',
-        value: (forecast: Forecast) => forecast.windDirection,
         unit: Unit.Degrees,
-        conclusion: Conclusion.Safe,
+        property: 'windDirection',
       },
       {
         component: ForecastValueNumberComponent,
         type: ForecastType.CloudCover,
         icon: 'bi-clouds',
-        value: (forecast: Forecast) => forecast.cloudCover,
         unit: Unit.Percent,
-        conclusion: Conclusion.Safe,
+        property: 'cloudCover',
       },
       {
         component: ForecastValueNumberComponent,
         type: ForecastType.Visibility,
         icon: 'bi-eye',
-        value: (forecast: Forecast) => forecast.visibility / 1000,
         unit: Unit.Kilometers,
-        conclusion: Conclusion.Safe,
+        property: 'visibility',
       },
     ];
   }
