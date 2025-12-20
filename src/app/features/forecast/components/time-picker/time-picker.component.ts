@@ -2,6 +2,8 @@ import { NgxSliderModule, Options } from '@angular-slider/ngx-slider';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { timer } from 'rxjs';
+import { Conclusion } from '../../models/forecast';
+import { ForecastService } from '../../services/forecast/forecast.service';
 import { TimeService } from '../../services/time/time.service';
 
 @Component({
@@ -11,19 +13,40 @@ import { TimeService } from '../../services/time/time.service';
   styleUrl: './time-picker.component.scss',
 })
 export class TimePickerComponent {
-  private readonly timeService = inject(TimeService);
-  protected readonly hour = this.timeService.hourNumber;
-  protected readonly day = this.timeService.dayNumber;
+  private readonly forecastService = inject(ForecastService);
+  protected readonly hourlyConclusions = this.forecastService.hourlyConclusions;
+  protected readonly hour = inject(TimeService).hourNumber;
+  protected readonly day = inject(TimeService).dayNumber;
   protected readonly days = signal(this.getNextDays());
-  protected readonly colors: string[] = ['#0b7e27'];
-  protected readonly gradient = computed(() => this.generateGradient(this.colors));
+  protected readonly gradient = computed(() => {
+    const gradients = this.gradients();
+    if (!gradients) return null;
+    return gradients[this.day()];
+  });
+  protected readonly gradients = computed(() => {
+    const hourlyConclusions = this.hourlyConclusions();
+    if (!hourlyConclusions) return null;
+
+    const gradients = [];
+    for (let i = 0; i < 7; i++) {
+      const dateConclusions = this.forecastService.getHourlyForDay(hourlyConclusions, i);
+      const colors = Object.values(dateConclusions).map((c) => this.conclusionColors[c]);
+      gradients.push(this.generateGradient(colors));
+    }
+
+    return gradients;
+  });
   protected readonly sliderOptions: Options = {
-    floor: 0,
     ceil: 23,
-    step: 1,
     animate: false,
     hideLimitLabels: true,
     translate: (x: number): string => `${x}H`,
+  };
+  private readonly conclusionColors: { [key in Conclusion]: string } = {
+    [Conclusion.Safe]: 'success',
+    [Conclusion.Caution]: 'warning',
+    [Conclusion.Dangerous]: 'danger',
+    [Conclusion.Unknown]: 'secondary',
   };
 
   constructor() {
@@ -49,29 +72,33 @@ export class TimePickerComponent {
   private generateGradient(colors: string[], solidFraction: number = 0.25): string {
     if (colors.length < 2) return colors[0] || '';
 
-    const stops: string[] = [];
+    type GradientStop = { color: string; position: number };
+    const stops: GradientStop[] = [];
     const step = 100 / (colors.length - 1);
 
     for (let i = 0; i < colors.length; i++) {
       const position = step * i;
-
       if (i < colors.length - 1) {
         const solidEnd = position + step * solidFraction;
         const transitionEnd = position + step;
-
-        // solid part
-        stops.push(`${colors[i]} ${position}%`);
-        stops.push(`${colors[i]} ${solidEnd}%`);
-
-        // transition part
-        stops.push(`${colors[i + 1]} ${transitionEnd}%`);
+        stops.push({ color: colors[i], position });
+        stops.push({ color: colors[i], position: solidEnd });
+        stops.push({ color: colors[i + 1], position: transitionEnd });
       } else {
-        // last color
-        stops.push(`${colors[i]} ${position}%`);
-        stops.push(`${colors[i]} 100%`);
+        stops.push({ color: colors[i], position });
+        stops.push({ color: colors[i], position: 100 });
       }
     }
 
-    return `linear-gradient(to right, ${stops.join(', ')})`;
+    // Optimization: remove stops surrounded by the same color
+    const optimizedStops = stops.filter((stop, i, arr) => {
+      const prev = arr[i - 1]?.color;
+      const next = arr[i + 1]?.color;
+      return !(prev === stop.color && next === stop.color);
+    });
+
+    return `linear-gradient(to right, ${optimizedStops
+      .map((stop) => `var(--bs-${stop.color}) ${stop.position.toFixed(2)}%`)
+      .join(', ')})`;
   }
 }

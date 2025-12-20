@@ -33,3 +33,18 @@ $pointer-width: 0.5rem;
     color: var(--bs-emphasis-color) !important;
   }
 }
+
+label {
+  background: var(--gradient);
+  background-color: rgba(0, 0, 0, 0) !important;
+  background-blend-mode: multiply;
+  transition: none;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.1) !important;
+  }
+}
+
+input:checked + label {
+  background: color-mix(in srgb, var(--bs-primary) 90%, black 10%) !important;
+}

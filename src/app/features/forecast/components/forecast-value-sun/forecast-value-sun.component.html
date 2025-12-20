@@ -1,8 +1,8 @@
-<app-forecast-card [data]="data()" [value]="value()">
+<app-forecast-card [card]="card()" [forecast]="forecast()">
   <div class="d-flex flex-wrap justify-content-center fs-4 fw-bold">
-    @if (value() !== null) {
-    <span class="me-2"><i class="bi bi-sunrise"></i> {{ value()?.sunrise | date : 'H:mm' }}</span>
-    <span><i class="bi bi-sunset"></i> {{ value()?.sunset | date : 'H:mm' }}</span>
+    @if (forecast() !== null) {
+    <span class="me-2"><i class="bi bi-sunrise"></i> {{ forecast()!.value.rise | date : 'H:mm' }}</span>
+    <span><i class="bi bi-sunset"></i> {{ forecast()!.value.set | date : 'H:mm' }}</span>
     } @else {
     <span class="placeholder fs-2 w-50">​</span>
     }

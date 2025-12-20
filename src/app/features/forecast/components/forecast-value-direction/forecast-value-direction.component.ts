@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { HeightValue } from '../../models/forecast';
+import { Height } from '../../models/forecast';
 import { ForecastCardComponent } from '../forecast-card/forecast-card.component';
 import { ForecastValueBaseComponent } from '../forecast-value-base/forecast-value-base.component';
 
@@ -9,7 +9,7 @@ import { ForecastValueBaseComponent } from '../forecast-value-base/forecast-valu
   templateUrl: './forecast-value-direction.component.html',
   styleUrl: './forecast-value-direction.component.scss',
 })
-export class ForecastValueDirectionComponent extends ForecastValueBaseComponent<HeightValue> {
+export class ForecastValueDirectionComponent extends ForecastValueBaseComponent<Height> {
   protected degreesToCompass(degrees: number): string {
     const directions = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
     const sectorSize = 360 / directions.length;

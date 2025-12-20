@@ -1,4 +1,3 @@
-import { Conclusion } from './forecast';
 import { WeatherCode } from './weather';
 
 export interface Limits {
@@ -17,15 +16,4 @@ export interface Limit<TValue = number> {
   cautionLower?: TValue;
   danger?: TValue;
   dangerLower?: TValue;
-}
-
-export interface Conclusions {
-  weatherCode: Conclusion;
-  isDay: Conclusion;
-  temperature: Conclusion;
-  precipitation: Conclusion;
-  windSpeed: Conclusion;
-  windGusts: Conclusion;
-  cloudCover: Conclusion;
-  visibility: Conclusion;
 }

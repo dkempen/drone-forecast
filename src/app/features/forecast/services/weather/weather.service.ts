@@ -1,7 +1,7 @@
 // spell-checker: disable
 import { httpResource } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { DailyWeather, HourlyWeather, Weather, WeatherCode } from '../../models/weather';
+import { Weather, WeatherCode } from '../../models/weather';
 import { LocationService } from '../location/location.service';
 
 @Injectable({
@@ -52,9 +52,10 @@ export class WeatherService {
     const h = forecast.hourly;
     const d = forecast.daily;
 
-    const hourly: HourlyWeather = {
+    return {
       time: h.time.map((x) => new Date(x)),
       weatherCode: h.weathercode,
+      sun: { rise: d.sunrise.map((x) => new Date(x)), set: d.sunset.map((x) => new Date(x)) },
       isDay: h.is_day.map((x) => x === 1),
       temperature: { at10m: h.temperature_2m, at80m: h.temperature_80m, at120m: h.temperature_120m },
       precipitation: h.precipitation_probability,
@@ -63,20 +64,7 @@ export class WeatherService {
       windGusts: h.windgusts_10m,
       cloudCover: h.cloudcover,
       visibility: h.visibility.map((x) => x / 1000),
-    };
-
-    const daily: DailyWeather = {
-      time: d.time.map((x) => {
-        const [year, month, day] = x.split('-').map(Number);
-        return new Date(year, month - 1, day, 0, 0, 0, 0);
-      }),
-      sun: {
-        sunrise: d.sunrise.map((x) => new Date(x)),
-        sunset: d.sunset.map((x) => new Date(x)),
-      },
-    };
-
-    return { hourly, daily };
+    } as Weather;
   }
 }
 

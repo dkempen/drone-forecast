@@ -1,15 +1,16 @@
+@let conclusion = forecast()?.conclusion;
 <button
   type="button"
   class="btn text-center w-100"
-  [class.btn-success]="conclusion() == type.Safe"
-  [class.btn-warning]="conclusion() == type.Caution"
-  [class.btn-danger]="conclusion() == type.Dangerous"
-  [class.btn-secondary]="conclusion() == type.Unknown"
-  [class.placeholder-glow]="value() === null"
+  [class.btn-success]="conclusion == type.Safe"
+  [class.btn-warning]="conclusion == type.Caution"
+  [class.btn-danger]="conclusion == type.Dangerous"
+  [class.btn-secondary]="conclusion == type.Unknown"
+  [class.placeholder-glow]="forecast() === null"
 >
   <h3>
-    <i class="bi pe-2" [class]="data().icon"></i>
-    <span>{{ data().type }}</span>
+    <i class="bi pe-2" [class]="card().icon"></i>
+    <span>{{ card().type }}</span>
   </h3>
   <ng-content />
 </button>

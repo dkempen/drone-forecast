@@ -1,11 +1,7 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
-import { ForecastValueDirectionComponent } from '../../components/forecast-value-direction/forecast-value-direction.component';
-import { ForecastValueHeightComponent } from '../../components/forecast-value-height/forecast-value-height.component';
-import { ForecastValueNumberComponent } from '../../components/forecast-value-number/forecast-value-number.component';
-import { ForecastValueSunComponent } from '../../components/forecast-value-sun/forecast-value-sun.component';
-import { ForecastValueWeatherComponent } from '../../components/forecast-value-weather/forecast-value-weather.component';
-import { Forecast, ForecastData, ForecastType, Unit } from '../../models/forecast';
-import { DailyWeather, HourlyWeather } from '../../models/weather';
+import { computed, inject, Injectable } from '@angular/core';
+import { Conclusion, Forecasts, HourlyConclusions, HourlyForecasts } from '../../models/forecast';
+import { Weather } from '../../models/weather';
+import { LimitService } from '../limit/limit.service';
 import { TimeService } from '../time/time.service';
 import { WeatherService } from '../weather/weather.service';
 
@@ -15,121 +11,111 @@ import { WeatherService } from '../weather/weather.service';
 export class ForecastService {
   private readonly weather = inject(WeatherService).weather;
   private readonly time = inject(TimeService).time;
+  private readonly limitService = inject(LimitService);
 
-  public readonly forecast = computed<Forecast | null>(() => {
-    if (!this.weather.hasValue()) return null;
-
-    const hourly = this.weather.value().hourly;
-    const daily = this.weather.value().daily;
-
-    const hourlyIndex = this.getHourIndex(hourly, this.time());
-    const hourlyData = this.extractProperties(hourly, hourlyIndex);
-    const dailyIndex = this.getDayIndex(daily, this.time());
-    const dailyData = this.extractProperties(daily, dailyIndex);
-
-    if (hourlyIndex < 0 || dailyIndex < 0) return null;
-
-    return { ...hourlyData, ...dailyData };
+  public readonly forecasts = computed<Forecasts | null>(() => {
+    return this.hourlyForecasts() ? this.hourlyForecasts()![this.time().toISOString()] : null;
   });
 
-  private getHourIndex(hourly: HourlyWeather, target: Date): number {
-    return hourly.time.findIndex((t) => t.getTime() === target.getTime());
+  public readonly hourlyForecasts = computed<HourlyForecasts | null>(() => {
+    if (!this.weather.hasValue()) return null;
+
+    const forecasts: HourlyForecasts = {};
+    const weather = this.weather.value();
+
+    for (let i = 0; i < weather.time.length; i++) {
+      const time = new Date(weather.time[i]);
+      const index = this.getIndex(weather, time);
+      if (index < 0) continue;
+
+      const forecast = this.mapWeatherToForecasts(weather, index);
+      forecasts[time.toISOString()] = forecast;
+    }
+
+    return forecasts;
+  });
+
+  public readonly conclusion = computed<Conclusion>(() => {
+    const forecasts = this.forecasts();
+    if (!forecasts) return Conclusion.Unknown;
+
+    const keys = Object.keys(forecasts) as (keyof Forecasts)[];
+    const list = keys.map((k) => forecasts[k].conclusion);
+    const conclusion = Object.values(Conclusion);
+    const summary = list.sort((a, b) => conclusion.indexOf(b) - conclusion.indexOf(a))[0];
+    return summary;
+  });
+
+  public readonly hourlyConclusions = computed<HourlyConclusions | null>(() => {
+    const hourlyForecasts = this.hourlyForecasts();
+    if (!hourlyForecasts) return null;
+
+    const result: HourlyConclusions = {};
+    const timestamps = Object.keys(hourlyForecasts);
+    const conclusion = Object.values(Conclusion);
+
+    for (const timestamp of timestamps) {
+      const forecastEntry = hourlyForecasts[timestamp];
+      const keys = Object.keys(forecastEntry) as (keyof Forecasts)[];
+      const list = keys.map((k) => forecastEntry[k].conclusion);
+      const summary = list.sort((a, b) => conclusion.indexOf(b) - conclusion.indexOf(a))[0];
+      result[timestamp] = summary;
+    }
+
+    return result;
+  });
+
+  public getHourlyForDay<T extends HourlyForecasts | HourlyConclusions>(hourly: T, dayNumber: number): T {
+    const day = new Date();
+    day.setDate(day.getDate() + dayNumber);
+    return Object.fromEntries(
+      Object.entries(hourly).filter(([isoTimestamp]) => {
+        const date = new Date(isoTimestamp);
+        return (
+          date.getFullYear() === day.getFullYear() &&
+          date.getMonth() === day.getMonth() &&
+          date.getDate() === day.getDate()
+        );
+      })
+    ) as T;
   }
 
-  private getDayIndex(daily: DailyWeather, target: Date): number {
-    const targetDay = target.getDate();
-    const targetMonth = target.getMonth();
-    const targetYear = target.getFullYear();
-
-    return daily.time.findIndex(
-      (t) => t.getDate() === targetDay && t.getMonth() === targetMonth && t.getFullYear() === targetYear
-    );
+  private getIndex(weather: Weather, target: Date): number {
+    return weather.time.findIndex((time) => time.getTime() === target.getTime());
   }
 
-  private extractProperties(hourly: HourlyWeather | DailyWeather, i: number) {
-    const slice: any = {};
+  private mapWeatherToForecasts(weather: Weather, index: number): Forecasts {
+    const result = {} as Forecasts;
 
-    for (const key of Object.keys(hourly)) {
-      const value = (hourly as any)[key];
-
-      if (Array.isArray(value)) {
-        slice[key] = value[i];
-      } else if (typeof value === 'object') {
-        slice[key] = {};
-        for (const subKey of Object.keys(value)) {
-          slice[key][subKey] = value[subKey][i];
+    for (const weatherKey in weather) {
+      const key = weatherKey as keyof Forecasts;
+      if (Object.prototype.hasOwnProperty.call(weather, weatherKey)) {
+        const weatherValue = (weather as any)[weatherKey];
+        if (typeof weatherValue === 'object' && !Array.isArray(weatherValue) && weatherValue !== null) {
+          const value = this.mapHeightOrObject(weatherValue, index);
+          result[key] = { value: value, conclusion: this.limitService.conclusionFor(key, value) } as any;
+        } else if (Array.isArray(weatherValue)) {
+          const value = weatherValue[index];
+          result[key] = { value, conclusion: this.limitService.conclusionFor(key, value) } as any;
+        } else {
+          const value = weatherValue;
+          result[key] = { value, conclusion: this.limitService.conclusionFor(key, value) } as any;
         }
       }
     }
 
-    return slice as Forecast;
+    return result;
   }
 
-  public readonly cards = signal(this.getCards());
-
-  private getCards(): ForecastData<any>[] {
-    return [
-      {
-        component: ForecastValueWeatherComponent,
-        type: ForecastType.Conditions,
-        icon: 'bi-cloud-sun',
-        property: 'weatherCode',
-      },
-      {
-        component: ForecastValueSunComponent,
-        type: ForecastType.Sun,
-        icon: 'bi-sun',
-        property: 'sun',
-      },
-      {
-        component: ForecastValueHeightComponent,
-        type: ForecastType.Temperature,
-        icon: 'bi-thermometer-half',
-        unit: Unit.DegreesCelsius,
-        property: 'temperature',
-      },
-      {
-        component: ForecastValueNumberComponent,
-        type: ForecastType.Precipitation,
-        icon: 'bi-cloud-rain',
-        unit: Unit.Percent,
-        property: 'precipitation',
-      },
-      {
-        component: ForecastValueHeightComponent,
-        type: ForecastType.WindSpeed,
-        icon: 'bi-wind',
-        unit: Unit.KilometersPerHour,
-        property: 'windSpeed',
-      },
-      {
-        component: ForecastValueNumberComponent,
-        type: ForecastType.WindGusts,
-        icon: 'bi-wind',
-        unit: Unit.KilometersPerHour,
-        property: 'windGusts',
-      },
-      {
-        component: ForecastValueDirectionComponent,
-        type: ForecastType.WindDirection,
-        icon: 'bi-compass',
-        unit: Unit.Degrees,
-        property: 'windDirection',
-      },
-      {
-        component: ForecastValueNumberComponent,
-        type: ForecastType.CloudCover,
-        icon: 'bi-clouds',
-        unit: Unit.Percent,
-        property: 'cloudCover',
-      },
-      {
-        component: ForecastValueNumberComponent,
-        type: ForecastType.Visibility,
-        icon: 'bi-eye',
-        unit: Unit.Kilometers,
-        property: 'visibility',
-      },
-    ];
+  private mapHeightOrObject(obj: any, index: number): any {
+    const mapped: any = {};
+    for (const k in obj) {
+      if (Object.prototype.hasOwnProperty.call(obj, k)) {
+        const v = obj[k];
+        const i = k === 'rise' || k === 'set' ? Math.floor(index / 24) : index;
+        mapped[k] = Array.isArray(v) ? v[i] : v;
+      }
+    }
+    return mapped;
   }
 }

@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { Conclusion } from '../../models/forecast';
-import { LimitsService } from '../../services/limits/limits.service';
+import { ForecastService } from '../../services/forecast/forecast.service';
 
 @Component({
   selector: 'app-summary-card',
@@ -9,6 +9,6 @@ import { LimitsService } from '../../services/limits/limits.service';
   styleUrl: './summary-card.component.scss',
 })
 export class SummaryCardComponent {
-  protected readonly summary = inject(LimitsService).summaryConclusion;
+  protected readonly conclusion = inject(ForecastService).conclusion;
   protected readonly type = Conclusion;
 }

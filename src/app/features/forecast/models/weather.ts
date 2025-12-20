@@ -1,11 +1,7 @@
 export interface Weather {
-  hourly: HourlyWeather;
-  daily: DailyWeather;
-}
-
-export interface HourlyWeather {
   time: Date[];
   weatherCode: WeatherCode[];
+  sun: Sun;
   isDay: boolean[];
   temperature: HeightValues;
   precipitation: number[];
@@ -22,14 +18,9 @@ export interface HeightValues {
   at120m: number[];
 }
 
-export interface DailyWeather {
-  time: Date[];
-  sun: Sun;
-}
-
 interface Sun {
-  sunrise: Date[];
-  sunset: Date[];
+  rise: Date[];
+  set: Date[];
 }
 
 export enum WeatherCode {

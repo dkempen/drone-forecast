@@ -1,6 +1,7 @@
 {
   "name": "Drone Forecast",
   "short_name": "Drone Forecast",
+  "description": "Easily check to see if the weather conditions are good to fly your drone",
   "theme_color": "#161616",
   "background_color": "#161616",
   "display": "standalone",

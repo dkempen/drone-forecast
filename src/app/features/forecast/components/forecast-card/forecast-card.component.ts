@@ -1,6 +1,5 @@
-import { Component, computed, HostBinding, inject, input } from '@angular/core';
-import { Conclusion, ForecastData } from '../../models/forecast';
-import { LimitsService } from '../../services/limits/limits.service';
+import { Component, HostBinding, input } from '@angular/core';
+import { Conclusion, Forecast, ForecastCard } from '../../models/forecast';
 
 @Component({
   selector: 'app-forecast-card',
@@ -9,14 +8,8 @@ import { LimitsService } from '../../services/limits/limits.service';
   styleUrl: './forecast-card.component.scss',
 })
 export class ForecastCardComponent {
-  public readonly data = input.required<ForecastData<any>>();
-  public readonly value = input.required<unknown | null>();
-  protected readonly conclusion = computed<Conclusion>(() =>
-    this.conclusions() ? this.limitsService.conclusionFor(this.data().property) : Conclusion.Unknown
-  );
-  private readonly limitsService = inject(LimitsService);
-
-  protected readonly conclusions = this.limitsService.conclusions;
+  public readonly card = input.required<ForecastCard<any>>();
+  public readonly forecast = input.required<Forecast<unknown> | null>();
   @HostBinding('class') class = 'd-flex h-100';
   protected readonly type = Conclusion;
 }

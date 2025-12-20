@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { LimitsService } from './limits.service';
+import { LimitService } from './limit.service';
 
-describe('LimitsService', () => {
-  let service: LimitsService;
+describe('LimitService', () => {
+  let service: LimitService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(LimitsService);
+    service = TestBed.inject(LimitService);
   });
 
   it('should be created', () => {
