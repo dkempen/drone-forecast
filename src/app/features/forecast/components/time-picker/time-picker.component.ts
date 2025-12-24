@@ -40,7 +40,7 @@ export class TimePickerComponent {
     ceil: 23,
     animate: false,
     hideLimitLabels: true,
-    translate: (x: number): string => `${x}H`,
+    translate: (x: number): string => `${x}h`,
   };
   private readonly conclusionColors: { [key in Conclusion]: string } = {
     [Conclusion.Safe]: 'success',

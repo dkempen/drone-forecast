@@ -55,8 +55,11 @@ export class WeatherService {
     return {
       time: h.time.map((x) => new Date(x)),
       weatherCode: h.weathercode,
-      sun: { rise: d.sunrise.map((x) => new Date(x)), set: d.sunset.map((x) => new Date(x)) },
-      isDay: h.is_day.map((x) => x === 1),
+      sun: {
+        isDay: h.is_day.map((x) => x === 1),
+        rise: d.sunrise.map((x) => new Date(x)),
+        set: d.sunset.map((x) => new Date(x)),
+      },
       temperature: { at10m: h.temperature_2m, at80m: h.temperature_80m, at120m: h.temperature_120m },
       precipitation: h.precipitation_probability,
       windSpeed: { at10m: h.windspeed_10m, at80m: h.windspeed_80m, at120m: h.windspeed_120m },

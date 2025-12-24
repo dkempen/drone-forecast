@@ -13,7 +13,6 @@ export interface HourlyConclusions {
 export interface Forecasts {
   weatherCode: Forecast<WeatherCode>;
   sun: Forecast<Sun>;
-  isDay: Forecast<boolean>;
   temperature: Forecast<Height>;
   precipitation: Forecast;
   windSpeed: Forecast<Height>;
@@ -23,7 +22,9 @@ export interface Forecasts {
   visibility: Forecast;
 }
 
-export interface Forecast<TValue = number> {
+export type ForecastValueType = number | Height | WeatherCode | Sun;
+
+export interface Forecast<TValue extends ForecastValueType = number> {
   value: TValue;
   conclusion: Conclusion;
 }
@@ -35,14 +36,17 @@ export interface Height {
 }
 
 export interface Sun {
+  isDay: boolean;
   rise: Date;
   set: Date;
 }
 
-export interface ForecastCard<TValue = number> {
+export interface ForecastCard<TValue extends ForecastValueType = number> {
   component: Type<ForecastValueBaseComponent<TValue>>;
   type: ForecastType;
   icon: string;
+  icons?: [value: TValue, icon: string][];
+  iconValue?: keyof TValue;
   unit?: Unit;
   property: keyof Forecasts;
 }

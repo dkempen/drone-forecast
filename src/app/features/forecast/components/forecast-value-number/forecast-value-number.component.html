@@ -1,4 +1,4 @@
-<app-forecast-card [card]="card()" [forecast]="forecast()">
+<app-forecast-card [card]="card()" [forecast]="forecast()" [icon]="icon()">
   <p class="mb-0">
     @if (forecast() !== null) {
     <span class="fs-2 fw-bold">{{ round(forecast()!.value) }}</span>

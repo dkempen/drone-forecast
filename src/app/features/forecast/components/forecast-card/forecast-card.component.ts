@@ -1,5 +1,5 @@
 import { Component, HostBinding, input } from '@angular/core';
-import { Conclusion, Forecast, ForecastCard } from '../../models/forecast';
+import { Conclusion, Forecast, ForecastCard, ForecastValueType } from '../../models/forecast';
 
 @Component({
   selector: 'app-forecast-card',
@@ -9,7 +9,8 @@ import { Conclusion, Forecast, ForecastCard } from '../../models/forecast';
 })
 export class ForecastCardComponent {
   public readonly card = input.required<ForecastCard<any>>();
-  public readonly forecast = input.required<Forecast<unknown> | null>();
+  public readonly icon = input<string | null>();
+  public readonly forecast = input.required<Forecast<ForecastValueType> | null>();
   @HostBinding('class') class = 'd-flex h-100';
   protected readonly type = Conclusion;
 }

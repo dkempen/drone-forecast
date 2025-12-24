@@ -87,18 +87,16 @@ export class ForecastService {
   private mapWeatherToForecasts(weather: Weather, index: number): Forecasts {
     const result = {} as Forecasts;
 
-    for (const weatherKey in weather) {
-      const key = weatherKey as keyof Forecasts;
+    for (const k in weather) {
+      const key = k as keyof Forecasts;
+      const weatherKey = k as keyof Weather;
       if (Object.prototype.hasOwnProperty.call(weather, weatherKey)) {
-        const weatherValue = (weather as any)[weatherKey];
+        const weatherValue = weather[weatherKey] as never;
         if (typeof weatherValue === 'object' && !Array.isArray(weatherValue) && weatherValue !== null) {
           const value = this.mapHeightOrObject(weatherValue, index);
-          result[key] = { value: value, conclusion: this.limitService.conclusionFor(key, value) } as any;
+          result[key] = { value, conclusion: this.limitService.conclusionFor(key, value) } as any;
         } else if (Array.isArray(weatherValue)) {
           const value = weatherValue[index];
-          result[key] = { value, conclusion: this.limitService.conclusionFor(key, value) } as any;
-        } else {
-          const value = weatherValue;
           result[key] = { value, conclusion: this.limitService.conclusionFor(key, value) } as any;
         }
       }

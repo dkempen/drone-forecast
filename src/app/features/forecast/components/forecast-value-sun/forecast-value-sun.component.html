@@ -1,4 +1,4 @@
-<app-forecast-card [card]="card()" [forecast]="forecast()">
+<app-forecast-card [card]="card()" [forecast]="forecast()" [icon]="icon()">
   <div class="d-flex flex-wrap justify-content-center fs-4 fw-bold">
     @if (forecast() !== null) {
     <span class="me-2"><i class="bi bi-sunrise"></i> {{ forecast()!.value.rise | date : 'H:mm' }}</span>

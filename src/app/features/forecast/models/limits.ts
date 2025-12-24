@@ -2,7 +2,7 @@ import { WeatherCode } from './weather';
 
 export interface Limits {
   weatherCode?: Limit<WeatherCode[]>;
-  isDay?: Limit<boolean>;
+  sun?: Limit<boolean>;
   temperature?: Limit;
   precipitation?: Limit;
   windSpeed?: Limit;

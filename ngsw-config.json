@@ -5,9 +5,7 @@
     {
       "name": "app",
       "installMode": "prefetch",
-      "resources": {
-        "files": ["/favicon.ico", "/index.csr.html", "/index.html", "/manifest.webmanifest", "/*.css", "/*.js"]
-      }
+      "resources": { "files": ["/favicon.ico", "/index.html", "/manifest.webmanifest", "/*.css", "/*.js"] }
     },
     {
       "name": "assets",
@@ -20,11 +18,7 @@
     {
       "name": "weather",
       "urls": ["https://api.open-meteo.com/v1/forecast?*"],
-      "cacheConfig": {
-        "maxSize": 100,
-        "maxAge": "1d",
-        "timeout": "10s"
-      }
+      "cacheConfig": { "maxSize": 100, "maxAge": "1d", "timeout": "10s" }
     }
   ]
 }

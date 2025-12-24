@@ -1,4 +1,4 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { computed, effect, Injectable, signal } from '@angular/core';
 import { filter, timer } from 'rxjs';
 
 @Injectable({
@@ -12,18 +12,18 @@ export class TimeService {
     time.setDate(time.getDate() + this.dayNumber());
     return time;
   });
-  private readonly currentTimeSelected = computed(
-    () => this.dayNumber() === 0 && new Date().getHours() === this.hourNumber()
-  );
+  private currentTimeSelected = true;
 
   constructor() {
     const nextHour = new Date();
     nextHour.setHours(nextHour.getHours() + 1, 0, 0, 0);
-    const msUntilNextHour = nextHour.getTime() - new Date().getTime();
+    const msUntilNextHour = nextHour.getTime() - new Date().getTime() + 1;
     const hourInMs = 60 * 60 * 1000;
 
     timer(msUntilNextHour, hourInMs)
-      .pipe(filter(() => this.currentTimeSelected()))
+      .pipe(filter(() => this.currentTimeSelected))
       .subscribe(() => this.hourNumber.set(new Date().getHours()));
+
+    effect(() => (this.currentTimeSelected = this.dayNumber() === 0 && new Date().getHours() === this.hourNumber()));
   }
 }

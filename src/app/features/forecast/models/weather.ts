@@ -2,7 +2,6 @@ export interface Weather {
   time: Date[];
   weatherCode: WeatherCode[];
   sun: Sun;
-  isDay: boolean[];
   temperature: HeightValues;
   precipitation: number[];
   windSpeed: HeightValues;
@@ -19,6 +18,7 @@ export interface HeightValues {
 }
 
 interface Sun {
+  isDay: boolean[];
   rise: Date[];
   set: Date[];
 }
