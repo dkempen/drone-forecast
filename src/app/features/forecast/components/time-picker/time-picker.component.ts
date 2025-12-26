@@ -1,7 +1,8 @@
 import { NgxSliderModule, Options } from '@angular-slider/ngx-slider';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { timer } from 'rxjs';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map, timer } from 'rxjs';
 import { Conclusion } from '../../models/forecast';
 import { ForecastService } from '../../services/forecast/forecast.service';
 import { TimeService } from '../../services/time/time.service';
@@ -17,6 +18,10 @@ export class TimePickerComponent {
   protected readonly hourlyConclusions = this.forecastService.hourlyConclusions;
   protected readonly hour = inject(TimeService).hourNumber;
   protected readonly day = inject(TimeService).dayNumber;
+  protected readonly currentTimeSelected = inject(TimeService).currentTimeSelected;
+  protected readonly now = toSignal(timer(1000 - new Date().getMilliseconds(), 1000).pipe(map(() => new Date())), {
+    initialValue: new Date(),
+  });
   protected readonly days = signal(this.getNextDays());
   protected readonly gradient = computed(() => {
     const gradients = this.gradients();
@@ -25,9 +30,15 @@ export class TimePickerComponent {
   });
   protected readonly gradients = computed(() => {
     const hourlyConclusions = this.hourlyConclusions();
-    if (!hourlyConclusions) return null;
-
     const gradients = [];
+
+    if (!hourlyConclusions) {
+      for (let i = 0; i < 7; i++) {
+        gradients.push(this.generateGradient([this.conclusionColors.Unknown, this.conclusionColors.Unknown]));
+      }
+      return gradients;
+    }
+
     for (let i = 0; i < 7; i++) {
       const dateConclusions = this.forecastService.getHourlyForDay(hourlyConclusions, i);
       const colors = Object.values(dateConclusions).map((c) => this.conclusionColors[c]);
@@ -40,6 +51,7 @@ export class TimePickerComponent {
     ceil: 23,
     animate: false,
     hideLimitLabels: true,
+    ariaLabel: 'Hour',
     translate: (x: number): string => `${x}h`,
   };
   private readonly conclusionColors: { [key in Conclusion]: string } = {
@@ -55,6 +67,11 @@ export class TimePickerComponent {
     const msUntilNextDay = nextDay.getTime() - new Date().getTime();
     const dayInMs = 60 * 60 * 1000;
     timer(msUntilNextDay, dayInMs).subscribe(() => this.days.set(this.getNextDays()));
+  }
+
+  protected onNowButtonClicked() {
+    this.day.set(0);
+    this.hour.set(new Date().getHours());
   }
 
   private getNextDays() {

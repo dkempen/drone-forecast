@@ -2,6 +2,12 @@ $bar-height: 1rem;
 $pointer-height: 2rem;
 $pointer-width: 0.5rem;
 
+.hover {
+  color: var(--bs-btn-hover-color);
+  background-color: var(--bs-btn-hover-bg);
+  border-color: var(--bs-btn-hover-border-color);
+}
+
 ::ng-deep ngx-slider {
   height: $bar-height !important;
   margin-bottom: calc($pointer-height - $bar-height) !important;
