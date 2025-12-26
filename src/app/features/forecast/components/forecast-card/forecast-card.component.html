@@ -2,14 +2,14 @@
 <button
   type="button"
   class="btn text-center w-100"
-  [class.btn-success]="conclusion == type.Safe"
-  [class.btn-warning]="conclusion == type.Caution"
-  [class.btn-danger]="conclusion == type.Dangerous"
-  [class.btn-secondary]="conclusion == type.Unknown"
+  [class.btn-success]="conclusion === type.Safe"
+  [class.btn-warning]="conclusion === type.Caution"
+  [class.btn-danger]="conclusion === type.Dangerous"
+  [class.btn-secondary]="!conclusion || conclusion === type.Unknown"
   [class.placeholder-glow]="forecast() === null"
 >
   <h3>
-    <i class="bi pe-2" [class]="icon()"></i>
+    <i class="bi pe-2" [class]="icon()" aria-hidden="true"></i>
     <span>{{ card().type }}</span>
   </h3>
   <ng-content />

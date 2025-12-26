@@ -1,12 +1,30 @@
 <div class="container">
-  <ngx-slider
-    [value]="hour()"
-    (valueChange)="hour.set($event)"
-    [options]="sliderOptions"
-    [style.--gradient]="gradient()"
-  ></ngx-slider>
+  <div class="d-flex align-items-center gap-2">
+    <button
+      class="btn btn-primary d-flex align-items-center gap-1 p-0 mt-1 px-1"
+      aria-label="Current time"
+      (click)="onNowButtonClicked()"
+      [class.hover]="currentTimeSelected()"
+    >
+      <i
+        class="bi"
+        [class.bi-arrow-clockwise]="!currentTimeSelected()"
+        [class.bi-clock]="currentTimeSelected()"
+        aria-hidden="true"
+      ></i>
+      {{ now() | date : 'HH:mm:ss' }}
+    </button>
 
-  <div class="row g-2">
+    <ngx-slider
+      [value]="hour()"
+      (valueChange)="hour.set($event)"
+      [options]="sliderOptions"
+      [style.--gradient]="gradient()"
+      [class.btn-secondary]="!gradient()"
+    ></ngx-slider>
+  </div>
+
+  <div class="row g-2" aria-label="Day">
     @for (d of days(); track d; let i = $index) {
     <div class="col">
       <input

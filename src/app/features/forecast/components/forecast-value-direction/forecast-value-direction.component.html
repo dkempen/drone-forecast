@@ -5,7 +5,7 @@
     } @else {
     <span class="placeholder fs-2 w-25">​</span>
     }
-    <span class="compass position-relative d-inline-block">
+    <span class="compass position-relative d-inline-block" aria-hidden="true">
       @if (forecast()) {
       <span class="arrow fs-3 top-50" [style.--rotate-deg]="forecast()!.value.at10m + 'deg'">
         <i class="position-absolute translate-middle bi bi-arrow-down"></i>
