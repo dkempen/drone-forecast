@@ -8,6 +8,7 @@ import { Conclusion, Forecast, ForecastCard, ForecastValueType } from '../../mod
   styleUrl: './forecast-card.component.scss',
 })
 export class ForecastCardComponent {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   public readonly card = input.required<ForecastCard<any>>();
   public readonly icon = input<string | null>();
   public readonly forecast = input.required<Forecast<ForecastValueType> | null>();

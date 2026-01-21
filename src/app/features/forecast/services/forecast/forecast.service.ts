@@ -94,6 +94,7 @@ export class ForecastService {
         const weatherValue = weather[weatherKey] as never;
         if (typeof weatherValue === 'object' && !Array.isArray(weatherValue) && weatherValue !== null) {
           const value = this.mapHeightOrObject(weatherValue, index);
+          /* eslint-disable @typescript-eslint/no-explicit-any */
           result[key] = { value, conclusion: this.limitService.conclusionFor(key, value) } as any;
         } else if (Array.isArray(weatherValue)) {
           const value = weatherValue[index];
@@ -107,6 +108,7 @@ export class ForecastService {
 
   private mapHeightOrObject(obj: any, index: number): any {
     const mapped: any = {};
+    /* eslint-enable @typescript-eslint/no-explicit-any */
     for (const k in obj) {
       if (Object.prototype.hasOwnProperty.call(obj, k)) {
         const v = obj[k];

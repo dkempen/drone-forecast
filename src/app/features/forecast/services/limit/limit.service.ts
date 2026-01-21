@@ -47,7 +47,7 @@ export class LimitService {
 
   public conclusionFor(key: string, value: keyof Forecasts | null): Conclusion {
     const limit = this.defaultLimits[key as unknown as keyof Limits];
-    return this.conclude(value, limit as any);
+    return this.conclude(value, limit as never);
   }
 
   private conclude<TValue = number>(value: unknown, limit?: Limit<TValue>): Conclusion {

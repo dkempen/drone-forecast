@@ -13,6 +13,7 @@ import { WeatherCode } from '../../models/weather';
 export class CardService {
   public readonly cards = signal(this.getCards());
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private getCards(): ForecastCard<any>[] {
     return [
       {
