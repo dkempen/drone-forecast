@@ -1,13 +1,9 @@
 {
   "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "[jsonc]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
-  "[markdown]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[jsonc,markdown]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
   "editor.codeActionsOnSave": { "source.organizeImports": "explicit" },
   "editor.formatOnSave": true,
   "files.insertFinalNewline": true,
-  "prettier.printWidth": 120,
-  "prettier.singleQuote": true,
-  "editor.tabSize": 2,
   "angular-cli.module.enabled": false,
   "angular-cli.directive.enabled": true
 }
