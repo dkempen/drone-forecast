@@ -22,7 +22,7 @@ export interface Forecasts {
   visibility: Forecast;
 }
 
-export type ForecastValueType = number | Height | WeatherCode | Sun;
+export type ForecastValueType = boolean | number | Height | WeatherCode | Sun;
 
 export interface Forecast<TValue extends ForecastValueType = number> {
   value: TValue;
@@ -45,10 +45,11 @@ export interface ForecastCard<TValue extends ForecastValueType = number> {
   component: Type<ForecastValueBaseComponent<TValue>>;
   type: ForecastType;
   icon: string;
-  icons?: [value: TValue, icon: string][];
+  icons?: Map<TValue, string>;
   iconValue?: keyof TValue;
   unit?: Unit;
   property: keyof Forecasts;
+  display?: Map<TValue, string>;
 }
 
 export enum ForecastType {

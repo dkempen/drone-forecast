@@ -5,7 +5,7 @@ import { ForecastValueNumberComponent } from '../../components/forecast-value-nu
 import { ForecastValueSunComponent } from '../../components/forecast-value-sun/forecast-value-sun.component';
 import { ForecastValueWeatherComponent } from '../../components/forecast-value-weather/forecast-value-weather.component';
 import { ForecastCard, ForecastType, Unit } from '../../models/forecast';
-import { WeatherCode } from '../../models/weather';
+import { WeatherCode, weatherCodeDisplayNames } from '../../models/weather';
 
 @Injectable({
   providedIn: 'root',
@@ -20,7 +20,7 @@ export class CardService {
         component: ForecastValueWeatherComponent,
         type: ForecastType.Conditions,
         icon: 'bi-cloud-sun',
-        icons: [
+        icons: new Map<WeatherCode, string>([
           [WeatherCode.ClearSky, 'bi-sun'],
           [WeatherCode.MainlyClear, 'bi-brightness-high'],
           [WeatherCode.PartlyCloudy, 'bi-cloud-sun'],
@@ -49,17 +49,18 @@ export class CardService {
           [WeatherCode.Thunderstorm, 'bi-cloud-lightning'],
           [WeatherCode.ThunderstormWithSlightHail, 'bi-cloud-lightning-rain'],
           [WeatherCode.ThunderstormWithHeavyHail, 'bi-cloud-hail'],
-        ],
+        ]),
+        display: weatherCodeDisplayNames,
         property: 'weatherCode',
       },
       {
         component: ForecastValueSunComponent,
         type: ForecastType.Sun,
         icon: 'bi-sun',
-        icons: [
+        icons: new Map<boolean, string>([
           [true, 'bi-sun'],
           [false, 'bi-moon-stars'],
-        ],
+        ]),
         iconValue: 'isDay',
         property: 'sun',
       },
@@ -67,13 +68,13 @@ export class CardService {
         component: ForecastValueHeightComponent,
         type: ForecastType.Temperature,
         icon: 'bi-thermometer-half',
-        icons: [
+        icons: new Map<number, string>([
           [0, 'bi-thermometer-snow'],
           [1, 'bi-thermometer-low'],
           [10, 'bi-thermometer-half'],
           [20, 'bi-thermometer-high'],
           [30, 'bi-thermometer-sun'],
-        ],
+        ]),
         iconValue: 'at10m',
         unit: Unit.DegreesCelsius,
         property: 'temperature',
@@ -82,12 +83,12 @@ export class CardService {
         component: ForecastValueNumberComponent,
         type: ForecastType.Precipitation,
         icon: 'bi-cloud-rain',
-        icons: [
+        icons: new Map<number, string>([
           [0, 'bi-cloud'],
           [10, 'bi-cloud-drizzle'],
           [25, 'bi-cloud-rain'],
           [50, 'bi-cloud-rain-heavy'],
-        ],
+        ]),
         unit: Unit.Percent,
         property: 'precipitation',
       },
@@ -116,12 +117,12 @@ export class CardService {
         component: ForecastValueNumberComponent,
         type: ForecastType.CloudCover,
         icon: 'bi-clouds',
-        icons: [
+        icons: new Map<number, string>([
           [0, 'bi-sun'],
           [25, 'bi-cloud-sun'],
           [50, 'bi-clouds'],
           [75, 'bi-cloud'],
-        ],
+        ]),
         unit: Unit.Percent,
         property: 'cloudCover',
       },
@@ -129,10 +130,10 @@ export class CardService {
         component: ForecastValueNumberComponent,
         type: ForecastType.Visibility,
         icon: 'bi-eye',
-        icons: [
+        icons: new Map<number, string>([
           [0, 'bi-eye-slash'],
           [3, 'bi-eye'],
-        ],
+        ]),
         unit: Unit.Kilometers,
         property: 'visibility',
       },

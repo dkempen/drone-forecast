@@ -9,7 +9,7 @@ export abstract class ForecastValueBaseComponent<TValue extends ForecastValueTyp
   public readonly card = input.required<ForecastCard<TValue>>();
   @HostBinding('class') class = 'col-6 col-md-4 col-lg-3';
   protected readonly forecast = computed<Forecast<TValue> | null>(() =>
-    this.forecasts() ? (this.forecasts()![this.card().property] as Forecast<TValue>) : null
+    this.forecasts() ? (this.forecasts()![this.card().property] as Forecast<TValue>) : null,
   );
   protected readonly forecasts = inject(ForecastService).forecasts;
   protected readonly icon = computed<string>(() => {
@@ -32,7 +32,7 @@ export abstract class ForecastValueBaseComponent<TValue extends ForecastValueTyp
           selectedIcon = icon;
         }
       }
-      return selectedIcon ?? icons[0][1];
+      return selectedIcon ?? icons.values().next().value!;
     }
 
     return this.card().icon;
