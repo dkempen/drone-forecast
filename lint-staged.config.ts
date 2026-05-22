@@ -1,4 +1,4 @@
 export default {
-  '*.{scss,json}': 'pnpm run prettier',
-  '*.{ts,html}': ['pnpm run prettier', 'pnpm run lint']
+  '*.{scss,json}': 'pnpm prettier',
+  '*.{ts,html}': ['pnpm prettier', 'pnpm lint']
 };

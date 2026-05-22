@@ -1,2 +1,7 @@
 verifyDepsBeforeRun: install
 minimumReleaseAge: 1440
+allowBuilds:
+  "@parcel/watcher": false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false
