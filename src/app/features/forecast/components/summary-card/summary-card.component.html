@@ -9,18 +9,18 @@
     [class.placeholder-glow]="conclusion() === type.Unknown"
   >
     @if (conclusion() !== type.Unknown) {
-    <h3 class="mb-0">
-      <i
-        class="bi pe-2"
-        [class.bi-hand-thumbs-up]="conclusion() === type.Safe"
-        [class.bi-exclamation-triangle]="conclusion() === type.Caution"
-        [class.bi-x-octagon]="conclusion() === type.Dangerous"
-        aria-hidden="true"
-      ></i>
-      <span>{{ conclusion() }}</span>
-    </h3>
+      <h3 class="mb-0">
+        <i
+          class="bi pe-2"
+          [class.bi-hand-thumbs-up]="conclusion() === type.Safe"
+          [class.bi-exclamation-triangle]="conclusion() === type.Caution"
+          [class.bi-x-octagon]="conclusion() === type.Dangerous"
+          aria-hidden="true"
+        ></i>
+        <span>{{ conclusion() }}</span>
+      </h3>
     } @else {
-    <h3 class="placeholder w-25 mb-0">​</h3>
+      <h3 class="placeholder w-25 mb-0">​</h3>
     }
   </button>
 </div>

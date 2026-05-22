@@ -1,12 +1,12 @@
 <app-forecast-card [card]="card()" [forecast]="forecast()" [icon]="icon()">
   <div class="d-flex flex-wrap justify-content-center fs-4 fw-bold">
     @if (forecast() !== null) {
-    <span class="me-2"
-      ><i class="bi bi-sunrise" aria-label="sunrise"></i> {{ forecast()!.value.rise | date : 'H:mm' }}</span
-    >
-    <span><i class="bi bi-sunset" aria-label="sunset"></i> {{ forecast()!.value.set | date : 'H:mm' }}</span>
+      <span class="me-2"
+        ><i class="bi bi-sunrise" aria-label="sunrise"></i> {{ forecast()!.value.rise | date: 'H:mm' }}</span
+      >
+      <span><i class="bi bi-sunset" aria-label="sunset"></i> {{ forecast()!.value.set | date: 'H:mm' }}</span>
     } @else {
-    <span class="placeholder fs-2 w-50">​</span>
+      <span class="placeholder fs-2 w-50">​</span>
     }
   </div>
 </app-forecast-card>

@@ -31,7 +31,7 @@ export class LocationService {
         if (!previous) this.currentLocation.set(next);
       },
       (error) => console.error('Current location error', error),
-      { maximumAge: 5 * 60 * 1000 }
+      { maximumAge: 5 * 60 * 1000 },
     );
   }
 }

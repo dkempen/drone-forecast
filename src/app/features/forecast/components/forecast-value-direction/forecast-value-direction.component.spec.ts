@@ -8,9 +8,8 @@ describe('ForecastValueDirectionComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ForecastValueDirectionComponent]
-    })
-    .compileComponents();
+      imports: [ForecastValueDirectionComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ForecastValueDirectionComponent);
     component = fixture.componentInstance;

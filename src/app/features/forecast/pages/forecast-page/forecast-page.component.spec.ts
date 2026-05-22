@@ -8,9 +8,8 @@ describe('ForecastPageComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ForecastPageComponent]
-    })
-    .compileComponents();
+      imports: [ForecastPageComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ForecastPageComponent);
     component = fixture.componentInstance;

@@ -1,18 +1,22 @@
 <div class="container">
   <div class="row g-3">
-    @if (cards()) { @for (card of cards(); track card.type) {
-    <ng-container *ngComponentOutlet="card.component; inputs: { card }"></ng-container>
-    } } @else { @for (_ of [].constructor(4); track $index) {
-    <div class="placeholder-glow col-6 col-md-4 col-lg-3">
-      <button class="btn w-100 p-3">
-        <h3>
-          <span class="placeholder w-75"></span>
-        </h3>
-        <p class="mb-0">
-          <span class="placeholder w-50 fs-2 fw-bold"></span>
-        </p>
-      </button>
-    </div>
-    } }
+    @if (cards()) {
+      @for (card of cards(); track card.type) {
+        <ng-container *ngComponentOutlet="card.component; inputs: { card }"></ng-container>
+      }
+    } @else {
+      @for (_ of [].constructor(4); track $index) {
+        <div class="placeholder-glow col-6 col-md-4 col-lg-3">
+          <button class="btn w-100 p-3">
+            <h3>
+              <span class="placeholder w-75"></span>
+            </h3>
+            <p class="mb-0">
+              <span class="placeholder w-50 fs-2 fw-bold"></span>
+            </p>
+          </button>
+        </div>
+      }
+    }
   </div>
 </div>

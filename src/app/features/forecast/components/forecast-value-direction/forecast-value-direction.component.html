@@ -1,22 +1,22 @@
 <app-forecast-card [card]="card()" [forecast]="forecast()" [icon]="icon()">
   <p class="d-flex justify-content-center align-items-center gap-2 mb-0">
     @if (forecast()) {
-    <span class="direction fs-2 fw-bold">{{ degreesToCompass(round(forecast()!.value.at10m)) }}</span>
+      <span class="direction fs-2 fw-bold">{{ degreesToCompass(round(forecast()!.value.at10m)) }}</span>
     } @else {
-    <span class="placeholder fs-2 w-25">​</span>
+      <span class="placeholder fs-2 w-25">​</span>
     }
     <span class="compass position-relative d-inline-block" aria-hidden="true">
       @if (forecast()) {
-      <span class="arrow fs-3 top-50" [style.--rotate-deg]="forecast()!.value.at10m + 'deg'">
-        <i class="position-absolute translate-middle bi bi-arrow-down"></i>
-        <span class="wind position-absolute translate-middle">
-          @for (_ of [].constructor(3); track $index) {
-          <i class="fs-1 text-body-tertiary bi bi-water"></i>
-          }
+        <span class="arrow fs-3 top-50" [style.--rotate-deg]="forecast()!.value.at10m + 'deg'">
+          <i class="position-absolute translate-middle bi bi-arrow-down"></i>
+          <span class="wind position-absolute translate-middle">
+            @for (_ of [].constructor(3); track $index) {
+              <i class="fs-1 text-body-tertiary bi bi-water"></i>
+            }
+          </span>
         </span>
-      </span>
       } @else {
-      <i class="fs-6 bi placeholder px-2 position-absolute top-50 start-50 translate-middle"></i>
+        <i class="fs-6 bi placeholder px-2 position-absolute top-50 start-50 translate-middle"></i>
       }
       <span class="text-body-secondary top-0 start-50 translate-middle-x">N</span>
       <span class="text-body-secondary bottom-0 start-50 translate-middle-x">S</span>
@@ -26,11 +26,12 @@
 
     <span class="d-flex align-items-baseline">
       @if (forecast()) {
-      <span class="degrees fs-2 fw-bold">{{ round(forecast()!.value.at10m) }}</span>
+        <span class="degrees fs-2 fw-bold">{{ round(forecast()!.value.at10m) }}</span>
       } @else {
-      <span class="placeholder fs-2 fw-bold px-4">​</span>
-      } @if (card().unit) {
-      <span class="ms-1">{{ card().unit }}</span>
+        <span class="placeholder fs-2 fw-bold px-4">​</span>
+      }
+      @if (card().unit) {
+        <span class="ms-1">{{ card().unit }}</span>
       }
     </span>
   </p>

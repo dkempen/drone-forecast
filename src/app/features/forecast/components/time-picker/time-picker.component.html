@@ -12,7 +12,7 @@
         [class.bi-clock]="currentTimeSelected()"
         aria-hidden="true"
       ></i>
-      {{ now() | date : 'HH:mm:ss' }}
+      {{ now() | date: 'HH:mm:ss' }}
     </button>
 
     <ngx-slider
@@ -26,24 +26,24 @@
 
   <div class="row g-2" aria-label="Day">
     @for (d of days(); track d; let i = $index) {
-    <div class="col">
-      <input
-        type="radio"
-        class="btn-check"
-        [id]="'day-' + i"
-        [value]="d"
-        (change)="day.set(i)"
-        [checked]="day() === i"
-      />
-      <label
-        class="btn btn-secondary text-body-emphasis w-100 text-center border-0"
-        [for]="'day-' + i"
-        [style.--gradient]="gradients() ? gradients()![i] : null"
-      >
-        {{ d | date : 'EE' }}
-        {{ d | date : 'd MMM' }}
-      </label>
-    </div>
+      <div class="col">
+        <input
+          type="radio"
+          class="btn-check"
+          [id]="'day-' + i"
+          [value]="d"
+          (change)="day.set(i)"
+          [checked]="day() === i"
+        />
+        <label
+          class="btn btn-secondary text-body-emphasis w-100 text-center border-0"
+          [for]="'day-' + i"
+          [style.--gradient]="gradients() ? gradients()![i] : null"
+        >
+          {{ d | date: 'EE' }}
+          {{ d | date: 'd MMM' }}
+        </label>
+      </div>
     }
   </div>
 </div>

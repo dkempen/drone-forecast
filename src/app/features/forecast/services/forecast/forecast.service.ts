@@ -76,7 +76,7 @@ export class ForecastService {
           date.getMonth() === day.getMonth() &&
           date.getDate() === day.getDate()
         );
-      })
+      }),
     ) as T;
   }
 

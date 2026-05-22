@@ -1,11 +1,12 @@
 <app-forecast-card [card]="card()" [forecast]="forecast()" [icon]="icon()">
   <p class="mb-0">
     @if (forecast()) {
-    <span class="fs-2 fw-bold">{{ round(forecast()!.value.at10m) }}</span>
+      <span class="fs-2 fw-bold">{{ round(forecast()!.value.at10m) }}</span>
     } @else {
-    <span class="placeholder fs-2 w-25">​</span>
-    } @if (card().unit) {
-    <span class="ms-1">{{ card().unit }}</span>
+      <span class="placeholder fs-2 w-25">​</span>
+    }
+    @if (card().unit) {
+      <span class="ms-1">{{ card().unit }}</span>
     }
   </p>
 </app-forecast-card>

@@ -45,7 +45,7 @@ export class WeatherService {
         },
       };
     },
-    { parse: (response: unknown): Weather => this.mapToWeather(response as WeatherResponse) }
+    { parse: (response: unknown): Weather => this.mapToWeather(response as WeatherResponse) },
   );
 
   private mapToWeather(forecast: WeatherResponse): Weather {
