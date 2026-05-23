@@ -5,5 +5,7 @@
   "editor.formatOnSave": true,
   "files.insertFinalNewline": true,
   "angular-cli.module.enabled": false,
-  "angular-cli.directive.enabled": true
+  "angular-cli.directive.enabled": true,
+  "i18n-ally.enabledFrameworks": ["transloco"],
+  "i18n-ally.localesPaths": ["src/assets/i18n"]
 }

@@ -1,7 +1,7 @@
 <app-forecast-card [card]="card()" [forecast]="forecast()" [icon]="icon()">
   <p class="d-flex justify-content-center align-items-center gap-2 mb-0">
     @if (forecast()) {
-      <span class="direction fs-2 fw-bold">{{ degreesToCompass(round(forecast()!.value.at10m)) }}</span>
+      <span class="direction fs-2 fw-bold">{{ cardinalDirection() }}</span>
     } @else {
       <span class="placeholder fs-2 w-25">​</span>
     }
@@ -18,10 +18,10 @@
       } @else {
         <i class="fs-6 bi placeholder px-2 position-absolute top-50 start-50 translate-middle"></i>
       }
-      <span class="text-body-secondary top-0 start-50 translate-middle-x">N</span>
-      <span class="text-body-secondary bottom-0 start-50 translate-middle-x">S</span>
-      <span class="text-body-secondary top-50 start-0 translate-middle-y">W</span>
-      <span class="text-body-secondary top-50 end-0 translate-middle-y">E</span>
+      <span class="text-body-secondary top-0 start-50 translate-middle-x">{{ north() }}</span>
+      <span class="text-body-secondary bottom-0 start-50 translate-middle-x">{{ south() }}</span>
+      <span class="text-body-secondary top-50 end-0 translate-middle-y">{{ east() }}</span>
+      <span class="text-body-secondary top-50 start-0 translate-middle-y">{{ west() }}</span>
     </span>
 
     <span class="d-flex align-items-baseline">
@@ -31,7 +31,7 @@
         <span class="placeholder fs-2 fw-bold px-4">​</span>
       }
       @if (card().unit) {
-        <span class="ms-1">{{ card().unit }}</span>
+        <span class="ms-1">{{ `unit.${card().unit}` | transloco }}</span>
       }
     </span>
   </p>

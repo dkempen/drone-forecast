@@ -17,7 +17,7 @@
           [class.bi-x-octagon]="conclusion() === type.Dangerous"
           aria-hidden="true"
         ></i>
-        <span>{{ conclusion() }}</span>
+        <span>{{ `conclusion.${conclusion()}` | transloco }}</span>
       </h3>
     } @else {
       <h3 class="placeholder w-25 mb-0">​</h3>

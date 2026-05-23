@@ -1,9 +1,10 @@
 import { Component, HostBinding, input } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Conclusion, Forecast, ForecastCard, ForecastValueType } from '../../models/forecast';
 
 @Component({
   selector: 'app-forecast-card',
-  imports: [],
+  imports: [TranslocoPipe],
   templateUrl: './forecast-card.component.html',
   styleUrl: './forecast-card.component.scss',
 })

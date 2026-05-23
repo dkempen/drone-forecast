@@ -53,28 +53,28 @@ export interface ForecastCard<TValue extends ForecastValueType = number> {
 }
 
 export enum ForecastType {
-  Conditions = 'Conditions',
-  Sun = 'Sun',
-  WindSpeed = 'Wind speed',
-  WindGusts = 'Wind gusts',
-  Precipitation = 'Precipitation',
-  CloudCover = 'Cloud cover',
-  Visibility = 'Visibility',
-  Temperature = 'Temperature',
-  WindDirection = 'Wind direction',
+  Conditions = 'conditions',
+  Sun = 'sun',
+  WindSpeed = 'windSpeed',
+  WindGusts = 'windGusts',
+  Precipitation = 'precipitation',
+  CloudCover = 'cloudCover',
+  Visibility = 'visibility',
+  Temperature = 'temperature',
+  WindDirection = 'windDirection',
 }
 
 export enum Conclusion {
-  Unknown = 'Unknown',
-  Safe = 'Safe',
-  Caution = 'Caution',
-  Dangerous = 'Dangerous',
+  Unknown = 'unknown',
+  Safe = 'safe',
+  Caution = 'caution',
+  Dangerous = 'dangerous',
 }
 
 export enum Unit {
-  DegreesCelsius = '°C',
-  KilometersPerHour = 'km/h',
-  Kilometers = 'km',
-  Percent = '%',
-  Degrees = '°',
+  DegreesCelsius = 'degreesCelsius',
+  KilometersPerHour = 'kilometersPerHour',
+  Kilometers = 'kilometers',
+  Percent = 'percent',
+  Degrees = 'degrees',
 }

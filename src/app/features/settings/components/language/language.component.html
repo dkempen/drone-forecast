@@ -1,0 +1,17 @@
+<div ngbDropdown>
+  <button type="button" class="btn" id="language" ngbDropdownToggle [aria-label]="'language.name' | transloco">
+    <i class="bi bi-translate" aria-hidden="true"></i>
+  </button>
+  <div ngbDropdownMenu aria-labelledby="language">
+    @for (language of languages(); track $index) {
+      <button ngbDropdownItem (click)="setLanguage(language)">
+        {{ `language.${language}` | transloco: undefined : `${language}|static` }}
+        @if (language === currentLanguage()) {
+          ({{ 'language.current' | transloco }})
+        } @else {
+          ({{ `language.${language}` | transloco }})
+        }
+      </button>
+    }
+  </div>
+</div>

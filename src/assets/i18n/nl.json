@@ -1,0 +1,80 @@
+{
+  "language": {
+    "name": "Taal",
+    "current": "Huidig",
+    "en": "Engels",
+    "nl": "Nederlands"
+  },
+  "currentLocation": "Huidige locatie",
+  "conclusion": {
+    "unknown": "Onbekend",
+    "safe": "Veilig",
+    "caution": "Oppassen",
+    "dangerous": "Gevaarlijk"
+  },
+  "unit": {
+    "degreesCelsius": "°C",
+    "kilometersPerHour": "km/u",
+    "kilometers": "km",
+    "percent": "%",
+    "degrees": "°"
+  },
+  "time": {
+    "hourShort": "u",
+    "hour": "Uur",
+    "day": "Dag",
+    "current": "Huidige tijd",
+    "sunrise": "zonsopgang",
+    "sunset": "zonsondergang"
+  },
+  "cardinalDirection": {
+    "north": "N",
+    "south": "Z",
+    "east": "O",
+    "west": "W"
+  },
+  "forecastType": {
+    "conditions": "Condities",
+    "sun": "Zon",
+    "windSpeed": "Windsnelheid",
+    "windGusts": "Windstoten",
+    "precipitation": "Neerslag",
+    "cloudCover": "Bewolking",
+    "visibility": "Zichtbaarheid",
+    "temperature": "Temperatuur",
+    "windDirection": "Windrichting"
+  },
+  "weatherType": {
+    "clearSky": "Zonnig",
+    "mainlyClear": "Licht bewolkt",
+    "partlyCloudy": "Half bewolkt",
+    "overcast": "Bewolkt",
+    "fog": "Mist",
+    "depositingRimeFog": "Aanzettende rijpmist",
+    "drizzleLight": "Lichte motregen",
+    "drizzleModerate": "Matige motregen",
+    "drizzleDense": "Dichte motregen",
+    "freezingDrizzleLight": "Lichte ijzelmotregen",
+    "freezingDrizzleDense": "Dichte ijzelmotregen",
+    "rainSlight": "Lichte regen",
+    "rainModerate": "Matige regen",
+    "rainHeavy": "Zware regen",
+    "freezingRainLight": "Lichte ijzelregen",
+    "freezingRainHeavy": "Zware ijzelregen",
+    "snowSlight": "Lichte sneeuw",
+    "snowModerate": "Matige sneeuw",
+    "snowHeavy": "Zware sneeuw",
+    "snowGrains": "Sneeuwkorrels",
+    "rainShowerSlight": "Lichte regenbui",
+    "rainShowerModerate": "Matige regenbui",
+    "rainShowerViolent": "Hevige regenbui",
+    "snowShowerSlight": "Lichte sneeuwbui",
+    "snowShowerHeavy": "Zware sneeuwbui",
+    "thunderstorm": "Onweer",
+    "thunderstormWithSlightHail": "Onweer met lichte hagel",
+    "thunderstormWithHeavyHail": "Onweer met zware hagel"
+  },
+  "settings": {
+    "name": "Instellingen"
+  }
+}

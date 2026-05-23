@@ -2,19 +2,22 @@ import { NgxSliderModule, Options } from '@angular-slider/ngx-slider';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { translateSignal, TranslocoPipe } from '@jsverse/transloco';
 import { map, timer } from 'rxjs';
+import { LocaleService } from '../../../../core/services/i10n/i10n.service';
 import { Conclusion } from '../../models/forecast';
 import { ForecastService } from '../../services/forecast/forecast.service';
 import { TimeService } from '../../services/time/time.service';
 
 @Component({
   selector: 'app-time-picker',
-  imports: [DatePipe, NgxSliderModule],
+  imports: [DatePipe, NgxSliderModule, TranslocoPipe],
   templateUrl: './time-picker.component.html',
   styleUrl: './time-picker.component.scss',
 })
 export class TimePickerComponent {
   private readonly forecastService = inject(ForecastService);
+  protected readonly activeLocale = inject(LocaleService).locale;
   protected readonly hourlyConclusions = this.forecastService.hourlyConclusions;
   protected readonly hour = inject(TimeService).hourNumber;
   protected readonly day = inject(TimeService).dayNumber;
@@ -34,7 +37,7 @@ export class TimePickerComponent {
 
     if (!hourlyConclusions) {
       for (let i = 0; i < 7; i++) {
-        gradients.push(this.generateGradient([this.conclusionColors.Unknown, this.conclusionColors.Unknown]));
+        gradients.push(this.generateGradient([this.conclusionColors.unknown, this.conclusionColors.unknown]));
       }
       return gradients;
     }
@@ -47,13 +50,15 @@ export class TimePickerComponent {
 
     return gradients;
   });
-  protected readonly sliderOptions: Options = {
+  private readonly unitHour = translateSignal('time.hour');
+  private readonly unitHourShort = translateSignal('time.hourShort');
+  protected readonly sliderOptions = computed<Options>(() => ({
     ceil: 23,
     animate: false,
     hideLimitLabels: true,
-    ariaLabel: 'Hour',
-    translate: (x: number): string => `${x}h`,
-  };
+    ariaLabel: this.unitHour(),
+    translate: (x: number): string => `${x}${this.unitHourShort()}`,
+  }));
   private readonly conclusionColors: { [key in Conclusion]: string } = {
     [Conclusion.Safe]: 'success',
     [Conclusion.Caution]: 'warning',

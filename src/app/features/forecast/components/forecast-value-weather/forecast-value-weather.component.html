@@ -1,12 +1,12 @@
 <app-forecast-card [card]="card()" [forecast]="forecast()" [icon]="icon()">
   <p class="mb-0">
     @if (forecast() !== null) {
-      <span class="fs-2 fw-bold">{{ forecast()!.value | appDisplay: card().display }}</span>
+      <span class="fs-2 fw-bold">{{ `weatherType.${getWeatherType(forecast()!.value)}` | transloco }}</span>
     } @else {
       <span class="placeholder fs-2 w-50">​</span>
     }
     @if (card().unit) {
-      <span class="ms-1">{{ card().unit }}</span>
+      <span class="ms-1">{{ `unit.${card().unit}` | transloco }}</span>
     }
   </p>
 </app-forecast-card>

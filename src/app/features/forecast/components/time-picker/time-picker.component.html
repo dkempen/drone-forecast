@@ -2,7 +2,7 @@
   <div class="d-flex align-items-center gap-2">
     <button
       class="btn btn-primary d-flex align-items-center gap-1 p-0 mt-1 px-1"
-      aria-label="Current time"
+      [aria-label]="'time.current' | transloco"
       (click)="onNowButtonClicked()"
       [class.hover]="currentTimeSelected()"
     >
@@ -12,19 +12,19 @@
         [class.bi-clock]="currentTimeSelected()"
         aria-hidden="true"
       ></i>
-      {{ now() | date: 'HH:mm:ss' }}
+      {{ now() | date: 'mediumTime' : undefined : activeLocale() }}
     </button>
 
     <ngx-slider
       [value]="hour()"
       (valueChange)="hour.set($event)"
-      [options]="sliderOptions"
+      [options]="sliderOptions()"
       [style.--gradient]="gradient()"
       [class.btn-secondary]="!gradient()"
     ></ngx-slider>
   </div>
 
-  <div class="row g-2" aria-label="Day">
+  <div class="row g-2" [aria-label]="'time.day' | transloco">
     @for (d of days(); track d; let i = $index) {
       <div class="col">
         <input
@@ -40,8 +40,7 @@
           [for]="'day-' + i"
           [style.--gradient]="gradients() ? gradients()![i] : null"
         >
-          {{ d | date: 'EE' }}
-          {{ d | date: 'd MMM' }}
+          {{ d | date: 'E d MMM' : undefined : activeLocale() }}
         </label>
       </div>
     }

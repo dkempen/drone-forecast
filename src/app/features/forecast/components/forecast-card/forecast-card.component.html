@@ -10,7 +10,7 @@
 >
   <h3>
     <i class="bi pe-2" [class]="icon()" aria-hidden="true"></i>
-    <span>{{ card().type }}</span>
+    <span>{{ `forecastType.${card().type}` | transloco }}</span>
   </h3>
   <ng-content />
 </button>

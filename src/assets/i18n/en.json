@@ -1,0 +1,80 @@
+{
+  "language": {
+    "name": "Language",
+    "current": "Current",
+    "en": "English",
+    "nl": "Dutch"
+  },
+  "currentLocation": "Current location",
+  "conclusion": {
+    "unknown": "Unknown",
+    "safe": "Safe",
+    "caution": "Caution",
+    "dangerous": "Dangerous"
+  },
+  "unit": {
+    "degreesCelsius": "°C",
+    "kilometersPerHour": "km/h",
+    "kilometers": "km",
+    "percent": "%",
+    "degrees": "°"
+  },
+  "time": {
+    "hourShort": "h",
+    "hour": "Hour",
+    "day": "Day",
+    "current": "Current time",
+    "sunrise": "sunrise",
+    "sunset": "sunset"
+  },
+  "cardinalDirection": {
+    "north": "N",
+    "south": "S",
+    "east": "E",
+    "west": "W"
+  },
+  "forecastType": {
+    "conditions": "Conditions",
+    "sun": "Sun",
+    "windSpeed": "Wind speed",
+    "windGusts": "Wind gusts",
+    "precipitation": "Precipitation",
+    "cloudCover": "Cloud cover",
+    "visibility": "Visibility",
+    "temperature": "Temperature",
+    "windDirection": "Wind direction"
+  },
+  "weatherType": {
+    "clearSky": "Clear sky",
+    "mainlyClear": "Mainly clear",
+    "partlyCloudy": "Partly cloudy",
+    "overcast": "Overcast",
+    "fog": "Fog",
+    "depositingRimeFog": "Depositing rime fog",
+    "drizzleLight": "Light drizzle",
+    "drizzleModerate": "Moderate drizzle",
+    "drizzleDense": "Dense drizzle",
+    "freezingDrizzleLight": "Light freezing drizzle",
+    "freezingDrizzleDense": "Dense freezing drizzle",
+    "rainSlight": "Slight rain",
+    "rainModerate": "Moderate rain",
+    "rainHeavy": "Heavy rain",
+    "freezingRainLight": "Light freezing rain",
+    "freezingRainHeavy": "Heavy freezing rain",
+    "snowSlight": "Slight snow",
+    "snowModerate": "Moderate snow",
+    "snowHeavy": "Heavy snow",
+    "snowGrains": "Snow grains",
+    "rainShowerSlight": "Slight rain shower",
+    "rainShowerModerate": "Moderate rain shower",
+    "rainShowerViolent": "Violent rain shower",
+    "snowShowerSlight": "Slight snow shower",
+    "snowShowerHeavy": "Heavy snow shower",
+    "thunderstorm": "Thunderstorm",
+    "thunderstormWithSlightHail": "Thunderstorm with slight hail",
+    "thunderstormWithHeavyHail": "Thunderstorm with heavy hail"
+  },
+  "settings": {
+    "name": "Settings"
+  }
+}

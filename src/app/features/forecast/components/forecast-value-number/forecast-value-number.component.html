@@ -6,7 +6,7 @@
       <span class="placeholder fs-2 w-25">​</span>
     }
     @if (card().unit) {
-      <span class="ms-1">{{ card().unit }}</span>
+      <span class="ms-1">{{ `unit.${card().unit}` | transloco }}</span>
     }
   </p>
 </app-forecast-card>
