@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { EnvironmentProviders, inject, Injectable, isDevMode } from '@angular/core';
+import { EnvironmentProviders, inject, Injectable } from '@angular/core';
 import { provideTransloco, Translation, TranslocoLoader, TranslocoOptions } from '@jsverse/transloco';
 import { GetLangParams, PersistLangConfig, provideTranslocoPersistLang } from '@jsverse/transloco-persist-lang';
 
@@ -23,7 +23,7 @@ const config: TranslocoOptions['config'] = {
   fallbackLang: Language.English,
   missingHandler: { useFallbackTranslation: true },
   reRenderOnLangChange: true,
-  prodMode: !isDevMode(),
+  prodMode: true,
 };
 
 function getLangFn(langs: GetLangParams) {

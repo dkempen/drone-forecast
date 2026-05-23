@@ -25,7 +25,7 @@
   </div>
 
   <div class="row g-2" [aria-label]="'time.day' | transloco">
-    @for (d of days(); track d; let i = $index) {
+    @for (d of days(); track d.getTime(); let i = $index) {
       <div class="col">
         <input
           type="radio"
