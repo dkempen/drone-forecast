@@ -7,7 +7,7 @@
     }
     <span class="compass position-relative d-inline-block" aria-hidden="true">
       @if (forecast()) {
-        <span class="arrow fs-3 top-50" [style.--rotate-deg]="forecast()!.value.at10m + 'deg'">
+        <span class="arrow fs-3 top-50" [style.--rotate-deg]="`${angle()}deg`">
           <i class="position-absolute translate-middle bi bi-arrow-down"></i>
           <span class="wind position-absolute translate-middle">
             @for (_ of [].constructor(3); track $index) {

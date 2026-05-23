@@ -1,4 +1,4 @@
-import { Component, computed } from '@angular/core';
+import { Component, computed, effect, signal, untracked } from '@angular/core';
 import { translateSignal, TranslocoPipe } from '@jsverse/transloco';
 import { Height } from '../../models/forecast';
 import { ForecastCardComponent } from '../forecast-card/forecast-card.component';
@@ -32,4 +32,16 @@ export class ForecastValueDirectionComponent extends ForecastValueBaseComponent<
     const index = Math.floor((this.forecast()!.value.at10m + sectorSize / 2) / sectorSize) % directions.length;
     return directions[index];
   });
+
+  protected readonly angle = signal(0);
+
+  constructor() {
+    super();
+    // Take the shortest path for arrow animation
+    effect(() => {
+      const from = untracked(() => this.angle());
+      const to = this.forecast()?.value.at10m ?? 0;
+      return this.angle.set(from + ((((to - from) % 360) + 540) % 360) - 180);
+    });
+  }
 }
