@@ -5,13 +5,14 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { translateSignal, TranslocoPipe } from '@jsverse/transloco';
 import { map, timer } from 'rxjs';
 import { LocaleService } from '../../../../core/services/i10n/i10n.service';
+import { TimeFlowComponent } from '../../../../shared/components/time-flow/time-flow.component';
 import { Conclusion } from '../../models/forecast';
 import { ForecastService } from '../../services/forecast/forecast.service';
 import { TimeService } from '../../services/time/time.service';
 
 @Component({
   selector: 'app-time-picker',
-  imports: [DatePipe, NgxSliderModule, TranslocoPipe],
+  imports: [DatePipe, NgxSliderModule, TranslocoPipe, TimeFlowComponent],
   templateUrl: './time-picker.component.html',
   styleUrl: './time-picker.component.scss',
 })
@@ -52,13 +53,15 @@ export class TimePickerComponent {
   });
   private readonly unitHour = translateSignal('time.hour');
   private readonly unitHourShort = translateSignal('time.hourShort');
+  private readonly locale = inject(LocaleService).locale;
   protected readonly sliderOptions = computed<Options>(() => ({
     ceil: 23,
     animate: false,
     hideLimitLabels: true,
     ariaLabel: this.unitHour(),
-    translate: (x: number): string => `${x}${this.unitHourShort()}`,
+    translate: (hour: number): string => this.getDayPeriod(hour, this.locale()!, this.unitHourShort()),
   }));
+
   private readonly conclusionColors: { [key in Conclusion]: string } = {
     [Conclusion.Safe]: 'success',
     [Conclusion.Caution]: 'warning',
@@ -122,5 +125,13 @@ export class TimePickerComponent {
     return `linear-gradient(to right, ${optimizedStops
       .map((stop) => `var(--bs-${stop.color}) ${stop.position.toFixed(2)}%`)
       .join(', ')})`;
+  }
+
+  private getDayPeriod(hour: number, locale: string, unitHour: string): string {
+    const date = new Date();
+    date.setHours(hour);
+    const formatter = new Intl.DateTimeFormat(locale, { hour: 'numeric' });
+    const dayPeriod = formatter.formatToParts(date).find((part) => part.type === 'dayPeriod')?.value;
+    return dayPeriod ? formatter.format(date) : hour + unitHour;
   }
 }

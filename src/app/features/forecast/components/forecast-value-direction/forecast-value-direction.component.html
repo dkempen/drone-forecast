@@ -26,12 +26,13 @@
 
     <span class="d-flex align-items-baseline">
       @if (forecast()) {
-        <span class="degrees fs-2 fw-bold">{{ round(forecast()!.value.at10m) }}</span>
+        <app-number-flow
+          class="degrees fs-2 fw-bold"
+          [value]="round(forecast()!.value.at10m)"
+          [suffix]="`unit.${card().unit}` | transloco"
+        ></app-number-flow>
       } @else {
         <span class="placeholder fs-2 fw-bold px-4">​</span>
-      }
-      @if (card().unit) {
-        <span class="ms-1">{{ `unit.${card().unit}` | transloco }}</span>
       }
     </span>
   </p>

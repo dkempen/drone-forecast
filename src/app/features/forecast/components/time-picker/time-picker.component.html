@@ -12,7 +12,7 @@
         [class.bi-clock]="currentTimeSelected()"
         aria-hidden="true"
       ></i>
-      {{ now() | date: 'mediumTime' : undefined : activeLocale() }}
+      <app-time-flow class="d-flex" [value]="now()" [showSeconds]="true" [alwaysUp]="true"></app-time-flow>
     </button>
 
     <ngx-slider
@@ -24,9 +24,9 @@
     ></ngx-slider>
   </div>
 
-  <div class="row g-2" [aria-label]="'time.day' | transloco">
+  <div class="row g-2 align-items-stretch" [aria-label]="'time.day' | transloco">
     @for (d of days(); track d.getTime(); let i = $index) {
-      <div class="col">
+      <div class="col d-flex">
         <input
           type="radio"
           class="btn-check"
@@ -36,11 +36,12 @@
           [checked]="day() === i"
         />
         <label
-          class="btn btn-secondary text-body-emphasis w-100 text-center border-0"
+          class="btn btn-secondary text-body-emphasis w-100 text-center border-0 px-1 d-flex gap-1 justify-content-center"
           [for]="'day-' + i"
           [style.--gradient]="gradients() ? gradients()![i] : null"
         >
-          {{ d | date: 'E d MMM' : undefined : activeLocale() }}
+          <span>{{ d | date: 'E' : undefined : activeLocale() }} </span>
+          <span class="d-none d-md-block">{{ d | date: 'd MMM' : undefined : activeLocale() }}</span>
         </label>
       </div>
     }

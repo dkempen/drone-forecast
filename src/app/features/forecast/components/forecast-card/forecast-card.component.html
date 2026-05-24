@@ -1,16 +1,19 @@
 @let conclusion = forecast()?.conclusion;
 <button
   type="button"
-  class="btn text-center w-100"
+  class="btn text-center w-100 d-flex flex-column px-1"
   [class.btn-success]="conclusion === type.Safe"
   [class.btn-warning]="conclusion === type.Caution"
   [class.btn-danger]="conclusion === type.Dangerous"
   [class.btn-secondary]="!conclusion || conclusion === type.Unknown"
   [class.placeholder-glow]="forecast() === null"
 >
-  <h3>
+  <h3 class="mb-0 flex-shrink-0 text-break">
     <i class="bi pe-2" [class]="icon()" aria-hidden="true"></i>
     <span>{{ `forecastType.${card().type}` | transloco }}</span>
   </h3>
-  <ng-content />
+
+  <div class="flex-grow-1 d-flex align-items-center justify-content-center card-content">
+    <ng-content />
+  </div>
 </button>

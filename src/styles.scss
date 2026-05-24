@@ -1,2 +1,14 @@
 @import 'variables.scss';
 @import 'bootstrap-icons/font/bootstrap-icons.min.css';
+
+// Decrease unit suffix for animated numbers
+ngx-digit-flow span.df-literal[data-key='__suffix'] {
+  font-size: $font-size-base;
+  font-weight: initial;
+  margin-left: 0.25rem;
+}
+
+// Round placeholders
+.placeholder {
+  border-radius: 0.25rem;
+}

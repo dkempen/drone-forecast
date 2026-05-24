@@ -1,12 +1,13 @@
 <app-forecast-card [card]="card()" [forecast]="forecast()" [icon]="icon()">
   <p class="mb-0">
     @if (forecast() !== null) {
-      <span class="fs-2 fw-bold">{{ round(forecast()!.value) }}</span>
+      <app-number-flow
+        class="fs-2 fw-bold"
+        [value]="round(forecast()!.value)"
+        [suffix]="`unit.${card().unit}` | transloco"
+      ></app-number-flow>
     } @else {
       <span class="placeholder fs-2 w-25">​</span>
-    }
-    @if (card().unit) {
-      <span class="ms-1">{{ `unit.${card().unit}` | transloco }}</span>
     }
   </p>
 </app-forecast-card>

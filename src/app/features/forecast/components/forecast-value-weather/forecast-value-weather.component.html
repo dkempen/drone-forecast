@@ -1,7 +1,8 @@
 <app-forecast-card [card]="card()" [forecast]="forecast()" [icon]="icon()">
   <p class="mb-0">
     @if (forecast() !== null) {
-      <span class="fs-2 fw-bold">{{ `weatherType.${getWeatherType(forecast()!.value)}` | transloco }}</span>
+      @let code = `weatherType.${getWeatherType(forecast()!.value)}` | transloco;
+      <span class="fw-bold" [class]="getFontSizeClass(code)">{{ code }}</span>
     } @else {
       <span class="placeholder fs-2 w-50">​</span>
     }

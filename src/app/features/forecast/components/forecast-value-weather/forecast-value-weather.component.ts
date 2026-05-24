@@ -16,4 +16,12 @@ export class ForecastValueWeatherComponent extends ForecastValueBaseComponent<We
   protected getWeatherType(value: WeatherCode) {
     return this.weatherCode[value][0].toLowerCase() + this.weatherCode[value].slice(1);
   }
+
+  protected getFontSizeClass(code: string): string {
+    if (code.length > 18) return 'fs-6';
+    if (code.length > 16) return 'fs-5';
+    if (code.length > 14) return 'fs-4';
+    if (code.length > 13) return 'fs-3';
+    return 'fs-2';
+  }
 }

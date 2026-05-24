@@ -1,12 +1,13 @@
 import { Component, computed, effect, signal, untracked } from '@angular/core';
 import { translateSignal, TranslocoPipe } from '@jsverse/transloco';
+import { NumberFlowComponent } from '../../../../shared/components/number-flow/number-flow.component';
 import { Height } from '../../models/forecast';
 import { ForecastCardComponent } from '../forecast-card/forecast-card.component';
 import { ForecastValueBaseComponent } from '../forecast-value-base/forecast-value-base.component';
 
 @Component({
   selector: 'app-forecast-value-direction',
-  imports: [ForecastCardComponent, TranslocoPipe],
+  imports: [ForecastCardComponent, TranslocoPipe, NumberFlowComponent],
   templateUrl: './forecast-value-direction.component.html',
   styleUrl: './forecast-value-direction.component.scss',
 })
