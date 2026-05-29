@@ -1,5 +1,11 @@
 <div ngbDropdown>
-  <button type="button" class="btn" id="language" ngbDropdownToggle [aria-label]="'language.name' | transloco">
+  <button
+    type="button"
+    class="btn btn-link"
+    id="language"
+    ngbDropdownToggle
+    [aria-label]="'language.title' | transloco"
+  >
     <i class="bi bi-translate" aria-hidden="true"></i>
   </button>
   <div ngbDropdownMenu aria-labelledby="language">

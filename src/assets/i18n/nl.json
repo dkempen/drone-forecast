@@ -1,12 +1,12 @@
 {
   "language": {
-    "name": "Taal",
-    "current": "Huidig",
+    "title": "Taal",
     "en": "Engels",
     "nl": "Nederlands"
   },
   "currentLocation": "Huidige locatie",
   "conclusion": {
+    "choose": "Kies de ernst",
     "unknown": "Onbekend",
     "safe": "Veilig",
     "caution": "Oppassen",
@@ -75,6 +75,17 @@
     "thunderstormWithHeavyHail": "Onweer met zware hagel"
   },
   "settings": {
-    "name": "Instellingen"
+    "title": "Instellingen",
+    "close": "Sluiten",
+    "app": {
+      "title": "App",
+      "animations": "Animaties",
+      "showSeconds": "Toon seconden"
+    },
+    "limits": {
+      "title": "Limieten",
+      "hide": "Verbergen",
+      "hidden": "Verborgen"
+    }
   }
 }

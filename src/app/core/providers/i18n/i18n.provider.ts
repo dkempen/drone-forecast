@@ -1,7 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { EnvironmentProviders, inject, Injectable } from '@angular/core';
 import { provideTransloco, Translation, TranslocoLoader, TranslocoOptions } from '@jsverse/transloco';
-import { GetLangParams, PersistLangConfig, provideTranslocoPersistLang } from '@jsverse/transloco-persist-lang';
 
 @Injectable({ providedIn: 'root' })
 class TranslocoHttpLoader implements TranslocoLoader {
@@ -26,17 +25,8 @@ const config: TranslocoOptions['config'] = {
   prodMode: true,
 };
 
-function getLangFn(langs: GetLangParams) {
-  return langs.cachedLang ?? langs.browserLang ?? langs.defaultLang;
-}
+const translocoOptions: TranslocoOptions = { loader: TranslocoHttpLoader, config };
 
-const transloco: TranslocoOptions = { loader: TranslocoHttpLoader, config };
-
-const persistLanguage: PersistLangConfig & { storage: { useValue: Storage } } = {
-  getLangFn,
-  storage: { useValue: localStorage },
-};
-
-export function provideI18n(): (EnvironmentProviders | EnvironmentProviders[])[] {
-  return [provideTransloco(transloco), provideTranslocoPersistLang(persistLanguage)];
+export function provideI18n(): EnvironmentProviders[] {
+  return provideTransloco(translocoOptions);
 }

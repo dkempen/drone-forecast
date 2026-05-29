@@ -1,0 +1,20 @@
+<div class="row mb-2 align-items-center">
+  <h5 class="col mb-0">
+    <i class="bi bi-thermometer-half" aria-hidden="true"></i> {{ `forecastType.${limit().type}` | transloco }}
+  </h5>
+  <button class="btn btn-link col-auto" (click)="toggleHide()">
+    @if (limit().hidden) {
+      {{ 'settings.limits.hidden' | transloco }} <i class="bi bi-eye-slash"></i>
+    } @else {
+      {{ 'settings.limits.hide' | transloco }} <i class="bi bi-eye"></i>
+    }
+  </button>
+</div>
+@if (!limit().hidden) {
+  <div class="row mb-3">
+    <label for="range1" class="col-sm-4 col-form-label">{{ 'conclusion.choose' | transloco }}</label>
+    <div class="col d-flex align-items-center">
+      <input type="range" class="form-range" id="range1" />
+    </div>
+  </div>
+}

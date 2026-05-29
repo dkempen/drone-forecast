@@ -7,13 +7,15 @@
     }
     <span class="compass position-relative d-inline-block" aria-hidden="true">
       @if (forecast()) {
-        <span class="arrow fs-3 top-50" [style.--rotate-deg]="`${angle()}deg`">
+        <span class="arrow fs-3 top-50" [class.animate]="animate()" [style.--rotate-deg]="`${angle()}deg`">
           <i class="position-absolute translate-middle bi bi-arrow-down"></i>
-          <span class="wind position-absolute translate-middle">
-            @for (_ of [].constructor(3); track $index) {
-              <i class="fs-1 text-body-tertiary bi bi-water"></i>
-            }
-          </span>
+          @if (animate()) {
+            <span class="wind position-absolute translate-middle">
+              @for (_ of [].constructor(3); track $index) {
+                <i class="fs-1 text-body-tertiary bi bi-water"></i>
+              }
+            </span>
+          }
         </span>
       } @else {
         <i class="fs-6 bi placeholder px-2 position-absolute top-50 start-50 translate-middle"></i>

@@ -1,6 +1,7 @@
-import { Component, computed, effect, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { translateSignal, TranslocoPipe } from '@jsverse/transloco';
 import { NumberFlowComponent } from '../../../../shared/components/number-flow/number-flow.component';
+import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { Height } from '../../models/forecast';
 import { ForecastCardComponent } from '../forecast-card/forecast-card.component';
 import { ForecastValueBaseComponent } from '../forecast-value-base/forecast-value-base.component';
@@ -35,6 +36,7 @@ export class ForecastValueDirectionComponent extends ForecastValueBaseComponent<
   });
 
   protected readonly angle = signal(0);
+  protected readonly animate = inject(SettingsService).get((x) => x.app.animations);
 
   constructor() {
     super();

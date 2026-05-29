@@ -1,9 +1,7 @@
-<ng-container ngxDigitFlowGroup>
-  <app-number-flow [value]="hours()" [alwaysUp]="alwaysUp()" />
+<app-number-flow [value]="hours()" [alwaysUp]="alwaysUp()" />
+<span>:</span>
+<app-number-flow [value]="minutes()" [suffix]="showSeconds() ? '' : period()" [pad]="2" [alwaysUp]="alwaysUp()" />
+@if (showSeconds()) {
   <span>:</span>
-  <app-number-flow [value]="minutes()" [suffix]="showSeconds() ? '' : period()" [pad]="2" [alwaysUp]="alwaysUp()" />
-  @if (showSeconds()) {
-    <span>:</span>
-    <app-number-flow [value]="seconds()" [suffix]="period()" [pad]="2" [alwaysUp]="alwaysUp()" />
-  }
-</ng-container>
+  <app-number-flow [value]="seconds()" [suffix]="period()" [pad]="2" [alwaysUp]="alwaysUp()" />
+}

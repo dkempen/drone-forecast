@@ -6,13 +6,14 @@ import { translateSignal, TranslocoPipe } from '@jsverse/transloco';
 import { map, timer } from 'rxjs';
 import { LocaleService } from '../../../../core/services/i10n/i10n.service';
 import { TimeFlowComponent } from '../../../../shared/components/time-flow/time-flow.component';
+import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { Conclusion } from '../../models/forecast';
 import { ForecastService } from '../../services/forecast/forecast.service';
 import { TimeService } from '../../services/time/time.service';
 
 @Component({
   selector: 'app-time-picker',
-  imports: [DatePipe, NgxSliderModule, TranslocoPipe, TimeFlowComponent],
+  imports: [DatePipe, TranslocoPipe, NgxSliderModule, TimeFlowComponent],
   templateUrl: './time-picker.component.html',
   styleUrl: './time-picker.component.scss',
 })
@@ -34,7 +35,7 @@ export class TimePickerComponent {
   });
   protected readonly gradients = computed(() => {
     const hourlyConclusions = this.hourlyConclusions();
-    const gradients = [];
+    const gradients: string[] = [];
 
     if (!hourlyConclusions) {
       for (let i = 0; i < 7; i++) {
@@ -61,6 +62,7 @@ export class TimePickerComponent {
     ariaLabel: this.unitHour(),
     translate: (hour: number): string => this.getDayPeriod(hour, this.locale()!, this.unitHourShort()),
   }));
+  protected readonly showSeconds = inject(SettingsService).get((x) => x.app.showSeconds);
 
   private readonly conclusionColors: { [key in Conclusion]: string } = {
     [Conclusion.Safe]: 'success',
@@ -97,23 +99,28 @@ export class TimePickerComponent {
   private generateGradient(colors: string[], solidFraction: number = 0.25): string {
     if (colors.length < 2) return colors[0] || '';
 
-    type GradientStop = { color: string; position: number };
+    type GradientStop = { color: string; position: string };
     const stops: GradientStop[] = [];
-    const step = 100 / (colors.length - 1);
+    const usableRange = 'calc(100% - var(--buffer) * 2)';
 
     for (let i = 0; i < colors.length; i++) {
-      const position = step * i;
+      const position = `calc(var(--buffer) + (${usableRange} / ${colors.length - 1}) * ${i})`;
+
       if (i < colors.length - 1) {
-        const solidEnd = position + step * solidFraction;
-        const transitionEnd = position + step;
+        const solidEnd = `calc(var(--buffer) + (${usableRange} / ${colors.length - 1}) * (${i} + ${solidFraction}))`;
+        const transitionEnd = `calc(var(--buffer) + (${usableRange} / ${colors.length - 1}) * ${i + 1})`;
+
         stops.push({ color: colors[i], position });
         stops.push({ color: colors[i], position: solidEnd });
         stops.push({ color: colors[i + 1], position: transitionEnd });
       } else {
         stops.push({ color: colors[i], position });
-        stops.push({ color: colors[i], position: 100 });
+        stops.push({ color: colors[i], position: 'calc(100% - var(--buffer))' });
       }
     }
+
+    stops.unshift({ color: colors[0], position: 'var(--buffer)' });
+    stops.push({ color: colors[colors.length - 1], position: '100%' });
 
     // Optimization: remove stops surrounded by the same color
     const optimizedStops = stops.filter((stop, i, arr) => {
@@ -122,9 +129,7 @@ export class TimePickerComponent {
       return !(prev === stop.color && next === stop.color);
     });
 
-    return `linear-gradient(to right, ${optimizedStops
-      .map((stop) => `var(--bs-${stop.color}) ${stop.position.toFixed(2)}%`)
-      .join(', ')})`;
+    return `linear-gradient(to right, ${optimizedStops.map((stop) => `var(--bs-${stop.color}) ${stop.position}`).join(', ')})`;
   }
 
   private getDayPeriod(hour: number, locale: string, unitHour: string): string {

@@ -2,7 +2,10 @@ $compass-size: 3rem;
 
 .arrow {
   rotate: var(--rotate-deg);
-  transition: rotate 0.2s;
+
+  &.animate {
+    transition: rotate 0.2s;
+  }
 }
 
 .wind {

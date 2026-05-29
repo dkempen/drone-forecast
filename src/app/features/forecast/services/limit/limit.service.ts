@@ -1,52 +1,16 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { Conclusion, Forecasts, Height } from '../../models/forecast';
 import { Limit, Limits } from '../../models/limits';
-import { WeatherCode } from '../../models/weather';
 
 @Injectable({
   providedIn: 'root',
 })
 export class LimitService {
-  private readonly defaultLimits: Limits = {
-    weatherCode: {
-      caution: [
-        WeatherCode.Fog,
-        WeatherCode.DepositingRimeFog,
-        WeatherCode.DrizzleLight,
-        WeatherCode.RainSlight,
-        WeatherCode.SnowSlight,
-        WeatherCode.RainShowerSlight,
-        WeatherCode.SnowShowerSlight,
-      ],
-      danger: [
-        WeatherCode.DrizzleModerate,
-        WeatherCode.DrizzleDense,
-        WeatherCode.FreezingDrizzleLight,
-        WeatherCode.FreezingDrizzleDense,
-        WeatherCode.RainModerate,
-        WeatherCode.RainHeavy,
-        WeatherCode.FreezingRainLight,
-        WeatherCode.FreezingRainHeavy,
-        WeatherCode.SnowModerate,
-        WeatherCode.SnowHeavy,
-        WeatherCode.SnowGrains,
-        WeatherCode.RainShowerModerate,
-        WeatherCode.RainShowerViolent,
-        WeatherCode.SnowShowerHeavy,
-        WeatherCode.Thunderstorm,
-        WeatherCode.ThunderstormWithSlightHail,
-        WeatherCode.ThunderstormWithHeavyHail,
-      ],
-    },
-    temperature: { caution: 35, cautionLower: 3, danger: 40, dangerLower: 0 },
-    precipitation: { caution: 25, danger: 50 },
-    windSpeed: { caution: 40, danger: 48 },
-    windGusts: { caution: 40, danger: 48 },
-    visibility: { cautionLower: 3, dangerLower: 1 },
-  };
+  public readonly limits = inject(SettingsService).get((x) => x.limits);
 
   public conclusionFor(key: string, value: keyof Forecasts | null): Conclusion {
-    const limit = this.defaultLimits[key as unknown as keyof Limits];
+    const limit = this.limits()[key as unknown as keyof Limits];
     return this.conclude(value, limit as never);
   }
 

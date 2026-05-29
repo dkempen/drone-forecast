@@ -1,12 +1,12 @@
 {
   "language": {
-    "name": "Language",
-    "current": "Current",
+    "title": "Language",
     "en": "English",
     "nl": "Dutch"
   },
   "currentLocation": "Current location",
   "conclusion": {
+    "choose": "Choose severity",
     "unknown": "Unknown",
     "safe": "Safe",
     "caution": "Caution",
@@ -75,6 +75,17 @@
     "thunderstormWithHeavyHail": "Thunderstorm with heavy hail"
   },
   "settings": {
-    "name": "Settings"
+    "title": "Settings",
+    "close": "Close",
+    "app": {
+      "title": "App",
+      "animations": "Animations",
+      "showSeconds": "Show seconds"
+    },
+    "limits": {
+      "title": "Limits",
+      "hide": "Hide",
+      "hidden": "Hidden"
+    }
   }
 }

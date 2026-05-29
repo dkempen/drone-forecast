@@ -1,9 +1,8 @@
 <header class="container position-relative">
   <app-location></app-location>
   <div class="position-absolute end-0 top-0 d-flex">
-    <button type="button" class="btn">
-      <i class="bi bi-gear" [aria-label]="'settings.name' | transloco"></i>
+    <button type="button" class="btn btn-link" (click)="openSettings()">
+      <i class="bi bi-gear" [aria-label]="'settings.title' | transloco"></i>
     </button>
-    <app-language></app-language>
   </div>
 </header>

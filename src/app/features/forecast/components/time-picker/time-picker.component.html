@@ -12,10 +12,11 @@
         [class.bi-clock]="currentTimeSelected()"
         aria-hidden="true"
       ></i>
-      <app-time-flow class="d-flex" [value]="now()" [showSeconds]="true" [alwaysUp]="true"></app-time-flow>
+      <app-time-flow class="d-flex" [value]="now()" [showSeconds]="showSeconds()" [alwaysUp]="true"></app-time-flow>
     </button>
 
     <ngx-slider
+      class="timepicker"
       [value]="hour()"
       (valueChange)="hour.set($event)"
       [options]="sliderOptions()"
@@ -40,8 +41,20 @@
           [for]="'day-' + i"
           [style.--gradient]="gradients() ? gradients()![i] : null"
         >
-          <span>{{ d | date: 'E' : undefined : activeLocale() }} </span>
-          <span class="d-none d-md-block">{{ d | date: 'd MMM' : undefined : activeLocale() }}</span>
+          <!-- xs only -->
+          <span class="d-block d-md-none">
+            {{ d | date: 'E' : undefined : activeLocale() }}
+          </span>
+
+          <!-- sm to lg -->
+          <span class="d-none d-md-block d-lg-none">
+            {{ d | date: 'EEEEEE d MMM' : undefined : activeLocale() }}
+          </span>
+
+          <!-- xl and bigger -->
+          <span class="d-none d-lg-block">
+            {{ d | date: 'E d MMM' : undefined : activeLocale() }}
+          </span>
         </label>
       </div>
     }

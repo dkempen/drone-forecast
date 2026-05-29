@@ -19,9 +19,9 @@ export class ForecastValueWeatherComponent extends ForecastValueBaseComponent<We
 
   protected getFontSizeClass(code: string): string {
     if (code.length > 18) return 'fs-6';
-    if (code.length > 16) return 'fs-5';
-    if (code.length > 14) return 'fs-4';
-    if (code.length > 13) return 'fs-3';
+    if (code.length > 13) return 'fs-5';
+    if (code.length > 12) return 'fs-4';
+    if (code.length > 11) return 'fs-3';
     return 'fs-2';
   }
 }

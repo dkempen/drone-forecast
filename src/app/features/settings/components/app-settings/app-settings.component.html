@@ -1,0 +1,32 @@
+<h5><i class="bi bi-gear" aria-hidden="true"></i> {{ 'settings.app.title' | transloco }}</h5>
+<div class="row">
+  <label for="language" class="col-sm-4 col-form-label">{{ 'language.title' | transloco }}</label>
+  <div class="col-auto">
+    <select id="language" class="form-select" aria-label="Default select example" [formField]="form.language">
+      @for (language of languages(); track $index) {
+        <option [value]="language">
+          {{ `language.${language}` | transloco: undefined : `${language}|static` }}
+          @if (language !== currentLanguage()) {
+            ({{ `language.${language}` | transloco }})
+          }
+        </option>
+      }
+    </select>
+  </div>
+</div>
+<div class="row align-items-center">
+  <label for="animations" class="col-sm-4 col-form-label">{{ 'settings.app.animations' | transloco }}</label>
+  <div class="col-auto">
+    <div class="form-check col-auto">
+      <input class="form-check-input" type="checkbox" id="animations" [formField]="form.animations" />
+    </div>
+  </div>
+</div>
+<div class="row align-items-center">
+  <label for="showSeconds" class="col-sm-4 col-form-label">{{ 'settings.app.showSeconds' | transloco }}</label>
+  <div class="col-auto">
+    <div class="form-check col-auto">
+      <input class="form-check-input" type="checkbox" id="showSeconds" [formField]="form.showSeconds" />
+    </div>
+  </div>
+</div>

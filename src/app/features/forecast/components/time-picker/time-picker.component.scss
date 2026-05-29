@@ -8,10 +8,11 @@ $pointer-width: 0.5rem;
   border-color: var(--bs-btn-hover-border-color);
 }
 
-::ng-deep ngx-slider {
+::ng-deep ngx-slider.timepicker {
   height: $bar-height !important;
   margin-bottom: calc($pointer-height - $bar-height) !important;
   margin-top: calc($pointer-height - $bar-height / 2) !important;
+  --buffer: 16px;
 
   .ngx-slider-full-bar > .ngx-slider-bar {
     height: $bar-height !important;
@@ -45,6 +46,7 @@ label {
   background-color: rgba(0, 0, 0, 0) !important;
   background-blend-mode: multiply;
   transition: none;
+  --buffer: 2%;
 
   &:hover {
     background-color: rgba(0, 0, 0, 0.1) !important;
