@@ -1,7 +1,12 @@
 verifyDepsBeforeRun: install
 minimumReleaseAge: 1440
+overrides:
+  "@hono/node-server": 2.1.1
+  listr2: 11.0.0
+  sharp: 0.35.3
 allowBuilds:
   "@parcel/watcher": false
   esbuild: false
   lmdb: false
   msgpackr-extract: false
+  sharp: false

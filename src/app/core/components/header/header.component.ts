@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { LocationComponent } from '../../../features/forecast/components/location/location.component';
@@ -6,7 +7,7 @@ import { SettingsModalComponent } from '../../../features/settings/modals/settin
 
 @Component({
   selector: 'app-header',
-  imports: [LocationComponent, TranslocoPipe],
+  imports: [LocationComponent, TranslocoPipe, RouterLink],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
 })

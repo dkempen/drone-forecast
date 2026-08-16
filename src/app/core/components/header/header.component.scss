@@ -1,0 +1,11 @@
+header {
+  grid-template-columns: 1fr auto 1fr;
+}
+
+.logo {
+  justify-self: start;
+  block-size: stretch;
+  aspect-ratio: 1;
+  contain: size;
+  max-block-size: 40px;
+}
