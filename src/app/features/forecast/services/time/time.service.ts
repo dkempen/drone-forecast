@@ -1,4 +1,5 @@
 import { computed, effect, Injectable, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, timer } from 'rxjs';
 
 @Injectable({
@@ -21,7 +22,10 @@ export class TimeService {
     const hourInMs = 60 * 60 * 1000;
 
     timer(msUntilNextHour, hourInMs)
-      .pipe(filter(() => this.currentTimeSelected()))
+      .pipe(
+        takeUntilDestroyed(),
+        filter(() => this.currentTimeSelected()),
+      )
       .subscribe(() => this.hourNumber.set(new Date().getHours()));
 
     effect(() => this.currentTimeSelected.set(this.dayNumber() === 0 && new Date().getHours() === this.hourNumber()));

@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { setInput } from '../../../../shared/util/test/test.util';
+import { ForecastType, Unit } from '../../models/forecast';
 import { ForecastValueHeightComponent } from './forecast-value-height.component';
 
 describe('ForecastHeightComponent', () => {
@@ -13,6 +15,13 @@ describe('ForecastHeightComponent', () => {
 
     fixture = TestBed.createComponent(ForecastValueHeightComponent);
     component = fixture.componentInstance;
+    setInput(fixture, 'card', {
+      component: ForecastValueHeightComponent,
+      type: ForecastType.WindSpeed,
+      icon: 'bi-wind',
+      unit: Unit.KilometersPerHour,
+      property: 'windSpeed',
+    });
     await fixture.whenStable();
   });
 

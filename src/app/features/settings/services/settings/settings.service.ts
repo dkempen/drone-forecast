@@ -1,7 +1,7 @@
 import { effect, inject, Injectable, linkedSignal, signal, WritableSignal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Language } from '../../../../core/providers/i18n/i18n.provider';
-import { defaultLimits } from '../../../forecast/models/limits';
+import { defaultForecastSettings } from '../../models/forecast-settings';
 import { Preferences } from '../../models/settings';
 
 @Injectable({
@@ -18,7 +18,7 @@ export class SettingsService {
       animations: true,
       showSeconds: false,
     },
-    limits: defaultLimits,
+    forecasts: defaultForecastSettings,
   };
 
   private readonly translocoService = inject(TranslocoService);

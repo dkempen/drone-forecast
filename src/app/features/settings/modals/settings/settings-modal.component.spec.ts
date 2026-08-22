@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { SettingsModalComponent } from './settings-modal.component';
 
 describe('SettingsModalComponent', () => {
@@ -8,6 +9,7 @@ describe('SettingsModalComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [NgbActiveModal],
       imports: [SettingsModalComponent],
     }).compileComponents();
 

@@ -2,9 +2,9 @@
 <button
   type="button"
   class="btn text-center w-100 d-flex flex-column px-1"
-  [class.btn-success]="conclusion === type.Safe"
-  [class.btn-warning]="conclusion === type.Caution"
-  [class.btn-danger]="conclusion === type.Dangerous"
+  [class.btn-success]="conclusion === type.Good"
+  [class.btn-warning]="conclusion === type.Fair"
+  [class.btn-danger]="conclusion === type.Poor"
   [class.btn-secondary]="!conclusion || conclusion === type.Unknown"
   [class.placeholder-glow]="forecast() === null"
 >

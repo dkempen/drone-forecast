@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { setInput } from '../../util/test/test.util';
 import { NumberFlowComponent } from './number-flow.component';
 
 describe('NumberFlowComponent', () => {
@@ -12,6 +13,7 @@ describe('NumberFlowComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(NumberFlowComponent);
+    setInput(fixture, 'value', 0);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

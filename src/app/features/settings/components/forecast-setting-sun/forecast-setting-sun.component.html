@@ -1,0 +1,19 @@
+<td colspan="4">
+  <div class="input-group input-group-sm">
+    <label class="input-group-text" [for]="'sun-night-' + setting().forecast">
+      <i class="bi bi-moon-stars pe-1" aria-hidden="true"></i> {{ 'time.night' | transloco }}
+    </label>
+
+    <select
+      [id]="'sun-night-' + setting().forecast"
+      class="form-select form-select-sm"
+      [disabled]="!setting().show"
+      [value]="setting().night ?? ''"
+      (change)="update('night', $event)"
+    >
+      <option value="">{{ 'conclusion.good' | transloco }}</option>
+      <option [value]="conclusion.Fair">{{ 'conclusion.fair' | transloco }}</option>
+      <option [value]="conclusion.Poor">{{ 'conclusion.poor' | transloco }}</option>
+    </select>
+  </div>
+</td>

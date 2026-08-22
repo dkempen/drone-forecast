@@ -16,10 +16,6 @@ export class HeaderComponent {
 
   openSettings() {
     (document.activeElement as HTMLElement).blur();
-    this.modalService.open(SettingsModalComponent, {
-      centered: true,
-      // size: 'lg',
-      fullscreen: 'lg',
-    });
+    this.modalService.open(SettingsModalComponent, { centered: true, scrollable: true, fullscreen: 'md' });
   }
 }

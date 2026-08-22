@@ -2,7 +2,9 @@
   <div class="row g-3">
     @if (cards()) {
       @for (card of cards(); track card.type) {
-        <ng-container *ngComponentOutlet="card.component; inputs: { card }"></ng-container>
+        @if (card.setting.show) {
+          <ng-container *ngComponentOutlet="card.component; inputs: { card }"></ng-container>
+        }
       }
     } @else {
       @for (_ of [].constructor(4); track $index) {

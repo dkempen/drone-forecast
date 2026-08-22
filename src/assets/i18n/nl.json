@@ -1,16 +1,16 @@
 {
   "language": {
     "title": "Taal",
+    "current": "Huidig",
     "en": "Engels",
     "nl": "Nederlands"
   },
   "currentLocation": "Huidige locatie",
   "conclusion": {
-    "choose": "Kies de ernst",
     "unknown": "Onbekend",
-    "safe": "Veilig",
-    "caution": "Oppassen",
-    "dangerous": "Gevaarlijk"
+    "good": "Goed",
+    "fair": "Matig",
+    "poor": "Slecht"
   },
   "unit": {
     "degreesCelsius": "°C",
@@ -25,7 +25,8 @@
     "day": "Dag",
     "current": "Huidige tijd",
     "sunrise": "zonsopgang",
-    "sunset": "zonsondergang"
+    "sunset": "zonsondergang",
+    "night": "Nacht"
   },
   "cardinalDirection": {
     "north": "N",
@@ -79,13 +80,16 @@
     "close": "Sluiten",
     "app": {
       "title": "App",
+      "description": "Algemene instellingen voor de app.",
       "animations": "Animaties",
       "showSeconds": "Toon seconden"
     },
-    "limits": {
-      "title": "Limieten",
-      "hide": "Verbergen",
-      "hidden": "Verborgen"
+    "forecasts": {
+      "title": "Voorspellingen",
+      "description": "Herschik of verberg voorspellingen, en definieer aangepaste limieten om te bepalen welke waarden tot welke conclusie leiden.",
+      "show": "Toon",
+      "lower": "Onder",
+      "upper": "Boven"
     }
   }
 }

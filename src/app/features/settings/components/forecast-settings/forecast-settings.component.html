@@ -1,0 +1,102 @@
+<h5 class="mb-3"><i class="bi bi-sliders" aria-hidden="true"></i> {{ 'settings.forecasts.title' | transloco }}</h5>
+<p class="text-muted sm mb-2">{{ 'settings.forecasts.description' | transloco }}</p>
+
+<div class="table-responsive">
+  <table class="table table-sm table-borderless w-100">
+    <thead class="text-center">
+      <tr>
+        <th></th>
+        <th colspan="2">
+          <i class="bi bi-exclamation-triangle text-warning" aria-hidden="true"></i>
+          {{ 'conclusion.fair' | transloco }}
+        </th>
+        <th colspan="2">
+          <i class="bi bi-x-octagon text-danger" aria-hidden="true"></i>
+          {{ 'conclusion.poor' | transloco }}
+        </th>
+        <th>{{ 'settings.forecasts.show' | transloco }}</th>
+      </tr>
+
+      <tr class="fst-italic sm">
+        <td></td>
+        <td>{{ 'settings.forecasts.lower' | transloco }}</td>
+        <td>{{ 'settings.forecasts.upper' | transloco }}</td>
+        <td>{{ 'settings.forecasts.lower' | transloco }}</td>
+        <td>{{ 'settings.forecasts.upper' | transloco }}</td>
+        <th><i class="bi bi-eye" aria-hidden="true"></i></th>
+      </tr>
+    </thead>
+
+    <tbody cdkDropList [cdkDropListData]="cardSettings()" (cdkDropListDropped)="drop($event)">
+      @for (card of cards(); track card.type) {
+        @let setting = getSetting(card.type);
+
+        @if (setting) {
+          <tr cdkDrag [cdkDragData]="setting">
+            <td class="text-nowrap">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-grip-vertical text-secondary" cdkDragHandle aria-hidden="true"></i>
+
+                <span>
+                  {{ `forecastType.${card.type}` | transloco }}
+
+                  @if (card.unit) {
+                    <span class="text-secondary sm"> ({{ `unit.${card.unit}` | transloco }}) </span>
+                  }
+                </span>
+              </div>
+            </td>
+
+            @switch (setting.setting) {
+              @case (cardSettingType.None) {
+                <app-forecast-setting-none
+                  [setting]="setting"
+                  (valueChange)="updateSetting(setting.forecast, $event)"
+                />
+              }
+              @case (cardSettingType.Lower) {
+                <app-forecast-setting-lower
+                  [setting]="setting"
+                  (valueChange)="updateSetting(setting.forecast, $event)"
+                />
+              }
+              @case (cardSettingType.Upper) {
+                <app-forecast-setting-upper
+                  [setting]="setting"
+                  (valueChange)="updateSetting(setting.forecast, $event)"
+                />
+              }
+              @case (cardSettingType.LowerUpper) {
+                <app-forecast-setting-lower-upper
+                  [setting]="setting"
+                  (valueChange)="updateSetting(setting.forecast, $event)"
+                />
+              }
+              @case (cardSettingType.Conditions) {
+                <app-forecast-setting-conditions
+                  [setting]="setting"
+                  (valueChange)="updateSetting(setting.forecast, $event)"
+                />
+              }
+              @case (cardSettingType.Sun) {
+                <app-forecast-setting-sun [setting]="setting" (valueChange)="updateSetting(setting.forecast, $event)" />
+              }
+            }
+
+            <td>
+              <div class="form-check d-flex justify-content-center mb-0">
+                <input
+                  [id]="'show-' + card.type"
+                  type="checkbox"
+                  class="form-check-input"
+                  [checked]="setting.show"
+                  (change)="updateShow(setting.forecast, $any($event.target).checked)"
+                />
+              </div>
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>

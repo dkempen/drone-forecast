@@ -45,6 +45,9 @@
               "extractLicenses": false,
               "sourceMap": true,
               "serviceWorker": "ngsw-config.json"
+            },
+            "unit-tests": {
+              "polyfills": ["@angular/compiler"]
             }
           },
           "defaultConfiguration": "production"
@@ -62,7 +65,11 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "drone-forecast:build:unit-tests",
+            "providersFile": "src/test-providers.ts"
+          }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",

@@ -1,5 +1,6 @@
 @import 'variables.scss';
 @import 'bootstrap-icons/font/bootstrap-icons.min.css';
+@import '@ng-select/ng-select/themes/default.theme.css';
 
 // Accessible buttons without background using Bootstrap link button
 .btn-link {
@@ -27,4 +28,9 @@ ngx-digit-flow span.df-literal[data-key='__suffix'] {
 // Round placeholders
 .placeholder {
   border-radius: 0.25rem;
+}
+
+// Small text
+.sm {
+  font-size: small;
 }

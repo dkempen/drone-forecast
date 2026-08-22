@@ -1,0 +1,25 @@
+<td></td>
+
+<td>
+  <input
+    [id]="id('fair-upper')"
+    type="number"
+    class="form-control form-control-sm"
+    [disabled]="!setting().show"
+    [value]="setting().fairUpper ?? ''"
+    (input)="update('fairUpper', $event)"
+  />
+</td>
+
+<td></td>
+
+<td>
+  <input
+    [id]="id('poor-upper')"
+    type="number"
+    class="form-control form-control-sm"
+    [disabled]="!setting().show"
+    [value]="setting().poorUpper ?? ''"
+    (input)="update('poorUpper', $event)"
+  />
+</td>

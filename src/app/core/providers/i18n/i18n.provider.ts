@@ -16,7 +16,7 @@ export enum Language {
   Dutch = 'nl',
 }
 
-const config: TranslocoOptions['config'] = {
+export const translocoConfig: TranslocoOptions['config'] = {
   availableLangs: [Language.English, Language.Dutch],
   defaultLang: Language.English,
   fallbackLang: Language.English,
@@ -25,7 +25,7 @@ const config: TranslocoOptions['config'] = {
   prodMode: true,
 };
 
-const translocoOptions: TranslocoOptions = { loader: TranslocoHttpLoader, config };
+const translocoOptions: TranslocoOptions = { loader: TranslocoHttpLoader, config: translocoConfig };
 
 export function provideI18n(): EnvironmentProviders[] {
   return provideTransloco(translocoOptions);

@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { toObservable } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { DigitFlowComponent } from 'ngx-digit-flow';
 import { throttleTime } from 'rxjs';
 import { SettingsService } from '../../../features/settings/services/settings/settings.service';
@@ -22,7 +22,7 @@ export class NumberFlowComponent {
 
   constructor() {
     toObservable(this.value)
-      .pipe(throttleTime(100, undefined, { trailing: true }))
+      .pipe(throttleTime(100, undefined, { trailing: true }), takeUntilDestroyed())
       .subscribe((value) => this.throttledValue.set(value));
   }
 }

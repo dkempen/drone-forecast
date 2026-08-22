@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { TimePickerComponent } from '../../components/time-picker/time-picker.component';
 import { ForecastPageComponent } from './forecast-page.component';
 
 describe('ForecastPageComponent', () => {
@@ -9,7 +10,9 @@ describe('ForecastPageComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ForecastPageComponent],
-    }).compileComponents();
+    })
+      .overrideComponent(TimePickerComponent, { set: { template: '' } })
+      .compileComponents();
 
     fixture = TestBed.createComponent(ForecastPageComponent);
     component = fixture.componentInstance;

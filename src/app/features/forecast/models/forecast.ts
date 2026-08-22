@@ -1,4 +1,5 @@
 import { Type } from '@angular/core';
+import { ForecastSetting } from '../../settings/models/forecast-settings';
 import { ForecastValueBaseComponent } from '../components/forecast-value-base/forecast-value-base.component';
 import { WeatherCode } from './weather';
 
@@ -41,7 +42,7 @@ export interface Sun {
   set: Date;
 }
 
-export interface ForecastCard<TValue extends ForecastValueType = number> {
+export interface ForecastCard<TValue extends ForecastValueType> {
   component: Type<ForecastValueBaseComponent<TValue>>;
   type: ForecastType;
   icon: string;
@@ -50,6 +51,7 @@ export interface ForecastCard<TValue extends ForecastValueType = number> {
   unit?: Unit;
   property: keyof Forecasts;
   display?: Map<TValue, string>;
+  setting?: ForecastSetting;
 }
 
 export enum ForecastType {
@@ -66,9 +68,9 @@ export enum ForecastType {
 
 export enum Conclusion {
   Unknown = 'unknown',
-  Safe = 'safe',
-  Caution = 'caution',
-  Dangerous = 'dangerous',
+  Good = 'good',
+  Fair = 'fair',
+  Poor = 'poor',
 }
 
 export enum Unit {

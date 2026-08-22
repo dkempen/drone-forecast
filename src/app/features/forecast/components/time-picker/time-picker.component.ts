@@ -1,7 +1,7 @@
 import { NgxSliderModule, Options } from '@angular-slider/ngx-slider';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { translateSignal, TranslocoPipe } from '@jsverse/transloco';
 import { map, timer } from 'rxjs';
 import { LocaleService } from '../../../../core/services/i10n/i10n.service';
@@ -65,9 +65,9 @@ export class TimePickerComponent {
   protected readonly showSeconds = inject(SettingsService).get((x) => x.app.showSeconds);
 
   private readonly conclusionColors: { [key in Conclusion]: string } = {
-    [Conclusion.Safe]: 'success',
-    [Conclusion.Caution]: 'warning',
-    [Conclusion.Dangerous]: 'danger',
+    [Conclusion.Good]: 'success',
+    [Conclusion.Fair]: 'warning',
+    [Conclusion.Poor]: 'danger',
     [Conclusion.Unknown]: 'secondary',
   };
 
@@ -76,7 +76,9 @@ export class TimePickerComponent {
     nextDay.setHours(0, 0, 0, 0);
     const msUntilNextDay = nextDay.getTime() - new Date().getTime();
     const dayInMs = 60 * 60 * 1000;
-    timer(msUntilNextDay, dayInMs).subscribe(() => this.days.set(this.getNextDays()));
+    timer(msUntilNextDay, dayInMs)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.days.set(this.getNextDays()));
   }
 
   protected onNowButtonClicked() {

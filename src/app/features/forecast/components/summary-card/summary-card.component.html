@@ -2,9 +2,9 @@
   <button
     type="button"
     class="btn text-center w-100"
-    [class.btn-success]="conclusion() === type.Safe"
-    [class.btn-warning]="conclusion() === type.Caution"
-    [class.btn-danger]="conclusion() === type.Dangerous"
+    [class.btn-success]="conclusion() === type.Good"
+    [class.btn-warning]="conclusion() === type.Fair"
+    [class.btn-danger]="conclusion() === type.Poor"
     [class.btn-secondary]="conclusion() === type.Unknown"
     [class.placeholder-glow]="conclusion() === type.Unknown"
   >
@@ -12,9 +12,9 @@
       <h3 class="mb-0">
         <i
           class="bi pe-2"
-          [class.bi-hand-thumbs-up]="conclusion() === type.Safe"
-          [class.bi-exclamation-triangle]="conclusion() === type.Caution"
-          [class.bi-x-octagon]="conclusion() === type.Dangerous"
+          [class.bi-hand-thumbs-up]="conclusion() === type.Good"
+          [class.bi-exclamation-triangle]="conclusion() === type.Fair"
+          [class.bi-x-octagon]="conclusion() === type.Poor"
           aria-hidden="true"
         ></i>
         <span>{{ `conclusion.${conclusion()}` | transloco }}</span>

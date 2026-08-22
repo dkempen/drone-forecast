@@ -1,16 +1,16 @@
 {
   "language": {
     "title": "Language",
+    "current": "Current",
     "en": "English",
     "nl": "Dutch"
   },
   "currentLocation": "Current location",
   "conclusion": {
-    "choose": "Choose severity",
     "unknown": "Unknown",
-    "safe": "Safe",
-    "caution": "Caution",
-    "dangerous": "Dangerous"
+    "good": "Good",
+    "fair": "Fair",
+    "poor": "Poor"
   },
   "unit": {
     "degreesCelsius": "°C",
@@ -25,7 +25,8 @@
     "day": "Day",
     "current": "Current time",
     "sunrise": "sunrise",
-    "sunset": "sunset"
+    "sunset": "sunset",
+    "night": "Night"
   },
   "cardinalDirection": {
     "north": "N",
@@ -79,13 +80,16 @@
     "close": "Close",
     "app": {
       "title": "App",
+      "description": "General settings for the app.",
       "animations": "Animations",
       "showSeconds": "Show seconds"
     },
-    "limits": {
-      "title": "Limits",
-      "hide": "Hide",
-      "hidden": "Hidden"
+    "forecasts": {
+      "title": "Forecasts",
+      "description": "Reorder or hide forecasts, and define custom limits for forecasts to define which values result in which conclusion.",
+      "show": "Show",
+      "lower": "Lower",
+      "upper": "Upper"
     }
   }
 }

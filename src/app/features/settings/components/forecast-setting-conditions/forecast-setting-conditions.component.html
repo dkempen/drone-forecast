@@ -1,0 +1,23 @@
+@for (type of conditionTypes; track type) {
+  <td colspan="2">
+    <ng-select
+      [labelForId]="id(type)"
+      [items]="availableWeatherCodes(type)"
+      [multiple]="true"
+      [closeOnSelect]="false"
+      [clearable]="false"
+      [searchable]="false"
+      [disabled]="!setting().show"
+      [ngModel]="selectedWeatherCodes(type)"
+      (ngModelChange)="updateCondition(type, $event)"
+    >
+      <ng-template ng-multi-label-tmp let-items="items">
+        {{ items.length }} {{ 'forecastType.conditions' | transloco | abbreviate | case: 'lower' }}
+      </ng-template>
+
+      <ng-template ng-option-tmp let-weatherCode="item">
+        {{ `weatherType.${getWeatherType(weatherCode)}` | transloco }}
+      </ng-template>
+    </ng-select>
+  </td>
+}
