@@ -33,3 +33,13 @@
     </div>
   </div>
 </div>
+<div class="row align-items-center">
+  <label for="daysAhead" class="col-sm-4 col-form-label">{{ 'settings.app.forecastDays' | transloco }}</label>
+  <div class="col-auto">
+    <select id="daysAhead" class="form-select form-select-sm" [formField]="form.forecastDays">
+      @for (day of forecastDaysOptions; track day) {
+        <option [value]="day">{{ day }}</option>
+      }
+    </select>
+  </div>
+</div>

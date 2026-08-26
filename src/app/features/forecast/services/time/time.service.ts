@@ -1,6 +1,7 @@
-import { computed, effect, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, timer } from 'rxjs';
+import { SettingsService } from '../../../settings/services/settings/settings.service';
 
 @Injectable({
   providedIn: 'root',
@@ -8,6 +9,7 @@ import { filter, timer } from 'rxjs';
 export class TimeService {
   public readonly hourNumber = signal(new Date().getHours());
   public readonly dayNumber = signal(0);
+  public readonly daysAhead = inject(SettingsService).get((x) => x.app.forecastDays);
   public readonly time = computed(() => {
     const time = new Date(new Date().setHours(this.hourNumber(), 0, 0, 0));
     time.setDate(time.getDate() + this.dayNumber());
@@ -29,5 +31,6 @@ export class TimeService {
       .subscribe(() => this.hourNumber.set(new Date().getHours()));
 
     effect(() => this.currentTimeSelected.set(this.dayNumber() === 0 && new Date().getHours() === this.hourNumber()));
+    effect(() => (this.dayNumber() >= this.daysAhead() ? this.dayNumber.set(0) : null));
   }
 }

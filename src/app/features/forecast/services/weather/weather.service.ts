@@ -1,6 +1,7 @@
 // spell-checker: disable
 import { httpResource } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { Weather, WeatherCode } from '../../models/weather';
 import { LocationService } from '../location/location.service';
 
@@ -9,11 +10,12 @@ import { LocationService } from '../location/location.service';
 })
 export class WeatherService {
   private readonly location = inject(LocationService).currentLocation;
+  private readonly days = inject(SettingsService).get((x) => x.app.forecastDays);
   private readonly timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   public readonly weather = httpResource<Weather>(
     () => {
-      if (!this.location()) return undefined;
+      if (!this.location() || !this.days()) return undefined;
 
       return {
         url: 'https://api.open-meteo.com/v1/forecast',
@@ -23,6 +25,7 @@ export class WeatherService {
           timezone: this.timezone,
           temperature_unit: 'celsius',
           windspeed_unit: 'kmh',
+          forecast_days: this.days(),
           hourly: [
             'precipitation_probability',
             'weathercode',
@@ -67,7 +70,7 @@ export class WeatherService {
       windGusts: h.windgusts_10m,
       cloudCover: h.cloudcover,
       visibility: h.visibility.map((x) => x / 1000),
-    } as Weather;
+    };
   }
 }
 

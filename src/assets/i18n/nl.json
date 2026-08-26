@@ -82,7 +82,8 @@
       "title": "App",
       "description": "Algemene instellingen voor de app.",
       "animations": "Animaties",
-      "showSeconds": "Toon seconden"
+      "showSeconds": "Toon seconden",
+      "forecastDays": "Aantal dagen voorspellingen"
     },
     "forecasts": {
       "title": "Voorspellingen",
@@ -91,5 +92,9 @@
       "lower": "Onder",
       "upper": "Boven"
     }
+  },
+  "error": {
+    "notAvailable": "Niet beschikbaar",
+    "forecasts": "Er is iets misgegaan bij het laden van de voorspellingen"
   }
 }

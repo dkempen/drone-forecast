@@ -1,6 +1,6 @@
 import { NgxSliderModule, Options } from '@angular-slider/ngx-slider';
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { translateSignal, TranslocoPipe } from '@jsverse/transloco';
 import { map, timer } from 'rxjs';
@@ -27,7 +27,8 @@ export class TimePickerComponent {
   protected readonly now = toSignal(timer(1000 - new Date().getMilliseconds(), 1000).pipe(map(() => new Date())), {
     initialValue: new Date(),
   });
-  protected readonly days = signal(this.getNextDays());
+  protected readonly forecastDays = inject(SettingsService).get((x) => x.app.forecastDays);
+  protected readonly days = linkedSignal(() => this.getNextDays(this.forecastDays()));
   protected readonly gradient = computed(() => {
     const gradients = this.gradients();
     if (!gradients) return null;
@@ -38,13 +39,13 @@ export class TimePickerComponent {
     const gradients: string[] = [];
 
     if (!hourlyConclusions) {
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < this.forecastDays(); i++) {
         gradients.push(this.generateGradient([this.conclusionColors.unknown, this.conclusionColors.unknown]));
       }
       return gradients;
     }
 
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < this.forecastDays(); i++) {
       const dateConclusions = this.forecastService.getHourlyForDay(hourlyConclusions, i);
       const colors = Object.values(dateConclusions).map((c) => this.conclusionColors[c]);
       gradients.push(this.generateGradient(colors));
@@ -75,10 +76,10 @@ export class TimePickerComponent {
     const nextDay = new Date();
     nextDay.setHours(0, 0, 0, 0);
     const msUntilNextDay = nextDay.getTime() - new Date().getTime();
-    const dayInMs = 60 * 60 * 1000;
+    const dayInMs = 24 * 60 * 60 * 1000;
     timer(msUntilNextDay, dayInMs)
       .pipe(takeUntilDestroyed())
-      .subscribe(() => this.days.set(this.getNextDays()));
+      .subscribe(() => this.days.set(this.getNextDays(this.forecastDays())));
   }
 
   protected onNowButtonClicked() {
@@ -86,11 +87,11 @@ export class TimePickerComponent {
     this.hour.set(new Date().getHours());
   }
 
-  private getNextDays() {
+  private getNextDays(daysAhead: number): Date[] {
     const now = new Date();
     now.setHours(0, 0, 0, 0);
     const days: Date[] = [];
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < daysAhead; i++) {
       const d = new Date(now);
       d.setDate(d.getDate() + i);
       days.push(d);

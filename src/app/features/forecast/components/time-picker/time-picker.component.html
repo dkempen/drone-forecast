@@ -25,38 +25,41 @@
     ></ngx-slider>
   </div>
 
-  <div class="row g-2 align-items-stretch" [aria-label]="'time.day' | transloco">
-    @for (d of days(); track d.getTime(); let i = $index) {
-      <div class="col d-flex">
-        <input
-          type="radio"
-          class="btn-check"
-          [id]="'day-' + i"
-          [value]="d"
-          (change)="day.set(i)"
-          [checked]="day() === i"
-        />
-        <label
-          class="btn btn-secondary text-body-emphasis w-100 text-center border-0 px-1 d-flex gap-1 justify-content-center"
-          [for]="'day-' + i"
-          [style.--gradient]="gradients() ? gradients()![i] : null"
-        >
-          <!-- xs only -->
-          <span class="d-block d-md-none">
-            {{ d | date: 'E' : undefined : activeLocale() }}
-          </span>
+  @if (forecastDays() > 1) {
+    <div class="row g-2 align-items-stretch days" [aria-label]="'time.day' | transloco">
+      @for (d of days(); track d.getTime(); let i = $index) {
+        <div class="col d-flex">
+          <input
+            type="radio"
+            class="btn-check"
+            [id]="'day-' + i"
+            name="day"
+            [value]="d"
+            (change)="day.set(i)"
+            [checked]="day() === i"
+          />
+          <label
+            class="btn btn-secondary text-body-emphasis w-100 text-center border-0 px-1 d-flex gap-1 justify-content-center"
+            [for]="'day-' + i"
+            [style.--gradient]="gradients() ? gradients()![i] : null"
+          >
+            <!-- xs only -->
+            <span class="d-block d-md-none">
+              {{ d | date: 'E' : undefined : activeLocale() }}
+            </span>
 
-          <!-- sm to lg -->
-          <span class="d-none d-md-block d-lg-none">
-            {{ d | date: 'EEEEEE d MMM' : undefined : activeLocale() }}
-          </span>
+            <!-- sm to lg -->
+            <span class="d-none d-md-block d-lg-none">
+              {{ d | date: 'EEEEEE d MMM' : undefined : activeLocale() }}
+            </span>
 
-          <!-- xl and bigger -->
-          <span class="d-none d-lg-block">
-            {{ d | date: 'E d MMM' : undefined : activeLocale() }}
-          </span>
-        </label>
-      </div>
-    }
-  </div>
+            <!-- xl and bigger -->
+            <span class="d-none d-lg-block">
+              {{ d | date: 'E d MMM' : undefined : activeLocale() }}
+            </span>
+          </label>
+        </div>
+      }
+    </div>
+  }
 </div>

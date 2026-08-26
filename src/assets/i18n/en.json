@@ -82,7 +82,8 @@
       "title": "App",
       "description": "General settings for the app.",
       "animations": "Animations",
-      "showSeconds": "Show seconds"
+      "showSeconds": "Show seconds",
+      "forecastDays": "Amount of forecast days"
     },
     "forecasts": {
       "title": "Forecasts",
@@ -91,5 +92,9 @@
       "lower": "Lower",
       "upper": "Upper"
     }
+  },
+  "error": {
+    "notAvailable": "Not available",
+    "forecasts": "Something went wrong retrieving the forecasts"
   }
 }

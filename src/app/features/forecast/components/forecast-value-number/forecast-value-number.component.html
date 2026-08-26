@@ -1,6 +1,8 @@
 <app-forecast-card [card]="card()" [forecast]="forecast()" [icon]="icon()">
   <p class="mb-0">
-    @if (forecast() !== null) {
+    @if (forecast() !== null && forecast()!.value === null) {
+      {{ 'error.notAvailable' | transloco }}
+    } @else if (forecast() !== null) {
       <app-number-flow
         class="fs-2 fw-bold"
         [value]="round(forecast()!.value)"

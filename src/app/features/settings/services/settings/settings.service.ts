@@ -2,61 +2,62 @@ import { effect, inject, Injectable, linkedSignal, signal, WritableSignal } from
 import { TranslocoService } from '@jsverse/transloco';
 import { Language } from '../../../../core/providers/i18n/i18n.provider';
 import { defaultForecastSettings } from '../../models/forecast-settings';
-import { Preferences } from '../../models/settings';
+import { Settings } from '../../models/settings';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SettingsService {
-  private readonly storageKey = 'preferences';
+  private readonly storageKey = 'settings';
 
   private readonly availableLanguages = Object.values(Language) as Language[];
   private readonly defaultLanguage = this.getDefaultLanguage();
-  private readonly defaultPreferences: Preferences = {
-    language: this.defaultLanguage,
+  private readonly defaultSettings: Settings = {
     app: {
+      language: this.defaultLanguage,
       animations: true,
       showSeconds: false,
+      forecastDays: 7,
     },
     forecasts: defaultForecastSettings,
   };
 
   private readonly translocoService = inject(TranslocoService);
-  private readonly _preferences = signal<Preferences>(this.loadPreferences());
-  public readonly preferences = this._preferences.asReadonly();
-  private readonly language = this.get((preferences) => preferences.language);
+  private readonly _settings = signal<Settings>(this.loadSettings());
+  public readonly settings = this._settings.asReadonly();
+  private readonly language = this.get((settings) => settings.app.language);
 
   constructor() {
-    effect(() => localStorage.setItem(this.storageKey, JSON.stringify(this.preferences())));
+    effect(() => localStorage.setItem(this.storageKey, JSON.stringify(this.settings())));
     effect(() => this.translocoService.setActiveLang(this.language()));
   }
 
-  public get<TValue>(selector: (preferences: Preferences) => TValue): WritableSignal<TValue> {
+  public get<TValue>(selector: (settings: Settings) => TValue): WritableSignal<TValue> {
     const path = this.getPath(selector);
-    const value = linkedSignal(() => this.readPath(this.preferences(), path) as TValue);
+    const value = linkedSignal(() => this.readPath(this.settings(), path) as TValue);
     const writable = value as WritableSignal<TValue>;
 
-    writable.set = (next: TValue) => this._preferences.update((current) => this.writePath(current, path, next));
+    writable.set = (next: TValue) => this._settings.update((current) => this.writePath(current, path, next));
     writable.update = (updater: (value: TValue) => TValue) => writable.set(updater(writable()));
     writable.asReadonly = () => value.asReadonly();
 
     return writable;
   }
 
-  private loadPreferences(): Preferences {
+  private loadSettings(): Settings {
     const raw = localStorage.getItem(this.storageKey);
     if (!raw) {
-      return this.defaultPreferences;
+      return this.defaultSettings;
     }
 
     try {
-      return this.mergeWithDefaults(this.defaultPreferences, JSON.parse(raw));
+      return this.mergeWithDefaults(this.defaultSettings, JSON.parse(raw));
     } catch {
-      return this.defaultPreferences;
+      return this.defaultSettings;
     }
   }
 
-  private getPath<TValue>(selector: (preferences: Preferences) => TValue): readonly PropertyKey[] {
+  private getPath<TValue>(selector: (settings: Settings) => TValue): readonly PropertyKey[] {
     const path: PropertyKey[] = [];
     const proxy = new Proxy({} as Record<PropertyKey, unknown>, {
       get: (_target, key) => {
@@ -66,7 +67,7 @@ export class SettingsService {
 
         return proxy;
       },
-    }) as unknown as Preferences;
+    }) as unknown as Settings;
 
     selector(proxy);
     return path;

@@ -56,3 +56,7 @@ label {
 input:checked + label {
   background: color-mix(in srgb, var(--bs-primary) 90%, black 10%) !important;
 }
+
+.days:has(> :nth-child(7)) > * {
+  flex: 0 0 calc(100% / 7);
+}
