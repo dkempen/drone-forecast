@@ -20,18 +20,19 @@ export class LocationService {
     navigator.geolocation.watchPosition(
       (position: GeolocationPosition) => {
         // Round to 0.01° ≈ 1 km
-        const next: UserLocation = {
+        const current: UserLocation = {
           latitude: Number(position.coords.latitude.toFixed(2)),
           longitude: Number(position.coords.longitude.toFixed(2)),
         };
-
         const previous = this.currentLocation();
 
         // Only update on significant location change
-        if (!previous) this.currentLocation.set(next);
+        if (!previous || previous.latitude !== current.latitude || previous.longitude !== current.longitude) {
+          this.currentLocation.set(current);
+        }
       },
       (error) => console.error('Current location error', error),
-      { maximumAge: 5 * 60 * 1000 },
+      { maximumAge: 5 * 60 * 1000 }, // 5 minutes
     );
   }
 }

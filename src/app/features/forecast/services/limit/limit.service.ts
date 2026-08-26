@@ -20,7 +20,6 @@ export class LimitService {
 
   public conclusionFor(key: keyof Forecasts, value: Forecasts[keyof Forecasts] | null): Conclusion {
     const cardType = this.cardTypeForForecastKey(key);
-
     const setting = this.cardSettings().find((x) => x.forecast === cardType);
 
     if (!setting || !setting.show) {
@@ -34,28 +33,20 @@ export class LimitService {
     switch (key) {
       case 'weatherCode':
         return ForecastType.Conditions;
-
       case 'sun':
         return ForecastType.Sun;
-
       case 'temperature':
         return ForecastType.Temperature;
-
       case 'precipitation':
         return ForecastType.Precipitation;
-
       case 'windSpeed':
         return ForecastType.WindSpeed;
-
       case 'windGusts':
         return ForecastType.WindGusts;
-
       case 'windDirection':
         return ForecastType.WindDirection;
-
       case 'cloudCover':
         return ForecastType.CloudCover;
-
       case 'visibility':
         return ForecastType.Visibility;
     }
@@ -69,19 +60,14 @@ export class LimitService {
     switch (setting.setting) {
       case ForecastSettingType.None:
         return Conclusion.Good;
-
       case ForecastSettingType.Conditions:
         return this.concludeConditions(value, setting);
-
       case ForecastSettingType.Sun:
         return this.concludeSun(value, setting);
-
       case ForecastSettingType.Lower:
         return this.concludeLowerLimit(value, setting);
-
       case ForecastSettingType.Upper:
         return this.concludeUpperLimit(value, setting);
-
       case ForecastSettingType.LowerUpper:
         return this.concludeLowerUpperLimit(value, setting);
     }
@@ -93,7 +79,6 @@ export class LimitService {
     if (setting.poor?.includes(weatherCode)) {
       return Conclusion.Poor;
     }
-
     if (setting.fair?.includes(weatherCode)) {
       return Conclusion.Fair;
     }
@@ -118,11 +103,9 @@ export class LimitService {
     if (number === null) {
       return Conclusion.Unknown;
     }
-
     if (setting.poorLower !== null && setting.poorLower !== undefined && number < setting.poorLower) {
       return Conclusion.Poor;
     }
-
     if (setting.fairLower !== null && setting.fairLower !== undefined && number < setting.fairLower) {
       return Conclusion.Fair;
     }
@@ -136,11 +119,9 @@ export class LimitService {
     if (number === null) {
       return Conclusion.Unknown;
     }
-
     if (setting.poorUpper !== null && setting.poorUpper !== undefined && number > setting.poorUpper) {
       return Conclusion.Poor;
     }
-
     if (setting.fairUpper !== null && setting.fairUpper !== undefined && number > setting.fairUpper) {
       return Conclusion.Fair;
     }
@@ -157,7 +138,6 @@ export class LimitService {
 
     const poorLowerExceeded =
       setting.poorLower !== null && setting.poorLower !== undefined && number < setting.poorLower;
-
     const poorUpperExceeded =
       setting.poorUpper !== null && setting.poorUpper !== undefined && number > setting.poorUpper;
 
@@ -167,7 +147,6 @@ export class LimitService {
 
     const fairLowerExceeded =
       setting.fairLower !== null && setting.fairLower !== undefined && number < setting.fairLower;
-
     const fairUpperExceeded =
       setting.fairUpper !== null && setting.fairUpper !== undefined && number > setting.fairUpper;
 
@@ -182,7 +161,6 @@ export class LimitService {
     if (typeof value === 'number') {
       return Math.round(value);
     }
-
     if (typeof value === 'object' && value !== null && 'at10m' in value) {
       return Math.round((value as Height).at10m);
     }

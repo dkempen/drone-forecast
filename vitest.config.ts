@@ -4,9 +4,9 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig(() => ({
   plugins: [angular()],
   test: {
-    globals: true,
     setupFiles: ['src/test-setup.ts'],
     include: ['src/**/*.spec.ts'],
     environment: 'jsdom',
+    globals: true,
   },
 }));

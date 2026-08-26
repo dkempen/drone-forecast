@@ -13,8 +13,8 @@ export class ForecastService {
   private readonly time = inject(TimeService).time;
   private readonly limitService = inject(LimitService);
 
-  public readonly forecasts = computed<Forecasts | null>(() => {
-    return this.hourlyForecasts() ? this.hourlyForecasts()![this.time().toISOString()] : null;
+  public readonly forecasts = computed<Forecasts | undefined>(() => {
+    return this.hourlyForecasts() ? this.hourlyForecasts()![this.time().toISOString()] : undefined;
   });
 
   public readonly hourlyForecasts = computed<HourlyForecasts | null>(() => {

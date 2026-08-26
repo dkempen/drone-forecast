@@ -148,10 +148,7 @@ export class CardService {
     return cardSettings
       .map((setting) => {
         const card = this.forecastCards.find((card) => card.type === setting.forecast);
-        if (!card) {
-          return undefined;
-        }
-        return { ...card, setting };
+        return card ? { ...card, setting } : undefined;
       })
       .filter((card) => card !== undefined);
   });

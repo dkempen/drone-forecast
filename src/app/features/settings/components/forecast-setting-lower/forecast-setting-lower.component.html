@@ -6,6 +6,7 @@
     [disabled]="!setting().show"
     [value]="setting().fairLower ?? ''"
     (input)="update('fairLower', $event)"
+    min="0"
   />
 </td>
 <td></td>
@@ -17,6 +18,7 @@
     [disabled]="!setting().show"
     [value]="setting().poorLower ?? ''"
     (input)="update('poorLower', $event)"
+    min="0"
   />
 </td>
 <td></td>

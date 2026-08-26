@@ -10,7 +10,7 @@
         <span class="arrow fs-3 top-50" [class.animate]="animate()" [style.--rotate-deg]="`${angle()}deg`">
           <i class="position-absolute translate-middle bi bi-arrow-down"></i>
           @if (animate()) {
-            <span class="wind position-absolute translate-middle">
+            <span class="wind position-absolute top-50 start-50 translate-middle">
               @for (_ of [].constructor(3); track $index) {
                 <i class="fs-1 text-body-tertiary bi bi-water"></i>
               }
