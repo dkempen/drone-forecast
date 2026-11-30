@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { TimeFlowComponent } from '../../../../shared/components/time-flow/time-flow.component';
 import { Sun } from '../../models/forecast';
@@ -10,6 +10,5 @@ import { ForecastValueBaseComponent } from '../forecast-value-base/forecast-valu
   imports: [ForecastCardComponent, TranslocoPipe, TimeFlowComponent],
   templateUrl: './forecast-value-sun.component.html',
   styleUrl: './forecast-value-sun.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForecastValueSunComponent extends ForecastValueBaseComponent<Sun> {}
