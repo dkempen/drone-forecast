@@ -1,12 +1,14 @@
 {
+  "$schema": "https://json.schemastore.org/web-manifest.json",
   "name": "Drone Forecast",
   "short_name": "Drone Forecast",
   "description": "Easily check to see if the weather conditions are good to fly your drone",
   "theme_color": "#161616",
   "background_color": "#161616",
   "display": "standalone",
-  "scope": "./",
-  "start_url": "./",
+  "id": "/",
+  "scope": "/",
+  "start_url": "/",
   "icons": [
     { "src": "icons/pwa-64x64.png", "sizes": "64x64", "type": "image/png" },
     { "src": "icons/pwa-192x192.png", "sizes": "192x192", "type": "image/png" },
