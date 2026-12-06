@@ -20,6 +20,7 @@ export class SettingsService {
       forecastDays: 7,
     },
     forecasts: defaultForecastSettings,
+    drone: 'custom',
     location: { selected: null, favorites: [] },
   };
 

@@ -8,7 +8,8 @@ export abstract class ForecastSettingBasedComponent<TCardSettings extends Foreca
 
   protected update<K extends keyof TCardSettings>(property: K, event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.valueChange.emit({ [property]: input.value === '' ? null : input.value } as Partial<TCardSettings>);
+    const value = input.value === '' ? null : input.type === 'number' ? input.valueAsNumber : input.value;
+    this.valueChange.emit({ [property]: value } as Partial<TCardSettings>);
   }
 
   protected id(property: string): string {

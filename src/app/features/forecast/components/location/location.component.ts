@@ -26,6 +26,7 @@ export class LocationComponent {
   protected readonly favorites = this.settings.get((settings) => settings.location.favorites);
 
   protected readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+  private readonly picker = viewChild<ElementRef<HTMLElement>>('picker');
 
   protected readonly isOpen = signal(false);
   protected readonly query = signal('');
@@ -113,7 +114,7 @@ export class LocationComponent {
   protected onDocumentClick(event: Event): void {
     const target = event.target;
 
-    if (this.isOpen() && !(target instanceof Node && this.host.nativeElement.contains(target))) {
+    if (this.isOpen() && !(target instanceof Node && this.picker()?.nativeElement.contains(target))) {
       this.closeSearch();
     }
   }

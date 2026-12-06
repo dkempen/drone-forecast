@@ -102,7 +102,9 @@
       "description": "Reorder or hide forecasts, and define custom limits for forecasts to define which values result in which conclusion.",
       "show": "Show",
       "lower": "Lower",
-      "upper": "Upper"
+      "upper": "Upper",
+      "dronePreset": "Drone preset",
+      "custom": "Custom"
     }
   },
   "error": {

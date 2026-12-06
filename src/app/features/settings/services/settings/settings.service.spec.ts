@@ -28,7 +28,7 @@ describe('SettingsService', () => {
     service.get((settings) => settings.location.selected).set(location);
     service.get((settings) => settings.location.favorites).set([location]);
 
-    TestBed.flushEffects();
+    TestBed.tick();
     const persisted = JSON.parse(localStorage.getItem('settings') ?? '{}');
 
     expect(persisted.location).toEqual({ selected: location, favorites: [location] });
