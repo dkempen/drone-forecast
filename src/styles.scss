@@ -34,3 +34,27 @@ ngx-digit-flow span.df-literal[data-key='__suffix'] {
 .sm {
   font-size: small;
 }
+
+// Custom scrollbar
+:root {
+  --sb-thumb-color: color-mix(in srgb, var(--bs-body-color) 30%, transparent);
+  --sb-background-color: var(--bs-body-bg);
+  --sb-size: 12px;
+  --sb-border: 3px;
+  --sb-radius: calc(var(--sb-size) / 2);
+}
+
+::-webkit-scrollbar {
+  width: var(--sb-size);
+}
+
+::-webkit-scrollbar-track {
+  background: var(--sb-background-color);
+  border-radius: var(--sb-radius);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--sb-thumb-color);
+  border-radius: var(--sb-radius);
+  border: var(--sb-border) solid var(--sb-background-color);
+}
