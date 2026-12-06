@@ -1,11 +1,28 @@
-import { Injectable, signal } from '@angular/core';
-import { UserLocation } from '../../models/location';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { SettingsService } from '../../../settings/services/settings/settings.service';
+import { ForecastLocation, UserLocation } from '../../models/location';
 
 @Injectable({
   providedIn: 'root',
 })
 export class LocationService {
-  public readonly currentLocation = signal<UserLocation | null>(null);
+  private readonly settings = inject(SettingsService);
+  private readonly selectedLocation = this.settings.get((settings) => settings.location.selected);
+  private readonly deviceLocation = signal<UserLocation | null>(null);
+
+  public readonly deviceCoordinates = this.deviceLocation.asReadonly();
+  public readonly currentLocation = computed<UserLocation | null>(() => {
+    const selected = this.selectedLocation();
+    return selected ? { latitude: selected.latitude, longitude: selected.longitude } : this.deviceLocation();
+  });
+
+  public selectLocation(location: ForecastLocation): void {
+    this.selectedLocation.set(location);
+  }
+
+  public useDeviceLocation(): void {
+    this.selectedLocation.set(null);
+  }
 
   constructor() {
     this.startWatchingLocation();
@@ -24,11 +41,11 @@ export class LocationService {
           latitude: Number(position.coords.latitude.toFixed(2)),
           longitude: Number(position.coords.longitude.toFixed(2)),
         };
-        const previous = this.currentLocation();
+        const previous = this.deviceLocation();
 
         // Only update on significant location change
         if (!previous || previous.latitude !== current.latitude || previous.longitude !== current.longitude) {
-          this.currentLocation.set(current);
+          this.deviceLocation.set(current);
         }
       },
       (error) => console.error('Current location error', error),

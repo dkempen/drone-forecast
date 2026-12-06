@@ -1,0 +1,39 @@
+.location-picker {
+  max-width: 28rem;
+}
+
+.location-trigger,
+.location-search {
+  height: 2.5rem;
+}
+
+.location-trigger {
+  max-width: 100%;
+}
+
+.location-trigger-label,
+.location-option {
+  min-width: 0;
+}
+
+.location-options {
+  width: 100%;
+  max-height: min(60vh, 24rem);
+  overflow-y: auto;
+  z-index: 1050;
+}
+
+.location-row {
+  transition: background-color 160ms ease;
+
+  &:hover,
+  &:focus-within {
+    background-color: var(--bs-tertiary-bg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .location-row {
+    transition: none;
+  }
+}

@@ -20,6 +20,7 @@ export class SettingsService {
       forecastDays: 7,
     },
     forecasts: defaultForecastSettings,
+    location: { selected: null, favorites: [] },
   };
 
   private readonly translocoService = inject(TranslocoService);
