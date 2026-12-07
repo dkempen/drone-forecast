@@ -2,10 +2,23 @@ $bar-height: 1rem;
 $pointer-height: 2rem;
 $pointer-width: 0.5rem;
 
-.hover {
-  color: var(--bs-btn-hover-color);
-  background-color: var(--bs-btn-hover-bg);
-  border-color: var(--bs-btn-hover-border-color);
+.time-now {
+  --btn-min-height: 0;
+
+  line-height: 1.5;
+}
+
+// Match Bootstrap 6's native solid-button hover treatment when
+// the currently selected hour is the actual current hour.
+.time-now.hover {
+  --time-now-selected-bg: oklch(from var(--theme-bg) calc(l * 0.95) calc(c * 1.1) h);
+
+  --btn-bg: var(--time-now-selected-bg);
+  --btn-border-color: var(--time-now-selected-bg);
+  --btn-hover-bg: var(--time-now-selected-bg);
+  --btn-hover-border-color: var(--time-now-selected-bg);
+
+  color: var(--primary-contrast) !important;
 }
 
 ::ng-deep ngx-slider.timepicker {
@@ -16,8 +29,8 @@ $pointer-width: 0.5rem;
 
   .ngx-slider-full-bar > .ngx-slider-bar {
     height: $bar-height !important;
-    border-radius: var(--bs-border-radius);
-    background: var(--gradient);
+    border-radius: var(--radius-5);
+    background: var(--forecast-gradient, var(--secondary-bg));
   }
 
   .ngx-slider-pointer {
@@ -28,7 +41,7 @@ $pointer-width: 0.5rem;
   .ngx-slider-pointer::after {
     width: $pointer-width !important;
     height: $pointer-height !important;
-    top: 0px !important;
+    top: 0 !important;
     left: 50% !important;
     margin-left: calc($pointer-width / -2) !important;
     background: #ffffff00 !important;
@@ -37,26 +50,43 @@ $pointer-width: 0.5rem;
 
   .ngx-slider-bubble {
     bottom: calc($bar-height / 2 + $pointer-height / 2) !important;
-    color: var(--bs-emphasis-color) !important;
+    color: var(--fg-body) !important;
   }
 }
 
-label {
-  background: var(--gradient);
-  background-color: rgba(0, 0, 0, 0) !important;
-  background-blend-mode: multiply;
-  transition: none;
-  --buffer: 2%;
-
-  &:hover {
-    background-color: rgba(0, 0, 0, 0.1) !important;
+.days {
+  &:has(> :nth-child(7)) {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
   }
-}
 
-input:checked + label {
-  background: color-mix(in srgb, var(--bs-primary) 90%, black 10%) !important;
-}
+  > .col {
+    min-width: 0;
+  }
 
-.days:has(> :nth-child(7)) > * {
-  flex: 0 0 calc(100% / 7);
+  .btn-check {
+    min-width: 0;
+
+    &.loading {
+      background: var(--secondary-bg);
+      background-color: var(--secondary-bg) !important;
+    }
+    white-space: nowrap;
+    overflow: hidden;
+    background: var(--forecast-gradient, var(--secondary-bg));
+    background-color: transparent !important;
+    background-blend-mode: multiply;
+    transition: none;
+    --buffer: 2%;
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.1) !important;
+    }
+
+    &:has(> input:checked) {
+      background: var(--primary-bg) !important;
+      color: var(--primary-contrast) !important;
+      border-color: var(--primary-bg) !important;
+    }
+  }
 }

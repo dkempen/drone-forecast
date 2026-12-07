@@ -1,12 +1,21 @@
-@import 'bootstrap/scss/functions';
-@import 'bootstrap/scss/variables';
-@import 'bootstrap/scss/mixins';
+@use 'bootstrap/scss/layout/_breakpoints.scss' as bp;
 
-@include media-breakpoint-down(sm) {
-  div {
-    font-size: 1rem !important;
-  }
-  i {
+@include bp.media-breakpoint-down(xl) {
+  .sun-times:has(app-time-flow ngx-digit-flow [data-key='__suffix']) {
     font-size: 1.25rem !important;
+
+    app-time-flow ::ng-deep ngx-digit-flow [data-key='__suffix'] {
+      font-size: 0.7em;
+    }
+
+    i {
+      padding-right: 0.25rem !important;
+    }
+  }
+}
+
+@include bp.media-breakpoint-down(sm) {
+  .sun-times {
+    font-size: 1rem !important;
   }
 }

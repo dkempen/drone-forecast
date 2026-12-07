@@ -1,15 +1,19 @@
-<app-forecast-card [card]="card()" [forecast]="forecast()" [icon]="icon()">
+@let data = forecast();
+
+<app-forecast-card [card]="card()" [forecast]="data" [icon]="icon()">
   <p class="mb-0">
-    @if (forecast() !== null && forecast()!.value === null) {
-      {{ 'error.notAvailable' | transloco }}
-    } @else if (forecast() !== null) {
-      <app-number-flow
-        class="fs-2 fw-bold"
-        [value]="round(forecast()!.value)"
-        [suffix]="`unit.${card().unit}` | transloco"
-      ></app-number-flow>
+    @if (data; as forecast) {
+      @if (forecast.value === null) {
+        {{ 'error.notAvailable' | transloco }}
+      } @else {
+        <app-number-flow
+          class="fs-3xl fw-bold"
+          [value]="round(forecast.value)"
+          [suffix]="`unit.${card().unit}` | transloco"
+        ></app-number-flow>
+      }
     } @else {
-      <span class="placeholder fs-2 w-25">​</span>
+      <span class="placeholder fs-3xl w-25">​</span>
     }
   </p>
 </app-forecast-card>

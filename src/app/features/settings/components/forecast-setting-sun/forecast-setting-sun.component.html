@@ -6,7 +6,7 @@
 
     <select
       [id]="'sun-night-' + setting().forecast"
-      class="form-select form-select-sm"
+      class="form-control form-control-sm"
       [disabled]="!setting().show"
       [value]="setting().night ?? ''"
       (change)="update('night', $event)"

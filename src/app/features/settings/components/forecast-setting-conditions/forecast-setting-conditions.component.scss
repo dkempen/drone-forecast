@@ -1,11 +1,13 @@
-// Theme ng-select like bootstrap
+// Theme ng-select using Bootstrap 6 design tokens.
 
 ::ng-deep .ng-select {
   .ng-select-container {
-    min-height: calc(1.5em + 0.5rem + calc(var(--bs-border-width) * 2));
+    min-height: calc(1.5em + 0.5rem + calc(var(--border-width) * 2));
   }
 
   .ng-value-container {
+    flex-wrap: nowrap !important;
+    white-space: nowrap !important;
     font-size: 0.875rem;
     padding: 0.25rem 0.5rem !important;
   }
@@ -16,8 +18,8 @@
     min-height: 0;
     height: auto !important;
     padding: 0.25rem 0.5rem !important;
-    font-size: var(--bs-body-font-size-sm, 0.875rem);
-    line-height: var(--bs-body-line-height);
+    font-size: var(--font-size-sm);
+    line-height: var(--body-line-height);
     white-space: normal !important;
     overflow: visible !important;
     text-overflow: clip !important;
@@ -28,57 +30,57 @@
 ::ng-deep [data-bs-theme='dark'] {
   .ng-select > .ng-select-container,
   .ng-select.ng-select-opened > .ng-select-container {
-    background-color: var(--bs-body-bg) !important;
-    border-color: var(--bs-border-color);
-    color: var(--bs-body-color);
+    background-color: var(--bg-body) !important;
+    border-color: var(--border-color);
+    color: var(--fg-body);
   }
 
   .ng-select .ng-value-container {
-    color: var(--bs-body-color);
+    color: var(--fg-body);
 
     .ng-placeholder {
-      color: var(--bs-secondary-color);
+      color: var(--fg-2);
     }
 
     .ng-value,
     .ng-value:hover {
-      background-color: var(--bs-dark) !important;
-      color: var(--bs-light) !important;
+      background-color: var(--gray-900) !important;
+      color: var(--gray-050) !important;
     }
 
     .ng-value-label,
     .ng-value:hover .ng-value-label {
-      color: var(--bs-light) !important;
+      color: var(--gray-050) !important;
     }
   }
 
   .ng-select.ng-select-focused:not(.ng-select-opened) > .ng-select-container {
-    border-color: var(--bs-primary);
-    box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
+    border-color: var(--primary-bg);
+    box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--primary-bg) 25%, transparent);
   }
 
   .ng-dropdown-panel {
-    background-color: var(--bs-body-bg);
-    border-color: var(--bs-border-color);
-    color: var(--bs-body-color);
+    background-color: var(--bg-body);
+    border-color: var(--border-color);
+    color: var(--fg-body);
 
     .ng-dropdown-panel-items .ng-option {
-      background-color: var(--bs-body-bg);
-      color: var(--bs-body-color);
+      background-color: var(--bg-body);
+      color: var(--fg-body);
 
       &.ng-option-marked {
-        background-color: var(--bs-tertiary-bg);
-        color: var(--bs-body-color) !important;
+        background-color: var(--bg-3);
+        color: var(--fg-body) !important;
       }
 
       &.ng-option-selected {
-        background-color: var(--bs-secondary-bg);
-        color: var(--bs-body-color) !important;
+        background-color: var(--bg-2);
+        color: var(--fg-body) !important;
       }
 
       &.ng-option-selected.ng-option-marked {
-        background-color: var(--bs-secondary-bg);
-        color: var(--bs-body-color) !important;
+        background-color: var(--bg-2);
+        color: var(--fg-body) !important;
       }
     }
   }

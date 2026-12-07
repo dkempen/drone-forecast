@@ -1,33 +1,36 @@
-@import 'variables.scss';
-@import 'bootstrap-icons/font/bootstrap-icons.min.css';
-@import '@ng-select/ng-select/themes/default.theme.css';
+@use 'variables';
 
-// Accessible buttons without background using Bootstrap link button
+// White text on dark background
+[data-bs-theme='dark'] {
+  --warning-contrast: var(--theme-contrast);
+}
+
+// Accessible buttons without background
 .btn-link {
-  color: var(--bs-body-color) !important;
-  text-decoration: none !important;
-  padding: 0 0.25rem !important;
+  color: var(--fg-body);
+  text-decoration: none;
+  padding: 0 0.25rem;
 
   &:focus-visible {
-    box-shadow: 0 0 0 0.25rem rgba(255, 255, 255, 0.5) !important;
+    outline: none;
+    box-shadow: 0 0 0 0.25rem rgb(255 255 255 / 50%);
   }
 
-  &:hover,
-  &:focus {
-    color: color-mix(in srgb, var(--bs-body-color) 80%, black) !important;
+  &:is(:hover, :focus) {
+    color: color-mix(in srgb, var(--fg-body) 80%, black);
   }
 }
 
 // Decrease unit suffix for animated numbers
 ngx-digit-flow span.df-literal[data-key='__suffix'] {
-  font-size: $font-size-base;
+  font-size: var(--font-size-md);
   font-weight: initial;
   margin-left: 0.25rem;
 }
 
-// Round placeholders
+// Bootstrap's placeholder minimum height can exceed the rendered content height
 .placeholder {
-  border-radius: 0.25rem;
+  min-height: 1em;
 }
 
 // Small text
@@ -36,25 +39,17 @@ ngx-digit-flow span.df-literal[data-key='__suffix'] {
 }
 
 // Custom scrollbar
-:root {
-  --sb-thumb-color: color-mix(in srgb, var(--bs-body-color) 30%, transparent);
-  --sb-background-color: var(--bs-body-bg);
-  --sb-size: 12px;
-  --sb-border: 3px;
-  --sb-radius: calc(var(--sb-size) / 2);
-}
-
 ::-webkit-scrollbar {
-  width: var(--sb-size);
+  width: 12px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--sb-background-color);
-  border-radius: var(--sb-radius);
+  background: var(--bg-body);
+  border-radius: 6px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--sb-thumb-color);
-  border-radius: var(--sb-radius);
-  border: var(--sb-border) solid var(--sb-background-color);
+  background: color-mix(in srgb, var(--fg-body) 30%, transparent);
+  border: 3px solid var(--bg-body);
+  border-radius: 6px;
 }

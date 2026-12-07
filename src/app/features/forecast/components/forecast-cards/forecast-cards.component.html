@@ -1,20 +1,20 @@
 <div class="container">
-  <div class="row g-3">
-    @if (cards()) {
-      @for (card of cards(); track card.type) {
+  <div class="row g-5">
+    @if (cards(); as cards) {
+      @for (card of cards; track card.type) {
         @if (card.setting.show) {
           <ng-container *ngComponentOutlet="card.component; inputs: { card }"></ng-container>
         }
       }
     } @else {
-      @for (_ of [].constructor(4); track $index) {
-        <div class="placeholder-glow col-6 col-md-4 col-lg-3">
-          <button class="btn w-100 p-3">
+      @for (_ of [0, 1, 2, 3]; track $index) {
+        <div class="placeholder-pulse col-6 md:col-4 lg:col-3">
+          <button type="button" class="btn-text w-100 p-5">
             <h3>
               <span class="placeholder w-75"></span>
             </h3>
             <p class="mb-0">
-              <span class="placeholder w-50 fs-2 fw-bold"></span>
+              <span class="placeholder w-50 fs-3xl fw-bold"></span>
             </p>
           </button>
         </div>

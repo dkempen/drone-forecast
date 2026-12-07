@@ -1,16 +1,18 @@
-<app-forecast-card [card]="card()" [forecast]="forecast()" [icon]="icon()">
-  <div class="d-flex flex-wrap justify-content-center fs-4 fw-bold">
-    @if (forecast() !== null) {
-      <span class="me-2"
-        ><i class="bi bi-sunrise pe-2" [aria-label]="'time.sunrise' | transloco"></i>
-        <app-time-flow [value]="this.forecast()!.value.rise"></app-time-flow>
+@let data = forecast();
+
+<app-forecast-card [card]="card()" [forecast]="data" [icon]="icon()">
+  <div class="sun-times d-flex flex-wrap justify-content-center fs-xl fw-bold">
+    @if (data; as forecast) {
+      <span class="me-3">
+        <i class="bi bi-sunrise pe-3" [aria-label]="'time.sunrise' | transloco"></i>
+        <app-time-flow [value]="forecast.value.rise"></app-time-flow>
       </span>
-      <span
-        ><i class="bi bi-sunset pe-2" [aria-label]="'time.sunset' | transloco"></i>
-        <app-time-flow [value]="this.forecast()!.value.set"></app-time-flow>
+      <span>
+        <i class="bi bi-sunset pe-3" [aria-label]="'time.sunset' | transloco"></i>
+        <app-time-flow [value]="forecast.value.set"></app-time-flow>
       </span>
     } @else {
-      <span class="placeholder fs-2 w-50">​</span>
+      <span class="placeholder fs-3xl w-50">​</span>
     }
   </div>
 </app-forecast-card>

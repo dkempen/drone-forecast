@@ -1,15 +1,16 @@
 @let conclusion = forecast()?.conclusion;
+
 <button
   type="button"
-  class="btn text-center w-100 d-flex flex-column px-1"
-  [class.btn-success]="conclusion === type.Good"
-  [class.btn-warning]="conclusion === type.Fair"
-  [class.btn-danger]="conclusion === type.Poor"
-  [class.btn-secondary]="!conclusion || conclusion === type.Unknown"
-  [class.placeholder-glow]="forecast() === null"
+  class="btn-solid text-center w-100 d-flex flex-column px-1"
+  [class.theme-success]="conclusion === type.Good"
+  [class.theme-warning]="conclusion === type.Fair"
+  [class.theme-danger]="conclusion === type.Poor"
+  [class.theme-secondary]="!conclusion || conclusion === type.Unknown"
+  [class.placeholder-pulse]="forecast() === null"
 >
   <h3 class="mb-0 flex-shrink-0 text-break">
-    <i class="bi pe-2" [class]="icon()" aria-hidden="true"></i>
+    <i class="bi pe-3" [class]="icon()" aria-hidden="true"></i>
     <span>{{ `forecastType.${card().type}` | transloco }}</span>
   </h3>
 

@@ -1,8 +1,6 @@
-@import 'bootstrap/scss/functions';
-@import 'bootstrap/scss/variables';
-@import 'bootstrap/scss/mixins';
+@use 'bootstrap/scss/layout/_breakpoints.scss' as bp;
 
-@include media-breakpoint-down(sm) {
+@include bp.media-breakpoint-down(sm) {
   h3 {
     font-size: 1rem;
   }

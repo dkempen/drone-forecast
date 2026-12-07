@@ -1,11 +1,24 @@
+@use 'bootstrap/scss/layout/_breakpoints.scss' as bp;
+
 $compass-size: 3rem;
 
 .arrow {
+  position: absolute;
+  inset: 0;
   rotate: var(--rotate-deg);
+  z-index: 1;
 
   &.animate {
     transition: rotate 0.2s;
   }
+}
+
+.compass .arrow {
+  font-size: 1.75rem !important;
+}
+
+.arrow-indicator {
+  z-index: 2;
 }
 
 .wind {
@@ -15,7 +28,10 @@ $compass-size: 3rem;
   height: $compass-size;
   border-radius: 50%;
   display: flex;
+  align-items: center;
+  justify-content: center;
   mask-image: radial-gradient(circle, #000 20%, #0000 60%);
+  z-index: 1;
 
   .bi {
     animation: windScroll 2s linear infinite;
@@ -27,6 +43,7 @@ $compass-size: 3rem;
   from {
     transform: translate(-100%);
   }
+
   to {
     transform: translateX(0%);
   }
@@ -40,6 +57,10 @@ $compass-size: 3rem;
     font-size: 0.7em;
     position: absolute;
   }
+
+  > span:not(.arrow) {
+    z-index: 2;
+  }
 }
 
 .direction {
@@ -48,4 +69,11 @@ $compass-size: 3rem;
 
 .degrees {
   width: 3ch;
+}
+
+@include bp.media-breakpoint-down(sm) {
+  .direction,
+  .degrees {
+    font-size: 1.5rem !important;
+  }
 }

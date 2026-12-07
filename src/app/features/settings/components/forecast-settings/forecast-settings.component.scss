@@ -1,5 +1,11 @@
 ::ng-deep input[type='number'] {
-  width: 7ch;
+  width: 6ch;
+}
+
+::ng-deep input[type='number']::-webkit-inner-spin-button,
+::ng-deep input[type='number']::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
 }
 
 ::ng-deep th,
@@ -14,16 +20,11 @@ tbody > tr > * {
 ::ng-deep .cdk-drag-preview {
   display: table;
   width: 100%;
-  background: var(--bs-body-bg);
+  background: var(--bg-body);
   box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 15%);
   pointer-events: auto !important;
   padding: 0.1rem;
   cursor: grabbing;
-
-  // td:last-child {
-  //   width: 1%;
-  //   white-space: nowrap;
-  // }
 }
 
 .cdk-drag-placeholder {

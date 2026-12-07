@@ -28,7 +28,47 @@
 
   &:hover,
   &:focus-within {
-    background-color: var(--bs-tertiary-bg);
+    background-color: var(--bg-3);
+  }
+}
+
+.location-option,
+.location-favorite {
+  --btn-bg: transparent;
+  --btn-border-color: transparent;
+  --btn-hover-bg: transparent;
+  --btn-hover-border-color: transparent;
+  --btn-hover-color: var(--fg-body);
+  --btn-active-bg: transparent;
+  --btn-active-border-color: transparent;
+  --btn-active-color: var(--fg-body);
+}
+
+.location-option {
+  min-height: 0;
+  height: auto;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  white-space: normal;
+  border-radius: 0;
+}
+
+.location-favorite {
+  width: 2rem;
+  min-height: 2rem;
+  padding: 0;
+
+  .bi {
+    color: #ffc107;
+  }
+
+  &:is(:hover, :focus-visible) {
+    --btn-hover-color: #ffc107;
+
+    .bi {
+      filter: brightness(1.2);
+      transition: filter 160ms ease;
+    }
   }
 }
 

@@ -1,13 +1,17 @@
-<div class="modal-header">
-  <h4 class="modal-title">{{ 'settings.title' | transloco }}</h4>
-  <button
-    type="button"
-    class="btn-close"
-    [aria-label]="'settings.close' | transloco"
-    (click)="activeModal.dismiss()"
-  ></button>
-</div>
-<div class="modal-body overflow-x-hidden d-flex flex-column gap-3">
-  <app-app-settings></app-app-settings>
-  <app-forecast-settings></app-forecast-settings>
-</div>
+<dialog #dialog class="dialog dialog-scrollable md-down:dialog-fullscreen" aria-labelledby="settings-dialog-title">
+  <div class="dialog-header">
+    <h4 class="dialog-title fs-xl" id="settings-dialog-title">{{ 'settings.title' | transloco }}</h4>
+
+    <button
+      type="button"
+      class="btn-close"
+      [aria-label]="'settings.close' | transloco"
+      data-bs-dismiss="dialog"
+    ></button>
+  </div>
+
+  <div class="dialog-body overflow-x-hidden d-flex flex-column gap-5">
+    <app-app-settings></app-app-settings>
+    <app-forecast-settings></app-forecast-settings>
+  </div>
+</dialog>

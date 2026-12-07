@@ -1,9 +1,11 @@
-<h5><i class="bi bi-gear" aria-hidden="true"></i> {{ 'settings.app.title' | transloco }}</h5>
-<p class="text-muted sm mb-2">{{ 'settings.app.description' | transloco }}</p>
+<h5 class="fs-lg"><i class="bi bi-gear" aria-hidden="true"></i> {{ 'settings.app.title' | transloco }}</h5>
+
+<p class="fg-secondary sm mb-3">{{ 'settings.app.description' | transloco }}</p>
+
 <div class="row">
-  <label for="language" class="col-sm-4 col-form-label">{{ 'language.title' | transloco }}</label>
+  <label for="language" class="sm:col-4 col-form-label">{{ 'language.title' | transloco }}</label>
   <div class="col-auto">
-    <select id="language" class="form-select" [formField]="form.language">
+    <select id="language" class="form-control" [formField]="form.language">
       @for (language of languages(); track $index) {
         <option [value]="language">
           {{ `language.${language}` | transloco: undefined : `${language}|static` }}
@@ -17,26 +19,25 @@
     </select>
   </div>
 </div>
+
 <div class="row align-items-center">
-  <label for="animations" class="col-sm-4 col-form-label">{{ 'settings.app.animations' | transloco }}</label>
-  <div class="col-auto">
-    <div class="form-check col-auto">
-      <input class="form-check-input" type="checkbox" id="animations" [formField]="form.animations" />
-    </div>
+  <label for="animations" class="sm:col-4 col-form-label">{{ 'settings.app.animations' | transloco }}</label>
+  <div class="col-auto d-flex align-items-center align-self-stretch">
+    <input class="check m-0" type="checkbox" id="animations" [formField]="form.animations" />
   </div>
 </div>
+
 <div class="row align-items-center">
-  <label for="showSeconds" class="col-sm-4 col-form-label">{{ 'settings.app.showSeconds' | transloco }}</label>
-  <div class="col-auto">
-    <div class="form-check col-auto">
-      <input class="form-check-input" type="checkbox" id="showSeconds" [formField]="form.showSeconds" />
-    </div>
+  <label for="showSeconds" class="sm:col-4 col-form-label">{{ 'settings.app.showSeconds' | transloco }}</label>
+  <div class="col-auto d-flex align-items-center align-self-stretch">
+    <input class="check m-0" type="checkbox" id="showSeconds" [formField]="form.showSeconds" />
   </div>
 </div>
+
 <div class="row align-items-center">
-  <label for="daysAhead" class="col-sm-4 col-form-label">{{ 'settings.app.forecastDays' | transloco }}</label>
+  <label for="daysAhead" class="sm:col-4 col-form-label">{{ 'settings.app.forecastDays' | transloco }}</label>
   <div class="col-auto">
-    <select id="daysAhead" class="form-select form-select-sm" [formField]="form.forecastDays">
+    <select id="daysAhead" class="form-control form-control-sm" [formField]="form.forecastDays">
       @for (day of forecastDaysOptions; track day) {
         <option [value]="day">{{ day }}</option>
       }

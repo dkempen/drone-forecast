@@ -1,9 +1,11 @@
-<h5 class="mb-3"><i class="bi bi-sliders" aria-hidden="true"></i> {{ 'settings.forecasts.title' | transloco }}</h5>
-<p class="text-muted sm mb-2">{{ 'settings.forecasts.description' | transloco }}</p>
+<h5 class="mb-5 fs-lg">
+  <i class="bi bi-sliders" aria-hidden="true"></i> {{ 'settings.forecasts.title' | transloco }}
+</h5>
+<p class="fg-secondary sm mb-3">{{ 'settings.forecasts.description' | transloco }}</p>
 
-<div class="mb-3">
+<div class="mb-5">
   <label for="drone-preset" class="form-label">{{ 'settings.forecasts.dronePreset' | transloco }}</label>
-  <select id="drone-preset" class="form-select form-select-sm" (change)="selectDrone($any($event.target).value)">
+  <select id="drone-preset" class="form-control form-control-sm" (change)="selectDrone($any($event.target).value)">
     <option value="custom" [selected]="selectedDrone() === 'custom'">
       {{ 'settings.forecasts.custom' | transloco }}
     </option>
@@ -19,11 +21,11 @@
       <tr>
         <th></th>
         <th colspan="2">
-          <i class="bi bi-exclamation-triangle text-warning" aria-hidden="true"></i>
+          <i class="bi bi-exclamation-triangle fg-warning" aria-hidden="true"></i>
           {{ 'conclusion.fair' | transloco }}
         </th>
         <th colspan="2">
-          <i class="bi bi-x-octagon text-danger" aria-hidden="true"></i>
+          <i class="bi bi-x-octagon fg-danger" aria-hidden="true"></i>
           {{ 'conclusion.poor' | transloco }}
         </th>
         <th>{{ 'settings.forecasts.show' | transloco }}</th>
@@ -46,14 +48,14 @@
         @if (setting) {
           <tr cdkDrag [cdkDragData]="setting">
             <td class="text-nowrap">
-              <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-grip-vertical text-secondary" cdkDragHandle aria-hidden="true"></i>
+              <div class="d-flex align-items-center gap-3">
+                <i class="bi bi-grip-vertical fg-secondary" cdkDragHandle aria-hidden="true"></i>
 
                 <span>
                   {{ `forecastType.${card.type}` | transloco }}
 
                   @if (card.unit) {
-                    <span class="text-secondary sm"> ({{ `unit.${card.unit}` | transloco }}) </span>
+                    <span class="fg-secondary sm"> ({{ `unit.${card.unit}` | transloco }}) </span>
                   }
                 </span>
               </div>
@@ -95,12 +97,13 @@
               }
             }
 
-            <td>
-              <div class="form-check d-flex justify-content-center mb-0">
+            <td class="align-middle">
+              <div class="d-flex align-items-center justify-content-center mb-0">
                 <input
                   [id]="'show-' + card.type"
                   type="checkbox"
-                  class="form-check-input"
+                  class="check m-0"
+                  [attr.aria-label]="'settings.forecasts.show' | transloco"
                   [checked]="setting.show"
                   (change)="updateShow(setting.forecast, $any($event.target).checked)"
                 />

@@ -1,17 +1,17 @@
 <div class="container">
   <button
     type="button"
-    class="btn text-center w-100"
-    [class.btn-success]="conclusion() === type.Good"
-    [class.btn-warning]="conclusion() === type.Fair"
-    [class.btn-danger]="conclusion() === type.Poor"
-    [class.btn-secondary]="conclusion() === type.Unknown"
-    [class.placeholder-glow]="conclusion() === type.Unknown"
+    class="btn-solid text-center w-100"
+    [class.theme-success]="conclusion() === type.Good"
+    [class.theme-warning]="conclusion() === type.Fair"
+    [class.theme-danger]="conclusion() === type.Poor"
+    [class.theme-secondary]="conclusion() === type.Unknown"
+    [class.placeholder-pulse]="conclusion() === type.Unknown"
   >
     @if (conclusion() !== type.Unknown) {
-      <h3 class="mb-0">
+      <h3 class="mb-0 fs-3xl">
         <i
-          class="bi pe-2"
+          class="bi pe-3"
           [class.bi-hand-thumbs-up]="conclusion() === type.Good"
           [class.bi-exclamation-triangle]="conclusion() === type.Fair"
           [class.bi-x-octagon]="conclusion() === type.Poor"
@@ -20,7 +20,7 @@
         <span>{{ `conclusion.${conclusion()}` | transloco }}</span>
       </h3>
     } @else {
-      <h3 class="placeholder w-25 mb-0">​</h3>
+      <h3 class="placeholder fs-3xl w-25 mb-0">​</h3>
     }
   </button>
 </div>
