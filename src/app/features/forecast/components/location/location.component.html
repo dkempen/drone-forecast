@@ -44,18 +44,18 @@
       [attr.aria-label]="'location.title' | transloco"
     >
       <div class="list-group list-group-flush">
-        <div class="list-group-item d-flex align-items-center gap-3 px-3 location-row">
+        <div class="list-group-item d-flex align-items-center gap-3 location-row">
           <button
-            class="btn-text btn-sm fs-sm text-start fg-body flex-grow-1 p-1 justify-content-start location-option"
+            class="btn-text btn-sm location-option text-start fg-body px-4 py-3 justify-content-start w-100"
             type="button"
             (click)="useDeviceLocation()"
           >
-            <i class="bi bi-crosshair me-3" aria-hidden="true"></i>
+            <i class="bi bi-crosshair" aria-hidden="true"></i>
             {{ 'currentLocation' | transloco }}
           </button>
 
           @if (!deviceLocation()) {
-            <span class="small fg-2">
+            <span class="fg-2">
               {{ 'location.deviceUnavailable' | transloco }}
             </span>
           }
@@ -66,35 +66,43 @@
           @let details = option.details;
           @let distance = option.distance;
 
-          <div class="list-group-item d-flex align-items-center gap-3 px-3 location-row">
-            <button
-              class="btn-text btn-sm fs-sm text-start fg-body d-flex flex-column align-items-start justify-content-start flex-grow-1 p-1 location-option"
+          <div
+            class="list-group-item d-flex align-items-center location-row pe-1"
+            (click)="selectLocation(location)"
+            (keydown.enter)="selectLocation(location)"
+            (keydown.space)="selectLocation(location); $event.preventDefault()"
+            tabindex="0"
+            role="button"
+            [attr.aria-label]="location.name"
+          >
+            <div
+              class="btn-text btn-sm location-option text-start d-flex align-items-center px-4 py-1 gap-0"
               [class.fw-semibold]="option.isSelected"
-              type="button"
-              (click)="selectLocation(location)"
             >
-              <span class="text-truncate w-100">
-                {{ location.name }}
+              <span class="d-flex flex-column min-w-0 flex-grow-1">
+                <span class="text-truncate w-100">
+                  {{ location.name }}
+                </span>
+
+                @if (details) {
+                  <span class="fg-2 text-truncate w-100 location-details">
+                    {{ details }}
+                  </span>
+                }
               </span>
 
-              @if (details) {
-                <span class="small fg-2 text-truncate w-100 location-details">
-                  {{ details }}
-                </span>
+              @if (distance; as distanceLabel) {
+                <span class="fg-2 fs-sm text-nowrap ms-auto">{{ distanceLabel }} km</span>
               }
-            </button>
-
-            @if (distance; as distanceLabel) {
-              <span class="small fg-2 text-nowrap ms-auto"> {{ distanceLabel }} km </span>
-            }
+            </div>
 
             <button
-              class="btn-icon btn-text btn-sm location-favorite flex-shrink-0"
+              class="btn-icon btn-text btn-sm location-favorite"
               type="button"
               [attr.aria-label]="(option.isFavorite ? 'location.removeFavorite' : 'location.addFavorite') | transloco"
               [attr.title]="(option.isFavorite ? 'location.removeFavorite' : 'location.addFavorite') | transloco"
               [attr.aria-pressed]="option.isFavorite"
-              (click)="toggleFavorite(location)"
+              (click)="toggleFavorite(location); $event.stopPropagation()"
             >
               <i
                 class="bi"
@@ -109,19 +117,19 @@
       </div>
 
       @if (searchRequest.isLoading()) {
-        <p class="small px-3 py-3 mb-0" role="status">
+        <p class="py-3 mb-0" role="status">
           {{ 'location.loading' | transloco }}
         </p>
       }
 
       @if (searchRequest.error()) {
-        <p class="small fg-danger px-3 py-3 mb-0" role="alert">
+        <p class="fg-danger py-3 mb-0" role="alert">
           {{ 'location.searchError' | transloco }}
         </p>
       }
 
       @if (hasNoSearchResults()) {
-        <p class="small fg-2 px-3 py-3 mb-0">
+        <p class="fg-2 py-3 mb-0">
           {{ 'location.noResults' | transloco }}
         </p>
       }
