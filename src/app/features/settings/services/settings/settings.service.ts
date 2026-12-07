@@ -32,6 +32,7 @@ export class SettingsService {
   constructor() {
     effect(() => localStorage.setItem(this.storageKey, JSON.stringify(this.settings())));
     effect(() => this.translocoService.setActiveLang(this.language()));
+    effect(() => (document.documentElement.lang = this.translocoService.getActiveLang()));
   }
 
   public get<TValue>(selector: (settings: Settings) => TValue): WritableSignal<TValue> {
