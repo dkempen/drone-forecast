@@ -1,11 +1,70 @@
-header {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-}
+@use 'bootstrap/scss/layout/_breakpoints.scss' as bp;
 
-.logo {
-  justify-self: start;
-  block-size: stretch;
-  aspect-ratio: 1;
-  contain: size;
-  max-block-size: 40px;
+header {
+  display: grid;
+  grid-template-columns: minmax(2.5rem, 1fr) minmax(0, 28rem) minmax(2.5rem, 1fr);
+  grid-template-areas: 'logo location actions';
+  align-items: center;
+  column-gap: 0.5rem;
+
+  .logo {
+    grid-area: logo;
+    justify-self: start;
+    block-size: stretch;
+    aspect-ratio: 1;
+    contain: size;
+    max-block-size: 40px;
+  }
+
+  .header-location {
+    grid-area: location;
+    display: block;
+    width: 100%;
+    max-width: 28rem;
+    min-width: 0;
+    justify-self: center;
+  }
+
+  .header-actions {
+    grid-area: actions;
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    gap: 0.5rem;
+    white-space: nowrap;
+  }
+
+  .header-settings {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  app-forecast-data-status {
+    display: inline-flex;
+    min-width: 0;
+  }
+
+  @include bp.media-breakpoint-down(md) {
+    grid-template-areas:
+      'logo location settings'
+      'meta meta meta';
+    column-gap: 0.25rem;
+    row-gap: 0.25rem;
+
+    .header-actions {
+      display: contents;
+    }
+
+    .header-settings {
+      grid-area: settings;
+      justify-self: end;
+    }
+
+    app-forecast-data-status {
+      grid-area: meta;
+      justify-self: end;
+      white-space: nowrap;
+    }
+  }
 }

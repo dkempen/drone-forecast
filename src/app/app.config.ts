@@ -5,6 +5,7 @@ import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
 import { provideI10n } from './core/providers/i10n/i10n.provider';
 import { provideI18n } from './core/providers/i18n/i18n.provider';
+import { provideTanstackQuery } from './core/providers/tanstack-query/tanstack-query.provider';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -12,6 +13,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideBrowserGlobalErrorListeners(),
     provideServiceWorker('ngsw-worker.js'),
+    provideTanstackQuery(),
     provideI18n(),
     provideI10n(),
   ],

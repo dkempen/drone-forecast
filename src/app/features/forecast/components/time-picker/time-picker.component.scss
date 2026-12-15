@@ -68,19 +68,17 @@ $pointer-width: 0.5rem;
     min-width: 0;
 
     &.loading {
-      background: var(--secondary-bg);
-      background-color: var(--secondary-bg) !important;
+      background: var(--secondary-bg) !important;
     }
+
     white-space: nowrap;
     overflow: hidden;
-    background: var(--forecast-gradient, var(--secondary-bg));
-    background-color: transparent !important;
-    background-blend-mode: multiply;
+    background: var(--forecast-gradient, transparent);
     transition: none;
     --buffer: 2%;
 
     &:hover {
-      background-color: rgba(0, 0, 0, 0.1) !important;
+      filter: brightness(0.9);
     }
 
     &:has(> input:checked) {

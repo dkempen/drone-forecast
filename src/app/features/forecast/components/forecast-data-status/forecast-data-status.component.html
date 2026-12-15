@@ -1,0 +1,38 @@
+<button
+  type="button"
+  class="btn-xs btn-text theme-secondary forecast-refresh px-1 py-0"
+  [disabled]="!hasLocation() || weather.isLoading()"
+  [attr.aria-label]="'time.refreshForecast' | transloco"
+  [attr.title]="'time.refreshForecast' | transloco"
+  [attr.aria-busy]="weather.isLoading()"
+  (click)="refreshForecast()"
+>
+  <span
+    class="forecast-status rounded-circle d-inline-block"
+    [class.status-live]="weather.hasValue() && weather.status() !== 'error'"
+    [class.status-error]="!weather.hasValue() || weather.status() === 'error'"
+    [attr.title]="
+      'time.forecastStatus.' + (weather.hasValue() && weather.status() !== 'error' ? 'live' : 'error') | transloco
+    "
+    [attr.aria-label]="
+      'time.forecastStatus.' + (weather.hasValue() && weather.status() !== 'error' ? 'live' : 'error') | transloco
+    "
+    role="img"
+  ></span>
+
+  <small class="forecast-age fs-xs fg-3 d-flex flex-column text-end">
+    @if (forecastAgeMinutes()! < 2) {
+      <span>{{ 'time.forecastJustUpdated' | transloco }}</span>
+    } @else if (forecastAge(); as age) {
+      <span>{{ 'time.forecastUpdated' | transloco: { age } }}</span>
+    } @else {
+      <span>{{ 'time.forecastUnavailable' | transloco }}</span>
+    }
+  </small>
+
+  <i
+    class="bi bi-arrow-clockwise forecast-refresh-icon fs-md d-inline-flex align-items-center justify-content-center"
+    [class.spinner-rotate]="weather.isLoading()"
+    aria-hidden="true"
+  ></i>
+</button>

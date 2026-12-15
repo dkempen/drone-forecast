@@ -9,7 +9,7 @@ import { WeatherService } from '../weather/weather.service';
   providedIn: 'root',
 })
 export class ForecastService {
-  private readonly weather = inject(WeatherService).weather;
+  private readonly weather = inject(WeatherService).weather.value;
   private readonly time = inject(TimeService).time;
   private readonly limitService = inject(LimitService);
 
@@ -18,10 +18,10 @@ export class ForecastService {
   });
 
   public readonly hourlyForecasts = computed<HourlyForecasts | null>(() => {
-    if (!this.weather.hasValue()) return null;
+    const weather = this.weather();
+    if (!weather) return null;
 
     const forecasts: HourlyForecasts = {};
-    const weather = this.weather.value();
 
     for (let i = 0; i < weather.time.length; i++) {
       const time = new Date(weather.time[i]);

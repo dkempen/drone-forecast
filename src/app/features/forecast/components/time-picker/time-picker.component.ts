@@ -1,6 +1,6 @@
 import { NgxSliderModule, Options } from '@angular-slider/ngx-slider';
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { Component, computed, effect, inject, linkedSignal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { translateSignal, TranslocoPipe } from '@jsverse/transloco';
 import { expand, map, timer } from 'rxjs';
@@ -10,6 +10,7 @@ import { SettingsService } from '../../../settings/services/settings/settings.se
 import { Conclusion } from '../../models/forecast';
 import { ForecastService } from '../../services/forecast/forecast.service';
 import { TimeService } from '../../services/time/time.service';
+import { WeatherService } from '../../services/weather/weather.service';
 
 @Component({
   selector: 'app-time-picker',
@@ -21,6 +22,7 @@ export class TimePickerComponent {
   private readonly forecastService = inject(ForecastService);
   private readonly timeService = inject(TimeService);
   private readonly settingsService = inject(SettingsService);
+  private readonly weatherService = inject(WeatherService);
   private readonly locale = inject(LocaleService).locale;
 
   protected readonly activeLocale = this.locale;
@@ -69,6 +71,8 @@ export class TimePickerComponent {
   protected readonly gradient = computed(() => this.gradients()[this.day()] ?? null);
 
   constructor() {
+    effect(() => this.weatherService.weather.reload());
+
     timer(this.millisecondsUntilNextDay())
       .pipe(
         expand(() => timer(this.millisecondsUntilNextDay())),

@@ -1,4 +1,4 @@
-<div #picker class="position-relative mx-auto location-picker">
+<div #picker class="position-relative mx-auto location-picker" (focusout)="onPickerFocusout()">
   @let selected = selectedLocation();
 
   @if (!isOpen()) {
@@ -9,7 +9,12 @@
       aria-expanded="false"
       (click)="openSearch()"
     >
-      <i class="bi" [class.bi-crosshair]="!selected" [class.bi-geo-alt]="!!selected" aria-hidden="true"></i>
+      <i
+        class="bi flex-shrink-0"
+        [class.bi-crosshair]="!selected"
+        [class.bi-geo-alt]="!!selected"
+        aria-hidden="true"
+      ></i>
 
       <span class="text-truncate location-trigger-label">
         @if (selected) {
@@ -19,7 +24,7 @@
         }
       </span>
 
-      <i class="bi bi-chevron-down" aria-hidden="true"></i>
+      <i class="bi bi-chevron-down flex-shrink-0" aria-hidden="true"></i>
     </button>
   } @else {
     <input
@@ -116,20 +121,21 @@
         }
       </div>
 
-      @if (searchRequest.isLoading()) {
-        <p class="py-3 mb-0" role="status">
+      @if (search.isLoading()) {
+        <div class="list-group-item placeholder-pulse" aria-hidden="true">
+          <span class="placeholder d-block w-75 mb-2"></span>
+          <span class="placeholder d-block w-50"></span>
+        </div>
+        <p class="visually-hidden" role="status">
           {{ 'location.loading' | transloco }}
         </p>
-      }
-
-      @if (searchRequest.error()) {
-        <p class="fg-danger py-3 mb-0" role="alert">
+      } @else if (search.error()) {
+        <p class="fg-danger px-4 py-3 mb-0" role="alert">
           {{ 'location.searchError' | transloco }}
         </p>
       }
-
       @if (hasNoSearchResults()) {
-        <p class="fg-2 py-3 mb-0">
+        <p class="fg-2 px-4 py-3 mb-0">
           {{ 'location.noResults' | transloco }}
         </p>
       }

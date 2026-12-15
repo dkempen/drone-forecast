@@ -13,17 +13,5 @@
       "updateMode": "prefetch",
       "resources": { "files": ["/**/*.(svg|png|json)"] }
     }
-  ],
-  "dataGroups": [
-    {
-      "name": "weather",
-      "urls": ["https://api.open-meteo.com/v1/forecast?*"],
-      "cacheConfig": { "maxSize": 100, "maxAge": "1h", "timeout": "10s" }
-    },
-    {
-      "name": "location",
-      "urls": ["https://geocoding-api.open-meteo.com/v1/search?*"],
-      "cacheConfig": { "maxSize": 100, "maxAge": "1d", "timeout": "10s" }
-    }
   ]
 }

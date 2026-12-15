@@ -1,3 +1,4 @@
+import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import {
   FunctionalTranspiler,
@@ -15,6 +16,7 @@ import {
   TRANSLOCO_LOCALE_LANG_MAPPING,
   TRANSLOCO_NUMBER_TRANSFORMER,
 } from '@jsverse/transloco-locale';
+import { QueryClient, provideTanStackQuery } from '@tanstack/angular-query';
 import { Observable, of } from 'rxjs';
 import { translocoConfig } from './app/core/providers/i18n/i18n.provider';
 import en from './assets/i18n/en.json';
@@ -34,6 +36,8 @@ class TestTranslocoLoader implements TranslocoLoader {
 
 const providers = [
   provideRouter([]),
+  provideHttpClient(),
+  provideTanStackQuery(() => new QueryClient()),
   provideTransloco({ loader: TestTranslocoLoader, config: translocoConfig }),
   { provide: TRANSLOCO_LOCALE_LANG_MAPPING, useValue: {} },
   { provide: TRANSLOCO_LOCALE_DEFAULT_LOCALE, useValue: { en: 'en-US' } },

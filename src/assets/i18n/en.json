@@ -32,13 +32,23 @@
     "degrees": "°"
   },
   "time": {
+    "dayShort": "d",
     "hourShort": "h",
+    "minuteShort": "m",
     "hour": "Hour",
     "day": "Day",
     "current": "Current time",
     "sunrise": "sunrise",
     "sunset": "sunset",
-    "night": "Night"
+    "night": "Night",
+    "forecastUpdated": "Updated {{age}} ago",
+    "forecastJustUpdated": "Just updated",
+    "forecastUnavailable": "Forecast unavailable",
+    "refreshForecast": "Refresh forecast",
+    "forecastStatus": {
+      "live": "Forecast data is fresh",
+      "error": "Forecast unavailable or refresh failed"
+    }
   },
   "cardinalDirection": {
     "north": "N",

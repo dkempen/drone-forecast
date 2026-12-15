@@ -32,13 +32,23 @@
     "degrees": "°"
   },
   "time": {
+    "dayShort": "d",
     "hourShort": "u",
+    "minuteShort": "m",
     "hour": "Uur",
     "day": "Dag",
     "current": "Huidige tijd",
     "sunrise": "zonsopgang",
     "sunset": "zonsondergang",
-    "night": "Nacht"
+    "night": "Nacht",
+    "forecastUpdated": "{{age}} geleden bijgewerkt",
+    "forecastJustUpdated": "Zojuist bijgewerkt",
+    "forecastUnavailable": "Voorspelling niet beschikbaar",
+    "refreshForecast": "Voorspelling vernieuwen",
+    "forecastStatus": {
+      "live": "Voorspellingsgegevens zijn actueel",
+      "error": "Voorspelling niet beschikbaar of vernieuwen mislukt"
+    }
   },
   "cardinalDirection": {
     "north": "N",

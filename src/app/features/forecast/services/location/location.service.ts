@@ -13,11 +13,14 @@ export class LocationService {
   public readonly deviceCoordinates = this.deviceLocation.asReadonly();
   public readonly currentLocation = computed<UserLocation | null>(() => {
     const selected = this.selectedLocation();
-    return selected ? { latitude: selected.latitude, longitude: selected.longitude } : this.deviceLocation();
+    return selected ? this.roundCoordinates(selected.latitude, selected.longitude) : this.deviceLocation();
   });
 
   public selectLocation(location: ForecastLocation): void {
-    this.selectedLocation.set(location);
+    this.selectedLocation.set({
+      ...location,
+      ...this.roundCoordinates(location.latitude, location.longitude),
+    });
   }
 
   public useDeviceLocation(): void {
@@ -36,20 +39,22 @@ export class LocationService {
 
     navigator.geolocation.watchPosition(
       (position: GeolocationPosition) => {
-        // Round to 0.01° ≈ 1 km
-        const current: UserLocation = {
-          latitude: Number(position.coords.latitude.toFixed(2)),
-          longitude: Number(position.coords.longitude.toFixed(2)),
-        };
+        const current = this.roundCoordinates(position.coords.latitude, position.coords.longitude);
         const previous = this.deviceLocation();
 
-        // Only update on significant location change
         if (!previous || previous.latitude !== current.latitude || previous.longitude !== current.longitude) {
           this.deviceLocation.set(current);
         }
       },
       (error) => console.error('Current location error', error),
-      { maximumAge: 5 * 60 * 1000 }, // 5 minutes
+      { maximumAge: 5 * 60 * 1000 },
     );
+  }
+
+  private roundCoordinates(latitude: number, longitude: number): UserLocation {
+    return {
+      latitude: Number(latitude.toFixed(2)),
+      longitude: Number(longitude.toFixed(2)),
+    };
   }
 }

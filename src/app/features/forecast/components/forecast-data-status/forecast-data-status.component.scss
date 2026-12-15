@@ -1,0 +1,20 @@
+.forecast-status {
+  width: 0.375rem;
+  height: 0.375rem;
+}
+
+.status-live {
+  background-color: var(--success-bg);
+}
+
+.status-error {
+  background-color: var(--danger-bg);
+}
+
+.forecast-refresh-icon {
+  transition: transform 180ms ease;
+}
+
+.forecast-refresh:not(:disabled):hover .forecast-refresh-icon:not(.spinner-rotate) {
+  transform: rotate(-25deg);
+}

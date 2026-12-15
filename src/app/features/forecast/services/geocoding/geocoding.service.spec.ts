@@ -30,11 +30,30 @@ describe('GeocodingService', () => {
         { id: 1, name: 'Amsterdam', country: 'Netherlands', admin1: 'North Holland', latitude: 52.37, longitude: 4.9 },
       ],
     });
-    await TestBed.tick();
+    await new Promise((resolve) => setTimeout(resolve, 10));
 
     expect(resource.value()).toEqual([
       { id: 1, name: 'Amsterdam', country: 'Netherlands', admin1: 'North Holland', latitude: 52.37, longitude: 4.9 },
     ]);
+  });
+
+  it('reuses cached results for the same search', async () => {
+    const first = TestBed.runInInjectionContext(() => service.search(signal('Amsterdam'), signal('nl')));
+
+    await TestBed.tick();
+    const request = http.expectOne((req) => req.url === 'https://geocoding-api.open-meteo.com/v1/search');
+    request.flush({
+      results: [
+        { id: 1, name: 'Amsterdam', country: 'Netherlands', admin1: 'North Holland', latitude: 52.37, longitude: 4.9 },
+      ],
+    });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    const second = TestBed.runInInjectionContext(() => service.search(signal('Amsterdam'), signal('nl')));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    expect(second.value()).toEqual(first.value());
+    http.expectNone((req) => req.url === 'https://geocoding-api.open-meteo.com/v1/search');
   });
 
   it('does not request results for short search terms', async () => {

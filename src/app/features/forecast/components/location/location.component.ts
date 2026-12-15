@@ -1,11 +1,10 @@
-import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { debounceTime, fromEvent } from 'rxjs';
+import { debounceTime } from 'rxjs';
 import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { ForecastLocation } from '../../models/location';
-import { GeocodingService } from '../../services/location/geocoding.service';
+import { GeocodingService } from '../../services/geocoding/geocoding.service';
 import { LocationService } from '../../services/location/location.service';
 
 @Component({
@@ -19,14 +18,12 @@ export class LocationComponent {
   private readonly locationService = inject(LocationService);
   private readonly settings = inject(SettingsService);
   private readonly transloco = inject(TranslocoService);
-  private readonly document = inject(DOCUMENT);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly selectedLocation = this.settings.get((settings) => settings.location.selected);
   protected readonly favorites = this.settings.get((settings) => settings.location.favorites);
 
   protected readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
-  private readonly picker = viewChild<ElementRef<HTMLElement>>('picker');
 
   protected readonly isOpen = signal(false);
   protected readonly query = signal('');
@@ -36,7 +33,7 @@ export class LocationComponent {
 
   private readonly searchQuery = computed(() => (this.isOpen() ? this.debouncedQuery() : ''));
 
-  protected readonly searchRequest = this.geocodingService.search(this.searchQuery, this.searchLanguage);
+  protected readonly search = this.geocodingService.search(this.searchQuery, this.searchLanguage);
 
   protected readonly deviceLocation = this.locationService.currentLocation;
   protected readonly deviceCoordinates = this.locationService.deviceCoordinates;
@@ -68,7 +65,7 @@ export class LocationComponent {
       )
       .map((favorite) => createOption(favorite, true));
 
-    const results = (this.searchRequest.value() ?? [])
+    const results = (this.search.hasValue() ? this.search.value() : [])
       .filter((result) => !favoriteIds.has(result.id))
       .map((result) => createOption(result, false));
 
@@ -82,16 +79,13 @@ export class LocationComponent {
   protected readonly hasNoSearchResults = computed(
     () =>
       this.query().trim().length >= 2 &&
-      !this.searchRequest.isLoading() &&
-      !this.searchRequest.error() &&
-      (this.searchRequest.value()?.length ?? 0) === 0,
+      this.query().trim() === this.debouncedQuery().trim() &&
+      !this.search.isLoading() &&
+      !this.search.error() &&
+      (this.search.value()?.length ?? 0) === 0,
   );
 
   constructor() {
-    fromEvent(this.document, 'click')
-      .pipe(takeUntilDestroyed())
-      .subscribe((event) => this.onDocumentClick(event));
-
     toObservable(this.query)
       .pipe(debounceTime(300), takeUntilDestroyed())
       .subscribe((query) => this.debouncedQuery.set(query));
@@ -111,12 +105,12 @@ export class LocationComponent {
     this.isOpen.set(true);
   }
 
-  protected onDocumentClick(event: Event): void {
-    const target = event.target;
-
-    if (this.isOpen() && !(target instanceof Node && this.picker()?.nativeElement.contains(target))) {
-      this.closeSearch();
-    }
+  protected onPickerFocusout(): void {
+    setTimeout(() => {
+      if (!this.host.nativeElement.contains(this.host.nativeElement.ownerDocument.activeElement)) {
+        this.closeSearch();
+      }
+    });
   }
 
   protected onQueryInput(event: Event): void {

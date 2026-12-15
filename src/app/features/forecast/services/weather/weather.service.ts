@@ -1,55 +1,85 @@
 // spell-checker: disable
-import { httpResource } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { computed, inject, Injectable } from '@angular/core';
+import { injectQuery, toResource } from '@tanstack/angular-query';
+import { firstValueFrom } from 'rxjs';
 import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { Weather, WeatherCode } from '../../models/weather';
 import { LocationService } from '../location/location.service';
+
+const DAY_IN_MS = 24 * 60 * 60 * 1000;
+const REFRESH_INTERVAL_MS = 1 * 60 * 60 * 1000; // 1 hour
 
 @Injectable({
   providedIn: 'root',
 })
 export class WeatherService {
+  private readonly http = inject(HttpClient);
   private readonly location = inject(LocationService).currentLocation;
-  private readonly days = inject(SettingsService).get((x) => x.app.forecastDays);
+  private readonly settings = inject(SettingsService);
+
+  private readonly days = this.settings.get((x) => x.app.forecastDays);
   private readonly timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-  public readonly weather = httpResource<Weather>(
-    () => {
-      if (!this.location() || !this.days()) return undefined;
+  private readonly query = injectQuery(() => {
+    const location = this.location();
+    const forecastDays = Math.min(this.days(), 7);
 
-      return {
-        url: 'https://api.open-meteo.com/v1/forecast',
-        params: {
-          latitude: this.location()!.latitude,
-          longitude: this.location()!.longitude,
-          timezone: this.timezone,
-          temperature_unit: 'celsius',
-          windspeed_unit: 'kmh',
-          forecast_days: this.days(),
-          hourly: [
-            'precipitation_probability',
-            'weathercode',
-            'is_day',
-            'cloudcover',
-            'visibility',
-            'temperature_2m',
-            'temperature_80m',
-            'temperature_120m',
-            'windspeed_10m',
-            'windspeed_80m',
-            'windspeed_120m',
-            'winddirection_10m',
-            'winddirection_80m',
-            'winddirection_120m',
-            'windgusts_10m',
-          ].join(','),
-          daily: ['sunrise', 'sunset'].join(','),
-          models: 'best_match',
-        },
-      };
-    },
-    { parse: (response: unknown): Weather => this.mapToWeather(response as WeatherResponse) },
-  );
+    return {
+      queryKey: ['weather', location?.latitude, location?.longitude, forecastDays, this.timezone],
+      enabled: location !== null,
+      gcTime: forecastDays * DAY_IN_MS,
+      staleTime: REFRESH_INTERVAL_MS,
+      refetchInterval: REFRESH_INTERVAL_MS,
+      queryFn: () => {
+        if (!location) {
+          throw new Error('No location available.');
+        }
+
+        return firstValueFrom(
+          this.http.get<WeatherResponse>('https://api.open-meteo.com/v1/forecast', {
+            params: {
+              latitude: location.latitude,
+              longitude: location.longitude,
+              timezone: this.timezone,
+              temperature_unit: 'celsius',
+              windspeed_unit: 'kmh',
+              forecast_days: forecastDays,
+              hourly: [
+                'precipitation_probability',
+                'weathercode',
+                'is_day',
+                'cloudcover',
+                'visibility',
+                'temperature_2m',
+                'temperature_80m',
+                'temperature_120m',
+                'windspeed_10m',
+                'windspeed_80m',
+                'windspeed_120m',
+                'winddirection_10m',
+                'winddirection_80m',
+                'winddirection_120m',
+                'windgusts_10m',
+              ].join(','),
+              daily: 'sunrise,sunset',
+              models: 'best_match',
+            },
+          }),
+        );
+      },
+      select: (forecast) => this.mapToWeather(forecast),
+    };
+  });
+
+  public readonly weather = toResource(this.query);
+
+  public readonly hasLocation = computed(() => this.location() !== null);
+
+  public readonly lastUpdated = computed(() => {
+    const timestamp = this.query.dataUpdatedAt();
+    return timestamp ? new Date(timestamp) : null;
+  });
 
   private mapToWeather(forecast: WeatherResponse): Weather {
     const h = forecast.hourly;
