@@ -1,0 +1,13 @@
+services:
+  drone-forecast:
+    image: ghcr.io/dkempen/drone-forecast:1
+    container_name: drone-forecast
+    restart: unless-stopped
+    ports:
+      - 8080:8080
+    user: 10001:10001
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

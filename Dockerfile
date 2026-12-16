@@ -1,0 +1,14 @@
+FROM node:26-alpine AS build
+
+WORKDIR /app
+RUN npm i -g pnpm@12
+COPY pnpm-*.yaml .
+RUN pnpm fetch
+COPY package.json .
+RUN pnpm i --frozen-lockfile --prefer-offline
+COPY . .
+RUN pnpm build
+
+FROM ghcr.io/static-web-server/static-web-server:3.0.0-beta.5 AS run
+
+COPY --from=build /app/dist/drone-forecast/browser .

@@ -9,6 +9,7 @@
     "prettier": "prettier --write",
     "lint": "eslint --fix --max-warnings 0 --cache --cache-strategy content",
     "update": "pnpm self-update && pnpm update && pnpm audit && pnpm update --latest --interactive",
+    "docker": "docker compose -f compose.dev.yaml up --build",
     "icons": "pwa-assets-generator",
     "prepare": "husky"
   },
