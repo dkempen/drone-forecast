@@ -1,1 +1,208 @@
-# Drone Forecast
+# [<img src="https://raw.githubusercontent.com/dkempen/drone-forecast/master/src/assets/icons/favicon.svg" alt="" height="40" valign="top">][repository] Drone Forecast
+
+[![GitHub Container Registry][ghcr-badge]][ghcr]
+[![Docker Hub][dockerhub-badge]][dockerhub]
+[![Image size][size-badge]][dockerhub]
+[![Pulls][pulls-badge]][dockerhub]
+[![CI][ci-badge]][ci]
+[![Vulnerabilities][vulnerabilities-badge]][vulnerabilities]
+[![Stars][stars-badge]][repository]
+
+A weather forecasting app for drone pilots. Check hourly weather conditions, customize flying limits for your drone, and find the best time to fly.
+
+<p align="center">
+  <img src="images/demo.gif" alt="Drone Forecast mobile app demonstration">
+</p>
+
+## Features
+
+- **Simple** - Get an instant overview of whether weather conditions are good, fair, or poor for flying your drone.
+- **Detailed** - View hourly forecasts for temperature, wind speed and direction, wind gusts, precipitation, cloud cover, visibility, weather conditions, sunrise, and sunset.
+- **Customizable** - Configure individual thresholds to determine which weather conditions are suitable for your drone.
+- **Drone presets** - Quickly configure temperature and wind limits for popular drones.
+- **Flexible** - Reorder or hide forecast cards, and configure separate limits for individual weather conditions.
+- **Time selection** - Browse forecasts by hour and day, with visual indicators showing the overall flying conditions throughout the forecast period.
+- **Location** - Automatically use your current location or search for any town, city, or region. Save favorite locations for quick access.
+- **Localized** - Available in English and Dutch.
+- **Installable** - Progressive Web App (PWA) support allows installation on desktop and mobile devices.
+- **Efficient** - Automatically refreshes forecasts every hour, supports manual refresh, and persists cached weather data locally for faster loading and offline use.
+- **Open source** - Built with Angular and powered by the free Open-Meteo weather and geocoding APIs.
+
+## Installation
+
+The recommended way to run Drone Forecast is using Docker Compose.
+
+Copy the example below or use the [`compose.yaml`] file from this repository.
+
+```yaml
+services:
+  drone-forecast:
+    image: ghcr.io/dkempen/drone-forecast:1
+    container_name: drone-forecast
+    restart: unless-stopped
+    ports:
+      - 8080:8080
+    user: 10001:10001
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+```
+
+### Docker images
+
+Images are published to both [GitHub Container Registry][ghcr] and [Docker Hub][dockerhub].
+
+| Tag     | Description                                        |
+| ------- | -------------------------------------------------- |
+| `dev`   | Latest build from the default branch.              |
+| `1`     | Latest release within major version 1.             |
+| `1.2`   | Latest release within major and minor version 1.2. |
+| `1.2.3` | Specific release version.                          |
+
+Replace the tags above with the version you want to run. The `dev` tag is intended for testing and may contain unreleased changes.
+
+Images are automatically built for the following platforms:
+
+- `linux/amd64`
+- `linux/arm64`
+- `linux/arm/v7`
+- `linux/arm/v6`
+
+## Configuration
+
+Drone Forecast is configured through the application settings, accessible using the gear icon.
+
+### App settings
+
+| Setting       | Description                                         |
+| ------------- | --------------------------------------------------- |
+| Language      | Choose English or Dutch.                            |
+| Animations    | Enable or disable interface animations.             |
+| Show seconds  | Display seconds in the current-time indicator.      |
+| Forecast days | Configure the number of days shown in the forecast. |
+
+### Forecast settings
+
+Every forecast metric can be configured individually.
+
+| Setting      | Description                                         |
+| ------------ | --------------------------------------------------- |
+| Drone preset | Select a supported drone or use custom settings.    |
+| Limits       | Define minimum or maximum acceptable values.        |
+| Show         | Show or hide individual forecast cards.             |
+| Order        | Drag and drop forecast cards to change their order. |
+
+Drone presets automatically configure the temperature and wind-speed limits. Changing those limits manually switches the selection back to Custom.
+
+### Flying conditions
+
+Each forecast metric is evaluated independently against its configured limits. The overall assessment uses the least favourable result.
+
+| Result  | Description                                                |
+| ------- | ---------------------------------------------------------- |
+| Good    | All enabled conditions are within their acceptable limits. |
+| Fair    | At least one condition exceeds a fair limit.               |
+| Poor    | At least one condition exceeds a poor limit.               |
+| Unknown | Forecast data is unavailable for the selected time.        |
+
+Metrics without configured thresholds do not negatively affect the overall assessment.
+
+## Weather data
+
+Drone Forecast uses the public APIs provided by [Open-Meteo][open-meteo].
+
+- **Forecast API** - Hourly weather conditions, temperature, wind, precipitation, cloud cover, visibility, sunrise, and sunset.
+- **Geocoding API** - Search for locations by town, city, or region.
+
+### Refresh and caching
+
+- Forecasts are automatically refreshed every **60 minutes**.
+- Manual refresh is available at any time using the refresh button.
+- Forecast data is persisted in browser storage for up to **7 days**.
+- Previously retrieved forecasts and locations remain available while cached for offline use.
+- The application shell and static assets are cached using the Angular service worker.
+- The user settings and favorite locations are stored locally.
+
+## Security
+
+The published Docker image includes several security measures:
+
+- Runs as a non-root user (`10001:10001`).
+- Read-only container filesystem.
+- All Linux capabilities dropped.
+- No privilege escalation (`no-new-privileges`).
+- Minimal distroless runtime image.
+- Multi-platform images built using Docker Buildx.
+- Software Bill of Materials (SBOM) included with published images.
+- Build provenance attestations published to GitHub.
+
+## Development
+
+1. Install [Node.js].
+2. Install [pnpm].
+3. Clone this repository.
+4. Start the app:
+
+```shell
+pnpm start
+```
+
+### Available commands
+
+| Command               | Description                                       |
+| --------------------- | ------------------------------------------------- |
+| `pnpm start`          | Start the Angular development server.             |
+| `pnpm build`          | Create a production build.                        |
+| `pnpm test`           | Run unit tests.                                   |
+| `pnpm prettier`       | Format the repository.                            |
+| `pnpm prettier:check` | Check formatting without modifying files.         |
+| `pnpm lint`           | Run ESLint with automatic fixes.                  |
+| `pnpm lint:check`     | Check linting without modifying files.            |
+| `pnpm audit`          | Count dependency vulnerabilities.                 |
+| `pnpm docker`         | Build and start the development Docker container. |
+
+### Continuous integration
+
+GitHub Actions automatically runs the following checks on pull requests and pushes to the default branch:
+
+- Prettier formatting checks.
+- ESLint checks.
+- Unit tests.
+- Production build.
+- Dependency vulnerability audit.
+
+On pushes to the default branch or version tags, the workflow also builds and publishes multi-platform Docker images to GitHub Container Registry and Docker Hub.
+
+Published images include an SBOM and build provenance attestation.
+
+## Technologies used
+
+- **Build tooling** - [Node.js] & [pnpm]
+- **Application framework** - [Angular]
+- **UI toolkit** - [Bootstrap]
+- **Weather and geocoding data** - [Open-Meteo]
+- **Data fetching and caching** - [TanStack Query]
+- **Static web server deployment** - [Static Web Server]
+
+[repository]: https://github.com/dkempen/drone-forecast
+[ghcr-badge]: https://img.shields.io/badge/GHCR-5f5f5f?logo=docker&logoColor=fff
+[ghcr]: https://github.com/dkempen/drone-forecast/pkgs/container/drone-forecast
+[dockerhub-badge]: https://img.shields.io/badge/Docker%20Hub-1284c5?logo=docker&logoColor=fff
+[dockerhub]: https://hub.docker.com/r/dkempen/drone-forecast
+[size-badge]: https://img.shields.io/docker/image-size/dkempen/drone-forecast?label=Size
+[pulls-badge]: https://img.shields.io/docker/pulls/dkempen/drone-forecast?color=1284c5&label=Pulls
+[ci-badge]: https://img.shields.io/github/actions/workflow/status/dkempen/drone-forecast/ci.yaml?logo=github&logoColor=fff&label=CI
+[ci]: https://github.com/dkempen/drone-forecast/actions/workflows/ci.yaml
+[vulnerabilities-badge]: https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/dkempen/53a33a94fb3ba48996d4284b44d26584/raw/audit.json
+[vulnerabilities]: package.json
+[stars-badge]: https://img.shields.io/github/stars/dkempen/drone-forecast
+[`compose.yaml`]: compose.yaml
+[open-meteo]: https://open-meteo.com/
+[node.js]: https://nodejs.org/
+[pnpm]: https://pnpm.io/
+[angular]: https://angular.dev/
+[bootstrap]: https://getbootstrap.com/
+[tanstack query]: https://tanstack.com/query/latest/docs/framework/angular/overview
+[static web server]: https://static-web-server.net/
