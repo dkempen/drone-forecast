@@ -175,8 +175,6 @@ GitHub Actions automatically runs the following checks on pull requests and push
 
 On pushes to the default branch or version tags, the workflow also builds and publishes multi-platform Docker images to GitHub Container Registry and Docker Hub.
 
-Published images include an SBOM and build provenance attestation.
-
 ## Technologies used
 
 - **Build tooling** - [Node.js] & [pnpm]

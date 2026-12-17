@@ -142,7 +142,7 @@ jobs:
           cache-from: type=gha,scope=drone-forecast
           cache-to: type=gha,scope=drone-forecast,mode=max,ignore-error=true
           provenance: false
-          sbom: true
+          sbom: false
 
       - name: Generate image provenance attestation
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
