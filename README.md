@@ -1,4 +1,13 @@
-# [<img src="https://raw.githubusercontent.com/dkempen/drone-forecast/master/src/assets/icons/favicon.svg" alt="" width="40" height="40">][repository] Drone Forecast
+<div>
+  <div align="center">
+    <a href="https://github.com/dkempen/drone-forecast" title="Drone Forecast repository">
+      <img src="https://raw.githubusercontent.com/dkempen/drone-forecast/master/src/assets/icons/favicon.svg" height="100" width="100">
+    </a>
+  </div>
+
+  <h1 align="center">Drone Forecast</h1>
+
+  <div align="center">
 
 [![GitHub Container Registry][ghcr-badge]][ghcr]
 [![Docker Hub][dockerhub-badge]][dockerhub]
@@ -6,13 +15,18 @@
 [![Pulls][pulls-badge]][dockerhub]
 [![CI][ci-badge]][ci]
 [![Vulnerabilities][vulnerabilities-badge]][vulnerabilities]
-[![Stars][stars-badge]][repository]
+[![Stars][stars-badge]][stars]
 
-Weather forecasts for drone pilots. Track hourly conditions, set custom flying limits, and find the best time to fly.
+  </div>
+</div>
 
-<p align="center">
+<h3 align="center">
+  Weather forecasts for drone pilots. Track hourly conditions, set custom flying limits, and find the best time to fly.
+</h3>
+
+<div align="center">
   <img src="https://raw.githubusercontent.com/dkempen/drone-forecast/master/images/demo.gif" alt="Drone Forecast mobile app demonstration">
-</p>
+</div>
 
 ## Features
 
@@ -135,7 +149,6 @@ The published Docker image includes several security measures:
 - No privilege escalation (`no-new-privileges`).
 - Minimal distroless runtime image.
 - Multi-platform images built using Docker Buildx.
-- Software Bill of Materials (SBOM) included with published images.
 - Build provenance attestations published to GitHub.
 
 ## Development
@@ -184,7 +197,6 @@ On pushes to the default branch or version tags, the workflow also builds and pu
 - **Data fetching and caching** - [TanStack Query]
 - **Static web server deployment** - [Static Web Server]
 
-[repository]: https://github.com/dkempen/drone-forecast
 [ghcr-badge]: https://img.shields.io/badge/GHCR-5f5f5f?logo=docker&logoColor=fff
 [ghcr]: https://github.com/dkempen/drone-forecast/pkgs/container/drone-forecast
 [dockerhub-badge]: https://img.shields.io/badge/Docker%20Hub-1284c5?logo=docker&logoColor=fff
@@ -196,6 +208,7 @@ On pushes to the default branch or version tags, the workflow also builds and pu
 [vulnerabilities-badge]: https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/dkempen/53a33a94fb3ba48996d4284b44d26584/raw/audit.json
 [vulnerabilities]: package.json
 [stars-badge]: https://img.shields.io/github/stars/dkempen/drone-forecast
+[stars]: https://github.com/dkempen/drone-forecast
 [`compose.yaml`]: compose.yaml
 [open-meteo]: https://open-meteo.com/
 [node.js]: https://nodejs.org/
