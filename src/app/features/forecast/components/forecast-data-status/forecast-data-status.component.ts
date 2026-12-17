@@ -40,6 +40,6 @@ export class ForecastDataStatusComponent {
   });
 
   protected refreshForecast(): void {
-    this.weather.reload();
+    this.weatherService.refresh();
   }
 }

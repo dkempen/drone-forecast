@@ -74,6 +74,10 @@ export class WeatherService {
 
   public readonly weather = toResource(this.query);
 
+  public refresh(): void {
+    void this.query.refetch();
+  }
+
   public readonly hasLocation = computed(() => this.location() !== null);
 
   public readonly lastUpdated = computed(() => {
