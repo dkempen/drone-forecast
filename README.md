@@ -1,7 +1,7 @@
 <div>
   <div align="center">
-    <a href="https://github.com/dkempen/drone-forecast" title="Drone Forecast repository">
-      <img src="https://raw.githubusercontent.com/dkempen/drone-forecast/master/src/assets/icons/favicon.svg" height="100" width="100">
+    <a href="https://github.com/dkempen/drone-forecast">
+      <img src="https://raw.githubusercontent.com/dkempen/drone-forecast/master/src/assets/icons/favicon.svg"  alt="" height="100" width="100">
     </a>
   </div>
 
@@ -20,12 +20,14 @@
   </div>
 </div>
 
-<h3 align="center">
+<p align="center">
+  <font size="3"><strong>
   Weather forecasts for drone pilots. Track hourly conditions, set custom flying limits, and find the best time to fly.
-</h3>
+  </strong></font>
+</p>
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/dkempen/drone-forecast/master/images/demo.gif" alt="Drone Forecast mobile app demonstration">
+  <img src="https://raw.githubusercontent.com/dkempen/drone-forecast/master/images/demo.gif" alt="Drone Forecast app demonstration">
 </div>
 
 ## Features
