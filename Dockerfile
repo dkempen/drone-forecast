@@ -7,7 +7,8 @@ RUN pnpm fetch
 COPY package.json .
 RUN pnpm i --frozen-lockfile --prefer-offline
 COPY . .
-RUN pnpm build
+ARG APP_VERSION=development
+RUN pnpm build --define=__APP_VERSION__='"${APP_VERSION}"'
 
 FROM ghcr.io/static-web-server/static-web-server:3.0.0-beta.5 AS run
 

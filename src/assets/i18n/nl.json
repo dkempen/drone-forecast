@@ -107,6 +107,12 @@
       "showSeconds": "Toon seconden",
       "forecastDays": "Aantal dagen voorspellingen"
     },
+    "about": {
+      "title": "Over",
+      "version": "Versie",
+      "releases": "Bekijk releases",
+      "madeBy": "Gemaakt door"
+    },
     "forecasts": {
       "title": "Voorspellingen",
       "description": "Herschik of verberg voorspellingen, en definieer aangepaste limieten om te bepalen welke waarden tot welke conclusie leiden.",

@@ -107,6 +107,12 @@
       "showSeconds": "Show seconds",
       "forecastDays": "Amount of forecast days"
     },
+    "about": {
+      "title": "About",
+      "version": "Version",
+      "releases": "View releases",
+      "madeBy": "Made by"
+    },
     "forecasts": {
       "title": "Forecasts",
       "description": "Reorder or hide forecasts, and define custom limits for forecasts to define which values result in which conclusion.",

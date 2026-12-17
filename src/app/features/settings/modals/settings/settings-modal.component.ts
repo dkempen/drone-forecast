@@ -1,25 +1,35 @@
-import { Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, viewChild } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import Dialog from 'bootstrap/js/src/dialog.js';
+import { AboutSettingsComponent } from '../../components/about-settings/about-settings.component';
 import { AppSettingsComponent } from '../../components/app-settings/app-settings.component';
 import { ForecastSettingsComponent } from '../../components/forecast-settings/forecast-settings.component';
 
 @Component({
   selector: 'app-settings-modal',
-  imports: [TranslocoPipe, AppSettingsComponent, ForecastSettingsComponent],
+  imports: [TranslocoPipe, AppSettingsComponent, ForecastSettingsComponent, AboutSettingsComponent],
   templateUrl: './settings-modal.component.html',
   styleUrl: './settings-modal.component.scss',
 })
 export class SettingsModalComponent implements OnDestroy {
-  @ViewChild('dialog', { static: true })
-  private dialogElement!: ElementRef<HTMLDialogElement>;
+  private readonly dialogElement = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   private dialogInstance?: Dialog;
+  private dialogInstanceElement?: HTMLDialogElement;
 
   open(): Promise<void> {
-    this.dialogInstance ??= Dialog.getOrCreateInstance(this.dialogElement.nativeElement);
+    const element = this.dialogElement().nativeElement;
+    let instance = this.dialogInstance;
 
-    return this.dialogInstance.show();
+    if (!instance || this.dialogInstanceElement !== element) {
+      instance?.dispose();
+
+      instance = Dialog.getOrCreateInstance(element);
+      this.dialogInstance = instance;
+      this.dialogInstanceElement = element;
+    }
+
+    return instance.show();
   }
 
   ngOnDestroy(): void {

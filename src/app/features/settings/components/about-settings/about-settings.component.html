@@ -1,0 +1,31 @@
+<section aria-labelledby="settings-about-title">
+  <h5 class="mb-5 fs-lg" id="settings-about-title">
+    <i class="bi bi-info-circle me-3" aria-hidden="true"></i>{{ 'settings.about.title' | transloco }}
+  </h5>
+
+  <div class="row align-items-center">
+    <span class="col-4 fg-secondary sm">{{ 'settings.about.version' | transloco }}</span>
+    <div class="col-auto">
+      <a
+        class="link-secondary sm text-nowrap"
+        [href]="releasesUrl"
+        [attr.aria-label]="('settings.about.releases' | transloco) + ': ' + appVersion"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {{ appVersion }}
+        <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
+      </a>
+    </div>
+  </div>
+
+  <div class="row align-items-center">
+    <span class="col-4 fg-secondary sm">{{ 'settings.about.madeBy' | transloco }}</span>
+    <div class="col-auto">
+      <a class="link-secondary sm text-nowrap" [href]="authorUrl" target="_blank" rel="noopener noreferrer">
+        dkempen
+        <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
+      </a>
+    </div>
+  </div>
+</section>

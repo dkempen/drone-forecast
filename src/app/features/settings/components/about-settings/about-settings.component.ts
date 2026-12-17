@@ -1,0 +1,15 @@
+import { Component } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { APP_VERSION } from '../../../../core/version';
+
+@Component({
+  selector: 'app-about-settings',
+  imports: [TranslocoPipe],
+  templateUrl: './about-settings.component.html',
+  styleUrl: './about-settings.component.scss',
+})
+export class AboutSettingsComponent {
+  protected readonly appVersion = APP_VERSION;
+  protected readonly authorUrl = 'https://github.com/dkempen';
+  protected readonly releasesUrl = 'https://github.com/dkempen/drone-forecast/releases';
+}
