@@ -21,7 +21,7 @@
   ></span>
 
   <small class="forecast-age fs-xs fg-3 d-flex flex-column text-end">
-    @if (forecastAgeMinutes()! < 2) {
+    @if (forecastAgeMinutes() !== null && forecastAgeMinutes()! < 2) {
       <span>{{ 'time.forecastJustUpdated' | transloco }}</span>
     } @else if (forecastAge(); as age) {
       <span>{{ 'time.forecastUpdated' | transloco: { age } }}</span>

@@ -15,6 +15,22 @@
   transition: transform 180ms ease;
 }
 
+.forecast-refresh-icon.spinner-rotate {
+  animation: forecast-refresh-spin 1s linear infinite;
+}
+
+@keyframes forecast-refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forecast-refresh-icon.spinner-rotate {
+    animation-duration: 2s;
+  }
+}
+
 .forecast-refresh:not(:disabled):hover .forecast-refresh-icon:not(.spinner-rotate) {
   transform: rotate(-25deg);
 }
