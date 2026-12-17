@@ -14,5 +14,5 @@ export default defineConfig(
       '@angular-eslint/component-selector': ['error', { type: 'element', prefix: 'app', style: 'kebab-case' }],
     },
   },
-  { files: ['**/*.html'], extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility] }
+  { files: ['**/*.html'], extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility] },
 );

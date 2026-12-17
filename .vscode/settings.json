@@ -1,11 +1,9 @@
 {
   "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "[jsonc,markdown]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[jsonc,markdown,yaml]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
   "editor.codeActionsOnSave": { "source.organizeImports": "explicit" },
   "editor.formatOnSave": true,
   "files.insertFinalNewline": true,
-  "angular-cli.module.enabled": false,
-  "angular-cli.directive.enabled": true,
   "i18n-ally.enabledFrameworks": ["transloco"],
   "i18n-ally.localesPaths": ["src/assets/i18n"],
   "i18n-ally.keystyle": "nested"
