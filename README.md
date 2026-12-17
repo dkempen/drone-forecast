@@ -1,4 +1,4 @@
-# [<img src="https://raw.githubusercontent.com/dkempen/drone-forecast/master/src/assets/icons/favicon.svg" alt="" height="40" valign="top">][repository] Drone Forecast
+# [<img src="https://raw.githubusercontent.com/dkempen/drone-forecast/master/src/assets/icons/favicon.svg" alt="" width="40" height="40">][repository] Drone Forecast
 
 [![GitHub Container Registry][ghcr-badge]][ghcr]
 [![Docker Hub][dockerhub-badge]][dockerhub]
@@ -8,10 +8,10 @@
 [![Vulnerabilities][vulnerabilities-badge]][vulnerabilities]
 [![Stars][stars-badge]][repository]
 
-A weather forecasting app for drone pilots. Check hourly weather conditions, customize flying limits for your drone, and find the best time to fly.
+Weather forecasts for drone pilots. Track hourly conditions, set custom flying limits, and find the best time to fly.
 
 <p align="center">
-  <img src="images/demo.gif" alt="Drone Forecast mobile app demonstration">
+  <img src="https://raw.githubusercontent.com/dkempen/drone-forecast/master/images/demo.gif" alt="Drone Forecast mobile app demonstration">
 </p>
 
 ## Features
