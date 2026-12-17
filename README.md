@@ -9,6 +9,7 @@
 
   <div align="center">
 
+[![Version][version-badge]][version]
 [![GitHub Container Registry][ghcr-badge]][ghcr]
 [![Docker Hub][dockerhub-badge]][dockerhub]
 [![Image size][size-badge]][dockerhub]
@@ -199,6 +200,8 @@ On pushes to the default branch or version tags, the workflow also builds and pu
 - **Data fetching and caching** - [TanStack Query]
 - **Static web server deployment** - [Static Web Server]
 
+[version-badge]: https://img.shields.io/github/v/release/dkempen/drone-forecast?label=Version
+[version]: https://github.com/dkempen/drone-forecast/releases
 [ghcr-badge]: https://img.shields.io/badge/GHCR-5f5f5f?logo=docker&logoColor=fff
 [ghcr]: https://github.com/dkempen/drone-forecast/pkgs/container/drone-forecast
 [dockerhub-badge]: https://img.shields.io/badge/Docker%20Hub-1284c5?logo=docker&logoColor=fff
