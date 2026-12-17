@@ -23,7 +23,7 @@ export class WeatherService {
 
   private readonly query = injectQuery(() => {
     const location = this.location();
-    const forecastDays = Math.min(this.days(), 7);
+    const forecastDays = this.days();
 
     return {
       queryKey: ['weather', location?.latitude, location?.longitude, forecastDays, this.timezone],
