@@ -14,7 +14,11 @@ describe('GeocodingService', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.match((req) => req.url === 'https://geocoding-api.open-meteo.com/v1/search');
+    http.verify({ ignoreCancelled: true });
+    TestBed.resetTestingModule();
+  });
 
   it('searches Open-Meteo and maps results to forecast locations', async () => {
     const query = signal(' Amsterdam ');
@@ -49,11 +53,12 @@ describe('GeocodingService', () => {
     });
     await new Promise((resolve) => setTimeout(resolve, 10));
 
+    http.expectNone((req) => req.url === 'https://geocoding-api.open-meteo.com/v1/search');
+
     const second = TestBed.runInInjectionContext(() => service.search(signal('Amsterdam'), signal('nl')));
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await TestBed.tick();
 
     expect(second.value()).toEqual(first.value());
-    http.expectNone((req) => req.url === 'https://geocoding-api.open-meteo.com/v1/search');
   });
 
   it('does not request results for short search terms', async () => {

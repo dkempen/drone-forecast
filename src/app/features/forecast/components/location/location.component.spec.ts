@@ -21,7 +21,7 @@ describe('LocationComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('stays open when clicking inside the dropdown and closes when clicking outside', () => {
+  it('stays open when clicking inside the dropdown and closes when clicking outside', async () => {
     const trigger = fixture.nativeElement.querySelector('.location-trigger') as HTMLButtonElement;
     trigger.click();
     fixture.detectChanges();
@@ -32,10 +32,10 @@ describe('LocationComponent', () => {
 
     expect(fixture.nativeElement.querySelector('.location-search')).not.toBeNull();
 
-    const outsideTarget = document.createElement('div');
-    document.body.appendChild(outsideTarget);
-    outsideTarget.click();
-    outsideTarget.remove();
+    const searchInput = fixture.nativeElement.querySelector('.location-search') as HTMLInputElement;
+    Object.defineProperty(document, 'activeElement', { configurable: true, value: document.body });
+    searchInput.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.location-search')).toBeNull();
