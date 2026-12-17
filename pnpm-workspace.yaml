@@ -1,5 +1,7 @@
 verifyDepsBeforeRun: install
 minimumReleaseAge: 1440
+update:
+  githubActions: true
 overrides:
   '@emnapi/core': 2.0.0-beta.3
   '@emnapi/runtime': 2.0.0-beta.3

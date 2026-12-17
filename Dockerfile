@@ -1,4 +1,4 @@
-FROM node:26-alpine AS build
+FROM --platform=$BUILDPLATFORM node:26-alpine AS build
 
 WORKDIR /app
 RUN npm i -g pnpm@12
