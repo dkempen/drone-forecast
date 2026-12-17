@@ -107,7 +107,7 @@ jobs:
         with:
           images: |
             ${{ env.IMAGE_NAME }}
-            docker.io/${{ env.IMAGE_NAME }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
             type=raw,value=dev,enable={{is_default_branch}}
             type=semver,pattern={{version}}
