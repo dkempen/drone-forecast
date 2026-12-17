@@ -1,6 +1,5 @@
-import { getTestBed } from '@angular/core/testing';
-import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
+import { setupTestBed } from '@analogjs/vitest-angular/setup-testbed';
+import '@angular/compiler';
 import providers from './test-providers';
 
-getTestBed().initTestEnvironment(BrowserTestingModule, platformBrowserTesting());
-getTestBed().configureTestingModule({ providers });
+setupTestBed({ providers });
