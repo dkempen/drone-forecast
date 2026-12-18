@@ -3,6 +3,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { Language } from '../../../../core/providers/i18n/i18n.provider';
 import { defaultForecastSettings } from '../../models/forecast-settings';
 import { Settings } from '../../models/settings';
+import { settingsSectionSchemas } from '../../models/settings.schema';
 
 @Injectable({
   providedIn: 'root',
@@ -12,6 +13,7 @@ export class SettingsService {
 
   private readonly availableLanguages = Object.values(Language) as Language[];
   private readonly defaultLanguage = this.getDefaultLanguage();
+
   private readonly defaultSettings: Settings = {
     app: {
       language: this.defaultLanguage,
@@ -26,11 +28,12 @@ export class SettingsService {
 
   private readonly translocoService = inject(TranslocoService);
   private readonly _settings = signal<Settings>(this.loadSettings());
+
   public readonly settings = this._settings.asReadonly();
   private readonly language = this.get((settings) => settings.app.language);
 
   constructor() {
-    effect(() => localStorage.setItem(this.storageKey, JSON.stringify(this.settings())));
+    effect(() => this.saveSettings(this.settings()));
     effect(() => this.translocoService.setActiveLang(this.language()));
     effect(() => (document.documentElement.lang = this.translocoService.getActiveLang()));
   }
@@ -48,15 +51,42 @@ export class SettingsService {
   }
 
   private loadSettings(): Settings {
-    const raw = localStorage.getItem(this.storageKey);
-    if (!raw) {
-      return this.defaultSettings;
-    }
+    let raw: unknown;
 
     try {
-      return this.mergeWithDefaults(this.defaultSettings, JSON.parse(raw));
+      const stored = localStorage.getItem(this.storageKey);
+
+      if (!stored) {
+        return structuredClone(this.defaultSettings);
+      }
+
+      raw = JSON.parse(stored);
     } catch {
-      return this.defaultSettings;
+      return structuredClone(this.defaultSettings);
+    }
+
+    if (!this.isObject(raw)) {
+      return structuredClone(this.defaultSettings);
+    }
+
+    const app = settingsSectionSchemas.app.safeParse(raw['app']);
+    const forecasts = settingsSectionSchemas.forecasts.safeParse(raw['forecasts']);
+    const drone = settingsSectionSchemas.drone.safeParse(raw['drone']);
+    const location = settingsSectionSchemas.location.safeParse(raw['location']);
+
+    return {
+      app: app.success ? { ...this.defaultSettings.app, ...app.data } : { ...this.defaultSettings.app },
+      forecasts: forecasts.success ? forecasts.data : structuredClone(this.defaultSettings.forecasts),
+      drone: drone.success ? drone.data : this.defaultSettings.drone,
+      location: location.success ? location.data : { ...this.defaultSettings.location },
+    };
+  }
+
+  private saveSettings(settings: Settings): void {
+    try {
+      localStorage.setItem(this.storageKey, JSON.stringify(settings));
+    } catch {
+      // Settings remain available in memory when browser storage is unavailable.
     }
   }
 
@@ -78,10 +108,12 @@ export class SettingsService {
 
   private readPath(root: unknown, path: readonly PropertyKey[]): unknown {
     let current: unknown = root;
+
     for (const key of path) {
       if (!this.isObject(current)) {
         return undefined;
       }
+
       current = current[key];
     }
 
@@ -107,27 +139,9 @@ export class SettingsService {
       return clone as TValue;
     }
 
-    // Clone each level so the root signal always receives a new object reference.
     clone[key] = this.writePath(clone[key] as TValue, rest, value);
+
     return clone as TValue;
-  }
-
-  private mergeWithDefaults<TValue>(defaults: TValue, value: unknown): TValue {
-    if (this.isObject(defaults)) {
-      const source = this.isObject(value) ? value : {};
-      const result: Record<PropertyKey, unknown> = {};
-
-      for (const key of Object.keys(defaults)) {
-        result[key] = this.mergeWithDefaults(defaults[key], source[key]);
-      }
-
-      return result as TValue;
-    }
-
-    if (typeof defaults === 'string') return typeof value === 'string' ? (value as TValue) : defaults;
-    if (typeof defaults === 'boolean') return typeof value === 'boolean' ? (value as TValue) : defaults;
-    if (typeof defaults === 'number') return typeof value === 'number' ? (value as TValue) : defaults;
-    return value === undefined ? defaults : (value as TValue);
   }
 
   private isObject(value: unknown): value is Record<PropertyKey, unknown> {
@@ -140,6 +154,7 @@ export class SettingsService {
     for (const language of browserLanguages) {
       const normalized = language.toLowerCase();
       const match = this.availableLanguages.find((candidate) => normalized.startsWith(candidate));
+
       if (match) {
         return match;
       }

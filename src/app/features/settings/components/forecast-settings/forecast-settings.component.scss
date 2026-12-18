@@ -43,3 +43,47 @@ tbody > tr > * {
 .cdk-drag-handle:active {
   cursor: grabbing;
 }
+
+.forecast-reorder-handle {
+  display: inline-flex;
+  flex: 0 0 1.5rem;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--bs-border-radius);
+  background: transparent;
+  color: var(--fg-secondary);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: grab;
+  touch-action: none;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+
+  &:hover {
+    background: var(--bg-3);
+    color: var(--fg-body);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 3px;
+    background-color: var(--bg-3);
+    color: var(--fg-body);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--bs-primary) 20%, transparent);
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forecast-reorder-handle {
+    transition: none;
+  }
+}

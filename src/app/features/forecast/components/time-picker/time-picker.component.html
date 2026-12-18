@@ -25,40 +25,41 @@
   </div>
 
   @if (forecastDays() > 1) {
-    <div class="row g-3 align-items-stretch days" [aria-label]="'time.day' | transloco">
-      @for (d of days(); track d.getTime(); let i = $index) {
-        <div class="col d-flex">
-          <label
-            class="btn-check btn-solid theme-secondary w-100 text-center border-0 px-1 d-flex gap-1 justify-content-center"
-            [style.--forecast-gradient]="gradients()[i]"
-            [class.loading]="!hourlyConclusions()"
-          >
-            <input
-              type="radio"
-              name="day"
-              [value]="d"
-              (change)="day.set(i)"
-              [checked]="day() === i"
-              autocomplete="off"
-            />
+    <fieldset class="border-0 p-0 m-0 min-w-0">
+      <legend class="visually-hidden">{{ 'time.day' | transloco }}</legend>
 
-            <!-- xs only -->
-            <span class="d-block md:d-none">
-              {{ d | date: 'E' : undefined : activeLocale() }}
-            </span>
+      <div class="row g-3 align-items-stretch days">
+        @for (d of days(); track d.getTime(); let i = $index) {
+          <div class="col d-flex">
+            <label
+              class="btn-check btn-solid theme-secondary w-100 text-center border-0 px-1 d-flex gap-1 justify-content-center"
+              [style.--forecast-gradient]="gradients()[i]"
+              [class.loading]="!hourlyConclusions()"
+            >
+              <input
+                type="radio"
+                name="day"
+                [value]="d"
+                (change)="day.set(i)"
+                [checked]="day() === i"
+                autocomplete="off"
+              />
 
-            <!-- sm to lg -->
-            <span class="d-none md:d-block lg:d-none">
-              {{ d | date: 'EEEEEE d MMM' : undefined : activeLocale() }}
-            </span>
+              <span class="d-block md:d-none">
+                {{ d | date: 'E' : undefined : activeLocale() }}
+              </span>
 
-            <!-- xl and bigger -->
-            <span class="d-none lg:d-block">
-              {{ d | date: 'E d MMM' : undefined : activeLocale() }}
-            </span>
-          </label>
-        </div>
-      }
-    </div>
+              <span class="d-none md:d-block lg:d-none">
+                {{ d | date: 'EEEEEE d MMM' : undefined : activeLocale() }}
+              </span>
+
+              <span class="d-none lg:d-block">
+                {{ d | date: 'E d MMM' : undefined : activeLocale() }}
+              </span>
+            </label>
+          </div>
+        }
+      </div>
+    </fieldset>
   }
 </div>

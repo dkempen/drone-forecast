@@ -120,7 +120,11 @@
       "lower": "Onder",
       "upper": "Boven",
       "dronePreset": "Droneprofiel",
-      "custom": "Aangepast"
+      "custom": "Aangepast",
+      "reorder": "Voorspellingen herschikken",
+      "reorderItem": "{{forecast}} verplaatsen",
+      "reorderInstructions": "Gebruik de pijltoetsen omhoog en omlaag om de positie te wijzigen.",
+      "moved": "{{forecast}} verplaatst naar positie {{position}} van {{total}}."
     }
   },
   "error": {

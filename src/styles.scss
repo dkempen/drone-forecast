@@ -53,3 +53,9 @@ ngx-digit-flow span.df-literal[data-key='__suffix'] {
   border: 3px solid var(--bg-body);
   border-radius: 6px;
 }
+
+// Keep the grabbing cursor visible over the CDK drag preview and its contents.
+body.forecast-settings-dragging,
+body.forecast-settings-dragging * {
+  cursor: grabbing !important;
+}

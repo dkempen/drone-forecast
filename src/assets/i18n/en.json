@@ -120,7 +120,11 @@
       "lower": "Lower",
       "upper": "Upper",
       "dronePreset": "Drone preset",
-      "custom": "Custom"
+      "custom": "Custom",
+      "reorder": "Reorder forecasts",
+      "reorderItem": "Reorder {{forecast}}",
+      "reorderInstructions": "Use the Up and Down arrow keys to change the position.",
+      "moved": "{{forecast}} moved to position {{position}} of {{total}}."
     }
   },
   "error": {

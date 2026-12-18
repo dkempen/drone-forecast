@@ -1,7 +1,7 @@
-import { Component, computed, inject } from '@angular/core';
-import { TranslocoPipe } from '@jsverse/transloco';
-
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
+import { DOCUMENT } from '@angular/common';
+import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ForecastType } from '../../../forecast/models/forecast';
 import { CardService } from '../../../forecast/services/card/card.service';
 import { LimitService } from '../../../forecast/services/limit/limit.service';
@@ -32,15 +32,18 @@ import { ForecastSettingUpperComponent } from '../forecast-setting-upper/forecas
   templateUrl: './forecast-settings.component.html',
   styleUrl: './forecast-settings.component.scss',
 })
-export class ForecastSettingsComponent {
-  protected readonly cards = inject(CardService).cards;
+export class ForecastSettingsComponent implements OnDestroy {
+  private readonly document = inject(DOCUMENT);
   private readonly limitService = inject(LimitService);
+  private readonly transloco = inject(TranslocoService);
+  private readonly settingsService = inject(SettingsService);
 
+  protected readonly cards = inject(CardService).cards;
   protected readonly cardSettings = this.limitService.cardSettings;
   protected readonly cardSettingType = ForecastSettingType;
   protected readonly droneSettings = droneSettings;
-  private readonly settingsService = inject(SettingsService);
   protected readonly selectedDrone = computed(() => this.settingsService.settings().drone);
+  protected readonly reorderAnnouncement = signal('');
 
   protected getSetting(forecast: unknown): ForecastSetting | undefined {
     return this.cardSettings().find((setting) => setting.forecast === forecast);
@@ -54,6 +57,7 @@ export class ForecastSettingsComponent {
     const editedLimit = Object.keys(changes).some((key) =>
       ['fairLower', 'poorLower', 'fairUpper', 'poorUpper'].includes(key),
     );
+
     if (editedLimit && (forecast === ForecastType.Temperature || forecast === ForecastType.WindSpeed)) {
       this.settingsService.get((settings) => settings.drone).set('custom');
     }
@@ -61,12 +65,14 @@ export class ForecastSettingsComponent {
 
   protected selectDrone(value: string): void {
     const selection = this.settingsService.get((settings) => settings.drone);
+
     if (value === 'custom') {
       selection.set('custom');
       return;
     }
 
     const preset = this.droneSettings.find((drone) => drone.name === value);
+
     if (!preset) {
       return;
     }
@@ -82,6 +88,7 @@ export class ForecastSettingsComponent {
             poorUpper: preset.maxTemperature,
           };
         }
+
         if (setting.forecast === ForecastType.WindSpeed && setting.setting === ForecastSettingType.Upper) {
           return {
             ...setting,
@@ -89,14 +96,55 @@ export class ForecastSettingsComponent {
             poorUpper: preset.maxWindSpeed,
           };
         }
+
         return setting;
       }),
     );
-    this.settingsService.get((settings) => settings.drone).set(preset.name as DronePresetSelection);
+
+    selection.set(preset.name as DronePresetSelection);
   }
 
   protected updateShow(forecast: ForecastSetting['forecast'], show: boolean): void {
     this.updateSetting(forecast, { show });
+  }
+
+  protected moveSetting(forecast: ForecastSetting['forecast'], forecastName: string, event: KeyboardEvent): void {
+    const direction = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : null;
+
+    if (direction === null) {
+      return;
+    }
+
+    event.preventDefault();
+
+    const settings = this.cardSettings();
+    const currentIndex = settings.findIndex((setting) => setting.forecast === forecast);
+    const targetIndex = currentIndex + direction;
+
+    if (currentIndex < 0 || targetIndex < 0 || targetIndex >= settings.length) {
+      return;
+    }
+
+    const reorderedSettings = [...settings];
+    moveItemInArray(reorderedSettings, currentIndex, targetIndex);
+
+    this.cardSettings.set(reorderedSettings);
+
+    this.reorderAnnouncement.set(
+      this.transloco.translate('settings.forecasts.moved', {
+        forecast: forecastName,
+        position: targetIndex + 1,
+        total: settings.length,
+      }),
+    );
+  }
+
+  protected onDragStarted(): void {
+    this.document.body.classList.add('forecast-settings-dragging');
+  }
+
+  protected onDragEnded(): void {
+    this.document.body.classList.remove('forecast-settings-dragging');
   }
 
   protected drop(event: CdkDragDrop<ForecastSetting[]>): void {
@@ -107,7 +155,12 @@ export class ForecastSettingsComponent {
     this.cardSettings.update((settings) => {
       const reorderedSettings = [...settings];
       moveItemInArray(reorderedSettings, event.previousIndex, event.currentIndex);
+
       return reorderedSettings;
     });
+  }
+
+  public ngOnDestroy(): void {
+    this.onDragEnded();
   }
 }

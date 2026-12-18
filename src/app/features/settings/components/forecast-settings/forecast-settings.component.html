@@ -17,18 +17,29 @@
 
 <div class="table-responsive">
   <table class="table table-sm table-borderless w-100">
+    <caption class="visually-hidden">
+      {{
+        'settings.forecasts.description' | transloco
+      }}
+    </caption>
+
     <thead class="text-center">
       <tr>
-        <th></th>
-        <th colspan="2">
+        <th scope="col"></th>
+        <th scope="col" colspan="2">
           <i class="bi bi-exclamation-triangle fg-warning" aria-hidden="true"></i>
           {{ 'conclusion.fair' | transloco }}
         </th>
-        <th colspan="2">
+        <th scope="col" colspan="2">
           <i class="bi bi-x-octagon fg-danger" aria-hidden="true"></i>
           {{ 'conclusion.poor' | transloco }}
         </th>
-        <th>{{ 'settings.forecasts.show' | transloco }}</th>
+        <th scope="col">
+          <span id="forecast-show-label" class="visually-hidden">
+            {{ 'settings.forecasts.show' | transloco }}
+          </span>
+          {{ 'settings.forecasts.show' | transloco }}
+        </th>
       </tr>
 
       <tr class="fst-italic sm">
@@ -37,29 +48,40 @@
         <td>{{ 'settings.forecasts.upper' | transloco }}</td>
         <td>{{ 'settings.forecasts.lower' | transloco }}</td>
         <td>{{ 'settings.forecasts.upper' | transloco }}</td>
-        <th><i class="bi bi-eye" aria-hidden="true"></i></th>
+        <th scope="col"><i class="bi bi-eye" aria-hidden="true"></i></th>
       </tr>
     </thead>
 
     <tbody cdkDropList [cdkDropListData]="cardSettings()" (cdkDropListDropped)="drop($event)">
       @for (card of cards(); track card.type) {
         @let setting = getSetting(card.type);
+        @let forecastName = `forecastType.${card.type}` | transloco;
 
         @if (setting) {
-          <tr cdkDrag [cdkDragData]="setting">
-            <td class="text-nowrap">
+          <tr cdkDrag [cdkDragData]="setting" (cdkDragStarted)="onDragStarted()" (cdkDragEnded)="onDragEnded()">
+            <th scope="row" class="text-nowrap fw-normal">
               <div class="d-flex align-items-center gap-3">
-                <i class="bi bi-grip-vertical fg-secondary" cdkDragHandle aria-hidden="true"></i>
+                <button
+                  type="button"
+                  class="forecast-reorder-handle"
+                  cdkDragHandle
+                  aria-keyshortcuts="ArrowUp ArrowDown"
+                  aria-describedby="forecast-reorder-instructions"
+                  [attr.aria-label]="'settings.forecasts.reorderItem' | transloco: { forecast: forecastName }"
+                  (keydown)="moveSetting(setting.forecast, forecastName, $event)"
+                >
+                  <i class="bi bi-grip-vertical" aria-hidden="true"></i>
+                </button>
 
-                <span>
-                  {{ `forecastType.${card.type}` | transloco }}
+                <span [id]="'forecast-label-' + card.type">
+                  {{ forecastName }}
 
                   @if (card.unit) {
                     <span class="fg-secondary sm"> ({{ `unit.${card.unit}` | transloco }}) </span>
                   }
                 </span>
               </div>
-            </td>
+            </th>
 
             @switch (setting.setting) {
               @case (cardSettingType.None) {
@@ -103,7 +125,7 @@
                   [id]="'show-' + card.type"
                   type="checkbox"
                   class="check m-0"
-                  [attr.aria-label]="'settings.forecasts.show' | transloco"
+                  [attr.aria-labelledby]="'forecast-label-' + card.type + ' forecast-show-label'"
                   [checked]="setting.show"
                   (change)="updateShow(setting.forecast, $any($event.target).checked)"
                 />
@@ -115,3 +137,11 @@
     </tbody>
   </table>
 </div>
+
+<p class="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
+  {{ reorderAnnouncement() }}
+</p>
+
+<span id="forecast-reorder-instructions" class="visually-hidden">
+  {{ 'settings.forecasts.reorderInstructions' | transloco }}
+</span>

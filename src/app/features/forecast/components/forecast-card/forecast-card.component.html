@@ -1,7 +1,6 @@
 @let conclusion = forecast()?.conclusion;
 
-<button
-  type="button"
+<article
   class="btn-solid text-center w-100 border-0 d-flex flex-column px-1"
   [class.theme-success]="conclusion === type.Good"
   [class.theme-warning]="conclusion === type.Fair"
@@ -17,4 +16,4 @@
   <div class="flex-grow-1 d-flex align-items-center w-100 card-content">
     <ng-content />
   </div>
-</button>
+</article>

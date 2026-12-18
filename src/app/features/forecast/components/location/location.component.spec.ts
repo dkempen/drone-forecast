@@ -26,7 +26,7 @@ describe('LocationComponent', () => {
     trigger.click();
     fixture.detectChanges();
 
-    const options = fixture.nativeElement.querySelector('#location-options') as HTMLElement;
+    const options = fixture.nativeElement.querySelector('.location-options') as HTMLElement;
     options.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     fixture.detectChanges();
 

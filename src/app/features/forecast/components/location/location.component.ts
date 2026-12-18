@@ -55,7 +55,7 @@ export class LocationComponent {
         distance: distanceKm === null ? null : formatter!.format(distanceKm),
         distanceKm,
         isFavorite,
-        isSelected: !isFavorite && this.selectedLocation()?.id === location.id,
+        isSelected: this.selectedLocation()?.id === location.id,
       };
     };
 
@@ -82,7 +82,7 @@ export class LocationComponent {
       this.query().trim() === this.debouncedQuery().trim() &&
       !this.search.isLoading() &&
       !this.search.error() &&
-      (this.search.value()?.length ?? 0) === 0,
+      this.locationOptions().length === 0,
   );
 
   constructor() {

@@ -1,12 +1,13 @@
 <div class="container">
-  <button
-    type="button"
+  <section
     class="btn-solid text-center w-100 border-0"
     [class.theme-success]="conclusion() === type.Good"
     [class.theme-warning]="conclusion() === type.Fair"
     [class.theme-danger]="conclusion() === type.Poor"
     [class.theme-secondary]="conclusion() === type.Unknown"
     [class.placeholder-pulse]="conclusion() === type.Unknown"
+    aria-live="polite"
+    aria-atomic="true"
   >
     @if (conclusion() !== type.Unknown) {
       <h3 class="mb-0 fs-3xl">
@@ -22,5 +23,5 @@
     } @else {
       <h3 class="placeholder fs-3xl w-25 mb-0">​</h3>
     }
-  </button>
+  </section>
 </div>
