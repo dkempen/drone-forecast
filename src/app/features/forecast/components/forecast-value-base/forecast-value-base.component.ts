@@ -7,7 +7,7 @@ import { ForecastService } from '../../services/forecast/forecast.service';
   host: { class: 'col-6 md:col-4 lg:col-3' },
 })
 export abstract class ForecastValueBaseComponent<TValue extends ForecastValueType> {
-  public readonly card = input.required<ForecastCard<TValue>>();
+  public readonly card = input.required<ForecastCard>();
 
   protected readonly forecasts = inject(ForecastService).forecasts;
 
@@ -33,7 +33,7 @@ export abstract class ForecastValueBaseComponent<TValue extends ForecastValueTyp
     return Math.round(value);
   }
 
-  private getIconValue(value: TValue, property?: keyof TValue): unknown {
+  private getIconValue(value: TValue, property?: string): unknown {
     if (property === undefined) {
       return value;
     }
@@ -42,10 +42,14 @@ export abstract class ForecastValueBaseComponent<TValue extends ForecastValueTyp
       return undefined;
     }
 
-    return (value as unknown as Record<string, unknown>)[String(property)];
+    return (value as unknown as Record<string, unknown>)[property];
   }
 
-  private getIcon(value: unknown, icons: Map<TValue, string>, fallback: string): string {
+  private getIcon(
+    value: unknown,
+    icons: ReadonlyMap<number, string> | ReadonlyMap<boolean, string>,
+    fallback: string,
+  ): string {
     if (typeof value === 'boolean') {
       for (const [threshold, icon] of icons) {
         if (typeof threshold === 'boolean' && threshold === value) {
@@ -65,9 +69,13 @@ export abstract class ForecastValueBaseComponent<TValue extends ForecastValueTyp
     let defaultIcon: string | undefined;
 
     for (const [threshold, icon] of icons) {
+      if (typeof threshold !== 'number') {
+        continue;
+      }
+
       defaultIcon ??= icon;
 
-      if (typeof threshold === 'number' && roundedValue >= threshold) {
+      if (roundedValue >= threshold) {
         selectedIcon = icon;
       }
     }

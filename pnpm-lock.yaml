@@ -230,13 +230,13 @@ importers:
         specifier: ^24.2.3
         version: 24.2.3(304e4110b7d76a712e12df9552be9101)
       '@tanstack/angular-query':
-        specifier: ^5.108.7
+        specifier: 5.108.7
         version: 5.108.7(@angular-devkit/schematics@22.3.1(chokidar@6.0.1))(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(@schematics/angular@22.3.1(chokidar@6.0.1))(typescript@6.0.3)
       '@tanstack/angular-query-persist-client':
         specifier: 5.108.7
         version: 5.108.7(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(@tanstack/angular-query@5.108.7(@angular-devkit/schematics@22.3.1(chokidar@6.0.1))(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(@schematics/angular@22.3.1(chokidar@6.0.1))(typescript@6.0.3))
       '@tanstack/query-async-storage-persister':
-        specifier: ^5.108.7
+        specifier: 5.108.7
         version: 5.108.7
       bootstrap:
         specifier: 6.0.0-alpha.2

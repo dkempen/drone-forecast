@@ -1,6 +1,5 @@
 import { Type } from '@angular/core';
 import { ForecastSetting } from '../../settings/models/forecast-settings';
-import { ForecastValueBaseComponent } from '../components/forecast-value-base/forecast-value-base.component';
 import { WeatherCode } from './weather';
 
 export interface HourlyForecasts {
@@ -42,15 +41,15 @@ export interface Sun {
   set: Date | null;
 }
 
-export interface ForecastCard<TValue extends ForecastValueType> {
-  component: Type<ForecastValueBaseComponent<TValue>>;
+export interface ForecastCard {
+  component: Type<unknown>;
   type: ForecastType;
   icon: string;
-  icons?: Map<TValue, string>;
-  iconValue?: keyof TValue;
+  icons?: ReadonlyMap<number, string> | ReadonlyMap<boolean, string>;
+  iconValue?: string;
   unit?: Unit;
   property: keyof Forecasts;
-  display?: Map<TValue, string>;
+  display?: ReadonlyMap<WeatherCode, string>;
   setting?: ForecastSetting;
 }
 

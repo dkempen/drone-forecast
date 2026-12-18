@@ -2,7 +2,7 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable } from '@angular/core';
 import { injectQuery, toResource } from '@tanstack/angular-query';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, fromEvent, of, takeUntil } from 'rxjs';
 import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { Weather, WeatherCode } from '../../models/weather';
 import { LocationService } from '../location/location.service';
@@ -10,6 +10,7 @@ import { WeatherResponse, weatherResponseSchema } from './weather-response.schem
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 const REFRESH_INTERVAL_MS = 1 * 60 * 60 * 1000;
+
 const KNOWN_WEATHER_CODES = new Set<number>(
   Object.values(WeatherCode).filter((value): value is WeatherCode => typeof value === 'number'),
 );
@@ -35,42 +36,44 @@ export class WeatherService {
       gcTime: forecastDays * DAY_IN_MS,
       staleTime: REFRESH_INTERVAL_MS,
       refetchInterval: REFRESH_INTERVAL_MS,
-      queryFn: async () => {
+      queryFn: async ({ signal }) => {
         if (!location) {
           throw new Error('No location available.');
         }
 
         const response = await firstValueFrom(
-          this.http.get<unknown>('https://api.open-meteo.com/v1/forecast', {
-            params: {
-              latitude: location.latitude,
-              longitude: location.longitude,
-              timezone: this.timezone,
-              timeformat: 'unixtime',
-              temperature_unit: 'celsius',
-              windspeed_unit: 'kmh',
-              forecast_days: forecastDays,
-              hourly: [
-                'precipitation_probability',
-                'weathercode',
-                'is_day',
-                'cloudcover',
-                'visibility',
-                'temperature_2m',
-                'temperature_80m',
-                'temperature_120m',
-                'windspeed_10m',
-                'windspeed_80m',
-                'windspeed_120m',
-                'winddirection_10m',
-                'winddirection_80m',
-                'winddirection_120m',
-                'windgusts_10m',
-              ].join(','),
-              daily: 'sunrise,sunset',
-              models: 'best_match',
-            },
-          }),
+          this.http
+            .get<unknown>('https://api.open-meteo.com/v1/forecast', {
+              params: {
+                latitude: location.latitude,
+                longitude: location.longitude,
+                timezone: this.timezone,
+                timeformat: 'unixtime',
+                temperature_unit: 'celsius',
+                windspeed_unit: 'kmh',
+                forecast_days: forecastDays,
+                hourly: [
+                  'precipitation_probability',
+                  'weathercode',
+                  'is_day',
+                  'cloudcover',
+                  'visibility',
+                  'temperature_2m',
+                  'temperature_80m',
+                  'temperature_120m',
+                  'windspeed_10m',
+                  'windspeed_80m',
+                  'windspeed_120m',
+                  'winddirection_10m',
+                  'winddirection_80m',
+                  'winddirection_120m',
+                  'windgusts_10m',
+                ].join(','),
+                daily: 'sunrise,sunset',
+                models: 'best_match',
+              },
+            })
+            .pipe(takeUntil(signal.aborted ? of(null) : fromEvent(signal, 'abort'))),
         );
 
         return weatherResponseSchema.parse(response);

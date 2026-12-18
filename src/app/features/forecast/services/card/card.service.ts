@@ -13,13 +13,12 @@ import { LimitService } from '../limit/limit.service';
   providedIn: 'root',
 })
 export class CardService {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private forecastCards: ForecastCard<any>[] = [
+  private readonly forecastCards: ForecastCard[] = [
     {
       component: ForecastValueWeatherComponent,
       type: ForecastType.Conditions,
       icon: 'bi-cloud-sun',
-      icons: new Map<WeatherCode, string>([
+      icons: new Map<number, string>([
         [WeatherCode.ClearSky, 'bi-sun'],
         [WeatherCode.MainlyClear, 'bi-brightness-high'],
         [WeatherCode.PartlyCloudy, 'bi-cloud-sun'],

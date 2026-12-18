@@ -1,6 +1,6 @@
 import { NgxSliderModule, Options } from '@angular-slider/ngx-slider';
 import { DatePipe } from '@angular/common';
-import { Component, computed, effect, inject, linkedSignal } from '@angular/core';
+import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { translateSignal, TranslocoPipe } from '@jsverse/transloco';
 import { expand, map, timer } from 'rxjs';
@@ -71,8 +71,6 @@ export class TimePickerComponent {
   protected readonly gradient = computed(() => this.gradients()[this.day()] ?? null);
 
   constructor() {
-    effect(() => this.weatherService.weather.reload());
-
     timer(this.millisecondsUntilNextDay())
       .pipe(
         expand(() => timer(this.millisecondsUntilNextDay())),

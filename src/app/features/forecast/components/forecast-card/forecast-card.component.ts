@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Conclusion, Forecast, ForecastCard, ForecastValueType } from '../../models/forecast';
+import { Conclusion, Forecast, ForecastType, ForecastValueType } from '../../models/forecast';
 
 @Component({
   selector: 'app-forecast-card',
@@ -10,8 +10,7 @@ import { Conclusion, Forecast, ForecastCard, ForecastValueType } from '../../mod
   styleUrl: './forecast-card.component.scss',
 })
 export class ForecastCardComponent {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  public readonly card = input.required<ForecastCard<any>>();
+  public readonly card = input.required<{ type: ForecastType }>();
   public readonly icon = input<string | null>();
   public readonly forecast = input.required<Forecast<ForecastValueType> | null>();
   protected readonly type = Conclusion;

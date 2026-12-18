@@ -10,4 +10,4 @@ import { ForecastValueBaseComponent } from '../forecast-value-base/forecast-valu
   templateUrl: './forecast-value-number.component.html',
   styleUrl: './forecast-value-number.component.scss',
 })
-export class ForecastValueNumberComponent extends ForecastValueBaseComponent<number> {}
+export class ForecastValueNumberComponent extends ForecastValueBaseComponent<number | null> {}

@@ -15,6 +15,7 @@ export class ForecastDataStatusComponent {
 
   protected readonly weather = this.weatherService.weather;
   protected readonly hasLocation = this.weatherService.hasLocation;
+
   protected readonly now = toSignal(timer(60_000 - (Date.now() % 60_000), 60_000).pipe(map(() => Date.now())), {
     initialValue: Date.now(),
   });
