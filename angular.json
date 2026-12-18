@@ -46,8 +46,7 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true,
-              "serviceWorker": "ngsw-config.json"
+              "sourceMap": true
             }
           },
           "defaultConfiguration": "production"

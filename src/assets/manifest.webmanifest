@@ -1,12 +1,13 @@
 {
   "$schema": "https://json.schemastore.org/web-manifest.json",
+  "id": "/",
   "name": "Drone Forecast",
   "short_name": "Drone Forecast",
-  "description": "Easily check to see if the weather conditions are good to fly your drone",
+  "description": "Weather forecasts for drone pilots with hourly conditions, custom flying limits, and best times to fly.",
+  "lang": "en",
   "theme_color": "#161616",
   "background_color": "#161616",
   "display": "standalone",
-  "id": "/",
   "scope": "/",
   "start_url": "/",
   "icons": [
