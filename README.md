@@ -1,13 +1,19 @@
-<div>
-  <div align="center">
-    <a href="https://github.com/dkempen/drone-forecast">
-      <img src="https://raw.githubusercontent.com/dkempen/drone-forecast/master/src/assets/icons/favicon.svg"  alt="" height="100" width="100">
-    </a>
-  </div>
+<div align="center">
+  <a href="https://github.com/dkempen/drone-forecast">
+    <span>
+      <img
+        src="https://raw.githubusercontent.com/dkempen/drone-forecast/master/src/assets/icons/favicon.svg"
+        alt=""
+        width="100"
+      >
+    </span>
+  </a>
 
-  <h1 align="center">Drone Forecast</h1>
+# Drone Forecast
 
-  <div align="center">
+</div>
+
+<div align="center">
 
 [![Version][version-badge]][version]
 [![GitHub Container Registry][ghcr-badge]][ghcr]
@@ -18,14 +24,11 @@
 [![Vulnerabilities][vulnerabilities-badge]][vulnerabilities]
 [![Stars][stars-badge]][stars]
 
-  </div>
 </div>
 
-<p align="center">
-  <font size="3"><strong>
+<p align="center"><font size="3"><b>
   Weather forecasts for drone pilots. Track hourly conditions, set custom flying limits, and find the best time to fly.
-  </strong></font>
-</p>
+</b></font></p>
 
 <div align="center">
   <img src="https://raw.githubusercontent.com/dkempen/drone-forecast/master/images/demo.gif" alt="Drone Forecast app demonstration">
@@ -66,6 +69,8 @@ services:
     cap_drop:
       - ALL
 ```
+
+Once running, open `http://<host>:8080` in your browser, or access it through your reverse proxy.
 
 ### Docker images
 
