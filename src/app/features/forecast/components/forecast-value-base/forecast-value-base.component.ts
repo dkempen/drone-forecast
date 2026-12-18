@@ -17,41 +17,61 @@ export abstract class ForecastValueBaseComponent<TValue extends ForecastValueTyp
   });
 
   protected readonly icon = computed<string>(() => {
-    const card = this.card();
     const forecast = this.forecast();
-    const icons = card.icons;
+    const card = this.card();
 
-    if (!forecast || !icons?.size) {
+    if (!forecast || !card.icons?.size) {
       return card.icon;
     }
 
-    const value = card.iconValue === undefined ? forecast.value : forecast.value[card.iconValue];
+    const value = this.getIconValue(forecast.value, card.iconValue);
 
+    return this.getIcon(value, card.icons, card.icon);
+  });
+
+  protected round(value: number): number {
+    return Math.round(value);
+  }
+
+  private getIconValue(value: TValue, property?: keyof TValue): unknown {
+    if (property === undefined) {
+      return value;
+    }
+
+    if (typeof value !== 'object' || value === null) {
+      return undefined;
+    }
+
+    return (value as unknown as Record<string, unknown>)[String(property)];
+  }
+
+  private getIcon(value: unknown, icons: Map<TValue, string>, fallback: string): string {
     if (typeof value === 'boolean') {
       for (const [threshold, icon] of icons) {
         if (typeof threshold === 'boolean' && threshold === value) {
           return icon;
         }
       }
+
+      return fallback;
     }
 
-    if (typeof value === 'number') {
-      const roundedValue = this.round(value);
-      let selectedIcon: string | null = null;
+    if (typeof value !== 'number') {
+      return fallback;
+    }
 
-      for (const [threshold, icon] of icons) {
-        if (typeof threshold === 'number' && roundedValue >= threshold) {
-          selectedIcon = icon;
-        }
+    const roundedValue = this.round(value);
+    let selectedIcon: string | undefined;
+    let defaultIcon: string | undefined;
+
+    for (const [threshold, icon] of icons) {
+      defaultIcon ??= icon;
+
+      if (typeof threshold === 'number' && roundedValue >= threshold) {
+        selectedIcon = icon;
       }
-
-      return selectedIcon ?? icons.values().next().value ?? card.icon;
     }
 
-    return card.icon;
-  });
-
-  protected round(value: number): number {
-    return Math.round(value);
+    return selectedIcon ?? defaultIcon ?? fallback;
   }
 }

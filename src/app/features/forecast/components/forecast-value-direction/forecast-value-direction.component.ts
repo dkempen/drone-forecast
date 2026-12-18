@@ -18,7 +18,15 @@ export class ForecastValueDirectionComponent extends ForecastValueBaseComponent<
   protected readonly east = translateSignal('cardinalDirection.east');
   protected readonly west = translateSignal('cardinalDirection.west');
 
+  protected readonly direction = computed(() => this.forecast()?.value.at10m ?? null);
+
   protected readonly cardinalDirection = computed<string>(() => {
+    const direction = this.direction();
+
+    if (direction === null) {
+      return '';
+    }
+
     const directions = [
       this.north(),
       this.north() + this.east(),
@@ -31,7 +39,8 @@ export class ForecastValueDirectionComponent extends ForecastValueBaseComponent<
     ];
 
     const sectorSize = 360 / directions.length;
-    const index = Math.floor((this.forecast()!.value.at10m + sectorSize / 2) / sectorSize) % directions.length;
+    const index = Math.floor((direction + sectorSize / 2) / sectorSize) % directions.length;
+
     return directions[index];
   });
 
@@ -40,11 +49,17 @@ export class ForecastValueDirectionComponent extends ForecastValueBaseComponent<
 
   constructor() {
     super();
-    // Take the shortest path for arrow animation
+
+    // Take the shortest path for arrow animation.
     effect(() => {
+      const to = this.direction();
+
+      if (to === null) {
+        return;
+      }
+
       const from = untracked(() => this.angle());
-      const to = this.forecast()?.value.at10m ?? 0;
-      return this.angle.set(from + ((((to - from) % 360) + 540) % 360) - 180);
+      this.angle.set(from + ((((to - from) % 360) + 540) % 360) - 180);
     });
   }
 }

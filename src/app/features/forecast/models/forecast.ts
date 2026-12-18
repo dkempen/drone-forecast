@@ -12,18 +12,18 @@ export interface HourlyConclusions {
 }
 
 export interface Forecasts {
-  weatherCode: Forecast<WeatherCode>;
+  weatherCode: Forecast<WeatherCode | null>;
   sun: Forecast<Sun>;
   temperature: Forecast<Height>;
-  precipitation: Forecast;
+  precipitation: Forecast<number | null>;
   windSpeed: Forecast<Height>;
-  windGusts: Forecast;
+  windGusts: Forecast<number | null>;
   windDirection: Forecast<Height>;
-  cloudCover: Forecast;
-  visibility: Forecast;
+  cloudCover: Forecast<number | null>;
+  visibility: Forecast<number | null>;
 }
 
-export type ForecastValueType = boolean | number | Height | WeatherCode | Sun;
+export type ForecastValueType = boolean | number | Height | WeatherCode | Sun | null;
 
 export interface Forecast<TValue extends ForecastValueType = number> {
   value: TValue;
@@ -31,15 +31,15 @@ export interface Forecast<TValue extends ForecastValueType = number> {
 }
 
 export interface Height {
-  at10m: number;
-  at80m: number;
-  at120m: number;
+  at10m: number | null;
+  at80m: number | null;
+  at120m: number | null;
 }
 
 export interface Sun {
-  isDay: boolean;
-  rise: Date;
-  set: Date;
+  isDay: boolean | null;
+  rise: Date | null;
+  set: Date | null;
 }
 
 export interface ForecastCard<TValue extends ForecastValueType> {

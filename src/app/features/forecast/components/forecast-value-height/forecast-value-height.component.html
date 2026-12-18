@@ -3,11 +3,15 @@
 <app-forecast-card [card]="card()" [forecast]="data" [icon]="icon()">
   <p class="mb-0">
     @if (data; as forecast) {
-      <app-number-flow
-        class="degrees fs-3xl fw-bold"
-        [value]="round(forecast.value.at10m)"
-        [suffix]="`unit.${card().unit}` | transloco"
-      ></app-number-flow>
+      @if (forecast.value.at10m !== null) {
+        <app-number-flow
+          class="degrees fs-3xl fw-bold"
+          [value]="round(forecast.value.at10m)"
+          [suffix]="`unit.${card().unit}` | transloco"
+        ></app-number-flow>
+      } @else {
+        <span class="fs-md">{{ 'error.notAvailable' | transloco }}</span>
+      }
     } @else {
       <span class="placeholder fs-3xl w-25">​</span>
     }

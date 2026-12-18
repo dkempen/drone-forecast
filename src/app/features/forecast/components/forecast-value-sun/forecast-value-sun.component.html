@@ -5,11 +5,20 @@
     @if (data; as forecast) {
       <span class="me-3">
         <i class="bi bi-sunrise pe-3" [aria-label]="'time.sunrise' | transloco"></i>
-        <app-time-flow [value]="forecast.value.rise"></app-time-flow>
+        @if (forecast.value.rise; as rise) {
+          <app-time-flow [value]="rise"></app-time-flow>
+        } @else {
+          <span>—</span>
+        }
       </span>
+
       <span>
         <i class="bi bi-sunset pe-3" [aria-label]="'time.sunset' | transloco"></i>
-        <app-time-flow [value]="forecast.value.set"></app-time-flow>
+        @if (forecast.value.set; as set) {
+          <app-time-flow [value]="set"></app-time-flow>
+        } @else {
+          <span>—</span>
+        }
       </span>
     } @else {
       <span class="placeholder fs-3xl w-50">​</span>

@@ -11,6 +11,7 @@ import {
 } from '../../../settings/models/forecast-settings';
 import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { Conclusion, Forecasts, ForecastType, Height } from '../../models/forecast';
+import { WeatherCode } from '../../models/weather';
 
 @Injectable({
   providedIn: 'root',
@@ -18,7 +19,7 @@ import { Conclusion, Forecasts, ForecastType, Height } from '../../models/foreca
 export class LimitService {
   public readonly cardSettings = inject(SettingsService).get((x) => x.forecasts);
 
-  public conclusionFor(key: keyof Forecasts, value: Forecasts[keyof Forecasts] | null): Conclusion {
+  public conclusionFor(key: keyof Forecasts, value: unknown): Conclusion {
     const cardType = this.cardTypeForForecastKey(key);
     const setting = this.cardSettings().find((x) => x.forecast === cardType);
 
@@ -53,7 +54,7 @@ export class LimitService {
   }
 
   private conclude(value: unknown, setting: ForecastSetting): Conclusion {
-    if (value === null) {
+    if (value === null || value === undefined) {
       return Conclusion.Unknown;
     }
 
@@ -74,7 +75,14 @@ export class LimitService {
   }
 
   private concludeConditions(value: unknown, setting: ForecastSettingConditions): Conclusion {
-    const weatherCode = value as number;
+    if (
+      typeof value !== 'number' ||
+      !Object.values(WeatherCode).some((code) => typeof code === 'number' && code === value)
+    ) {
+      return Conclusion.Unknown;
+    }
+
+    const weatherCode = value as WeatherCode;
 
     if (setting.poor?.includes(weatherCode)) {
       return Conclusion.Poor;
@@ -91,7 +99,12 @@ export class LimitService {
       return Conclusion.Unknown;
     }
 
-    const isDay = (value as { isDay: boolean }).isDay;
+    const isDay = (value as { isDay: unknown }).isDay;
+
+    if (typeof isDay !== 'boolean') {
+      return Conclusion.Unknown;
+    }
+
     const conclusion = isDay ? null : setting.night;
 
     return conclusion ?? Conclusion.Good;
@@ -162,7 +175,8 @@ export class LimitService {
       return Math.round(value);
     }
     if (typeof value === 'object' && value !== null && 'at10m' in value) {
-      return Math.round((value as Height).at10m);
+      const at10m = (value as Height).at10m;
+      return typeof at10m === 'number' ? Math.round(at10m) : null;
     }
 
     return null;

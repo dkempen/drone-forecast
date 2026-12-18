@@ -1,26 +1,26 @@
 export interface Weather {
   time: Date[];
-  weatherCode: WeatherCode[];
+  weatherCode: (WeatherCode | null)[];
   sun: Sun;
   temperature: HeightValues;
-  precipitation: number[];
+  precipitation: (number | null)[];
   windSpeed: HeightValues;
   windDirection: HeightValues;
-  windGusts: number[];
-  cloudCover: number[];
-  visibility: number[];
+  windGusts: (number | null)[];
+  cloudCover: (number | null)[];
+  visibility: (number | null)[];
 }
 
 export interface HeightValues {
-  at10m: number[];
-  at80m: number[];
-  at120m: number[];
+  at10m: (number | null)[];
+  at80m: (number | null)[];
+  at120m: (number | null)[];
 }
 
-interface Sun {
-  isDay: boolean[];
-  rise: Date[];
-  set: Date[];
+export interface Sun {
+  isDay: (boolean | null)[];
+  rise: (Date | null)[];
+  set: (Date | null)[];
 }
 
 export enum WeatherCode {

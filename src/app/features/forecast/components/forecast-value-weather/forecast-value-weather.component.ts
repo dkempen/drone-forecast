@@ -10,11 +10,19 @@ import { ForecastValueBaseComponent } from '../forecast-value-base/forecast-valu
   templateUrl: './forecast-value-weather.component.html',
   styleUrl: './forecast-value-weather.component.scss',
 })
-export class ForecastValueWeatherComponent extends ForecastValueBaseComponent<WeatherCode> {
-  protected readonly weatherCode = WeatherCode;
+export class ForecastValueWeatherComponent extends ForecastValueBaseComponent<WeatherCode | null> {
+  protected getWeatherType(value: WeatherCode | null): string | null {
+    if (value === null) {
+      return null;
+    }
 
-  protected getWeatherType(value: WeatherCode) {
-    return this.weatherCode[value][0].toLowerCase() + this.weatherCode[value].slice(1);
+    const name = WeatherCode[value];
+
+    if (typeof name !== 'string') {
+      return null;
+    }
+
+    return name[0].toLowerCase() + name.slice(1);
   }
 
   protected getFontSizeClass(code: string): string {

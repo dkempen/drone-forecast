@@ -1,15 +1,19 @@
 @let data = forecast();
+@let direction = this.direction();
 
 <app-forecast-card [card]="card()" [forecast]="data" [icon]="icon()">
   <p class="d-flex justify-content-center align-items-center gap-3 mb-0">
-    @if (data) {
-      <span class="direction fs-3xl fw-bold">{{ cardinalDirection() }}</span>
-    } @else {
-      <span class="placeholder fs-3xl w-25">​</span>
-    }
+    <span
+      class="fs-3xl fw-bold"
+      [class.direction]="direction !== null"
+      [class.placeholder]="direction === null"
+      [class.w-25]="direction === null"
+    >
+      {{ direction === null ? '​' : cardinalDirection() }}
+    </span>
 
     <span class="compass position-relative d-inline-block" aria-hidden="true">
-      @if (data) {
+      @if (direction !== null) {
         <span class="arrow" [class.animate]="animate()" [style.--rotate-deg]="angle() + 'deg'">
           <i class="arrow-indicator position-absolute top-50 start-50 translate-middle bi bi-arrow-down"></i>
 
@@ -32,10 +36,10 @@
     </span>
 
     <span class="d-flex align-items-baseline">
-      @if (data; as forecast) {
+      @if (direction !== null) {
         <app-number-flow
           class="degrees fs-3xl fw-bold"
-          [value]="round(forecast.value.at10m)"
+          [value]="round(direction)"
           [suffix]="`unit.${card().unit}` | transloco"
         ></app-number-flow>
       } @else {
