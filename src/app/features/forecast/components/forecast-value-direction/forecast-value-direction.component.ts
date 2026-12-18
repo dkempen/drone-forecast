@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { translateSignal, TranslocoPipe } from '@jsverse/transloco';
-import { NumberFlowComponent } from '../../../../shared/components/number-flow/number-flow.component';
+import { TextMorphComponent } from '../../../../shared/components/text-morph/text-morph.component';
 import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { Height } from '../../models/forecast';
 import { ForecastCardComponent } from '../forecast-card/forecast-card.component';
@@ -8,7 +8,7 @@ import { ForecastValueBaseComponent } from '../forecast-value-base/forecast-valu
 
 @Component({
   selector: 'app-forecast-value-direction',
-  imports: [ForecastCardComponent, TranslocoPipe, NumberFlowComponent],
+  imports: [ForecastCardComponent, TranslocoPipe, TextMorphComponent],
   templateUrl: './forecast-value-direction.component.html',
   styleUrl: './forecast-value-direction.component.scss',
 })
@@ -46,6 +46,9 @@ export class ForecastValueDirectionComponent extends ForecastValueBaseComponent<
 
   protected readonly angle = signal(0);
   protected readonly animate = inject(SettingsService).get((x) => x.app.animations);
+  protected readonly hasDirectionChanged = signal(false);
+
+  private hasInitialDirection = false;
 
   constructor() {
     super();
@@ -59,7 +62,21 @@ export class ForecastValueDirectionComponent extends ForecastValueBaseComponent<
       }
 
       const from = untracked(() => this.angle());
-      this.angle.set(from + ((((to - from) % 360) + 540) % 360) - 180);
+
+      if (!this.hasInitialDirection) {
+        this.angle.set(to);
+        this.hasInitialDirection = true;
+        return;
+      }
+
+      const next = from + ((((to - from) % 360) + 540) % 360) - 180;
+
+      if (next === from) {
+        return;
+      }
+
+      this.angle.set(next);
+      this.hasDirectionChanged.set(true);
     });
   }
 }

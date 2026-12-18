@@ -6,12 +6,16 @@
       @if (getWeatherType(forecast.value); as weatherType) {
         @let code = `weatherType.${weatherType}` | transloco;
 
-        <span class="fw-bold" [class]="getFontSizeClass(code)">{{ code }}</span>
+        <span class="weather-condition__content">
+          <app-text-morph [class]="'fw-bold ' + getFontSizeClass(code)" [value]="code" />
+          <span class="weather-condition__height fs-3xl" aria-hidden="true">​</span>
+        </span>
       } @else {
-        <span class="fw-bold fs-xl">{{ 'error.notAvailable' | transloco }}</span>
+        <span class="weather-condition__content">
+          <span class="fw-bold fs-xl">{{ 'error.notAvailable' | transloco }}</span>
+          <span class="weather-condition__height fs-3xl" aria-hidden="true">​</span>
+        </span>
       }
-
-      <span class="fs-3xl" aria-hidden="true">​</span>
     } @else {
       <span class="placeholder fs-3xl w-50">​</span>
     }

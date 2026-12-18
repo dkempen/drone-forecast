@@ -1,0 +1,9 @@
+@if (displayedIcon(); as icon) {
+  @for (iconClass of [icon]; track iconClass) {
+    <i
+      [attr.class]="'bi icon-transition__glyph ' + iconClass"
+      [animate.enter]="animations() ? 'icon-transition__enter' : ''"
+      [animate.leave]="animations() ? 'icon-transition__leave' : ''"
+    ></i>
+  }
+}

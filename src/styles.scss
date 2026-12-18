@@ -1,5 +1,11 @@
 @use 'variables';
 
+:root {
+  --animation-duration: #{variables.$animation-duration};
+  --animation-duration-short: #{calc(variables.$animation-duration / 2)};
+  --animation-duration-long: #{calc(variables.$animation-duration * 4)};
+}
+
 // White text on dark background
 [data-bs-theme='dark'] {
   --warning-contrast: var(--theme-contrast);
@@ -21,11 +27,57 @@
   }
 }
 
-// Decrease unit suffix for animated numbers
-ngx-digit-flow span.df-literal[data-key='__suffix'] {
-  font-size: var(--font-size-md);
-  font-weight: initial;
-  margin-left: 0.25rem;
+// Fixed-size icon slot for overlapping icon transitions
+.icon-transition-slot {
+  position: relative;
+  display: inline-block;
+  inline-size: 1em;
+  block-size: 1em;
+  margin-inline-end: 1rem;
+  vertical-align: -0.125em;
+}
+
+.icon-transition-slot > .bi {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+// Subtle icon cross-fade
+.icon-fade-enter {
+  animation: icon-fade-in 160ms ease-out both;
+}
+
+.icon-fade-leave {
+  animation: icon-fade-out 160ms ease-in both;
+}
+
+@keyframes icon-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes icon-fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-fade-enter,
+  .icon-fade-leave {
+    animation: none !important;
+  }
 }
 
 // Bootstrap's placeholder minimum height can exceed the rendered content height

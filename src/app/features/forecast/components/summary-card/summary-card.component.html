@@ -11,14 +11,8 @@
   >
     @if (conclusion() !== type.Unknown) {
       <h3 class="mb-0 fs-3xl">
-        <i
-          class="bi pe-3"
-          [class.bi-hand-thumbs-up]="conclusion() === type.Good"
-          [class.bi-exclamation-triangle]="conclusion() === type.Fair"
-          [class.bi-x-octagon]="conclusion() === type.Poor"
-          aria-hidden="true"
-        ></i>
-        <span>{{ `conclusion.${conclusion()}` | transloco }}</span>
+        <app-icon-transition [icon]="icon()" />
+        <app-text-morph [value]="`conclusion.${conclusion()}` | transloco" />
       </h3>
     } @else {
       <h3 class="placeholder fs-3xl w-25 mb-0">​</h3>

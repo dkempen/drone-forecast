@@ -1,10 +1,10 @@
 @use 'bootstrap/scss/layout/_breakpoints.scss' as bp;
 
 @include bp.media-breakpoint-down(xl) {
-  .sun-times:has(app-time-flow ngx-digit-flow [data-key='__suffix']) {
+  .sun-times:has(app-time-flow app-text-morph .text-morph__suffix) {
     font-size: 1.25rem !important;
 
-    app-time-flow ::ng-deep ngx-digit-flow [data-key='__suffix'] {
+    app-time-flow ::ng-deep .text-morph__suffix {
       font-size: 0.7em;
     }
 

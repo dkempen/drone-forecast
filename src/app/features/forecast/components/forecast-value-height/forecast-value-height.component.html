@@ -4,11 +4,11 @@
   <p class="mb-0">
     @if (data; as forecast) {
       @if (forecast.value.at10m !== null) {
-        <app-number-flow
+        <app-text-morph
           class="degrees fs-3xl fw-bold"
           [value]="round(forecast.value.at10m)"
           [suffix]="`unit.${card().unit}` | transloco"
-        ></app-number-flow>
+        />
       } @else {
         <span class="fs-md">{{ 'error.notAvailable' | transloco }}</span>
       }

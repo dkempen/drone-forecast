@@ -1,0 +1,24 @@
+:host {
+  display: inline-block;
+  vertical-align: baseline;
+  overflow: visible;
+}
+
+.text-morph__scale {
+  display: inline-block;
+  vertical-align: baseline;
+  transform-origin: center;
+}
+
+.text-morph__value,
+.text-morph__suffix {
+  display: inline-block;
+  vertical-align: baseline;
+  overflow: visible;
+}
+
+.text-morph__suffix {
+  font-size: var(--font-size-md);
+  font-weight: initial;
+  margin-inline-start: 0.25rem;
+}

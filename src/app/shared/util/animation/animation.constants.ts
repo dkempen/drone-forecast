@@ -1,0 +1,1 @@
+export const ANIMATION_UPDATE_THROTTLE_MS = 100;

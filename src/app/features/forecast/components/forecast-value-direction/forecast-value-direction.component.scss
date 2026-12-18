@@ -9,7 +9,7 @@ $compass-size: 3rem;
   z-index: 1;
 
   &.animate {
-    transition: rotate 0.2s;
+    transition: rotate var(--animation-duration-short);
   }
 }
 
@@ -34,7 +34,7 @@ $compass-size: 3rem;
   z-index: 1;
 
   .bi {
-    animation: windScroll 2s linear infinite;
+    animation: windScroll var(--animation-duration-long) linear infinite;
     margin-top: -15%;
   }
 }

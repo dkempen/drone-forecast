@@ -6,11 +6,11 @@
       @if (forecast.value === null) {
         {{ 'error.notAvailable' | transloco }}
       } @else {
-        <app-number-flow
+        <app-text-morph
           class="fs-3xl fw-bold"
           [value]="round(forecast.value)"
           [suffix]="`unit.${card().unit}` | transloco"
-        ></app-number-flow>
+        />
       }
     } @else {
       <span class="placeholder fs-3xl w-25">​</span>

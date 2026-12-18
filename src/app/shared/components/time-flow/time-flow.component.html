@@ -1,7 +1,7 @@
-<app-number-flow [value]="hours()" [alwaysUp]="alwaysUp()" />
+<app-text-morph [value]="hours()" />
 <span>:</span>
-<app-number-flow [value]="minutes()" [suffix]="showSeconds() ? '' : period()" [pad]="2" [alwaysUp]="alwaysUp()" />
+<app-text-morph [value]="minutes()" [suffix]="showSeconds() ? '' : period()" [pad]="2" />
 @if (showSeconds()) {
   <span>:</span>
-  <app-number-flow [value]="seconds()" [suffix]="period()" [pad]="2" [alwaysUp]="alwaysUp()" />
+  <app-text-morph [value]="seconds()" [suffix]="period()" [pad]="2" />
 }

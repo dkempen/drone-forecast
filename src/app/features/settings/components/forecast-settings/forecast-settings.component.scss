@@ -33,7 +33,7 @@ tbody > tr > * {
 
 .cdk-drag-animating,
 .cdk-drop-list-dragging tr:not(.cdk-drag-placeholder) {
-  transition: transform 200ms ease;
+  transition: transform var(--animation-duration-short) ease;
 }
 
 .cdk-drag-handle {
@@ -61,8 +61,8 @@ tbody > tr > * {
   cursor: grab;
   touch-action: none;
   transition:
-    background-color 150ms ease,
-    color 150ms ease;
+    background-color var(--animation-duration-short) ease,
+    color var(--animation-duration-short) ease;
 
   &:hover {
     background: var(--bg-3);

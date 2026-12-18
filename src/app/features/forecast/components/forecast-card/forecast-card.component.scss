@@ -1,5 +1,9 @@
 @use 'bootstrap/scss/layout/_breakpoints.scss' as bp;
 
+article {
+  overflow: clip;
+}
+
 @include bp.media-breakpoint-down(sm) {
   h3 {
     font-size: 1rem;

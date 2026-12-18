@@ -1,17 +1,16 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { LocaleService } from '../../../core/services/i10n/i10n.service';
-import { NumberFlowComponent } from '../number-flow/number-flow.component';
+import { TextMorphComponent } from '../text-morph/text-morph.component';
 
 @Component({
   selector: 'app-time-flow',
-  imports: [NumberFlowComponent],
+  imports: [TextMorphComponent],
   templateUrl: './time-flow.component.html',
   styleUrl: './time-flow.component.scss',
 })
 export class TimeFlowComponent {
   public readonly value = input.required<Date>();
   public readonly showSeconds = input<boolean>(false);
-  public readonly alwaysUp = input<boolean>(false);
 
   private readonly locale = inject(LocaleService).locale;
   protected readonly hours = computed(() => this.extractPart(this.value(), 'hours') as number);

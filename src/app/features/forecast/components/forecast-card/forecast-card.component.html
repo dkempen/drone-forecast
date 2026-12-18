@@ -8,8 +8,8 @@
   [class.theme-secondary]="!conclusion || conclusion === type.Unknown"
   [class.placeholder-pulse]="forecast() === null"
 >
-  <h3 class="mb-0 flex-shrink-0 text-break">
-    <i class="bi pe-3" [class]="icon()" aria-hidden="true"></i>
+  <h3 class="mb-0 flex-shrink-0 text-break d-flex align-items-center justify-content-center">
+    <app-icon-transition [icon]="icon()" />
     <span>{{ `forecastType.${card().type}` | transloco }}</span>
   </h3>
 

@@ -48,3 +48,7 @@
 
 @use 'bootstrap/scss/helpers/index.scss' as helpers;
 @use 'bootstrap/scss/utilities/_api.scss';
+
+// App variables
+
+$animation-duration: 500ms;

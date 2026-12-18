@@ -17,7 +17,7 @@ export class CardService {
     {
       component: ForecastValueWeatherComponent,
       type: ForecastType.Conditions,
-      icon: 'bi-cloud-sun',
+      icon: 'bi-cloud',
       icons: new Map<number, string>([
         [WeatherCode.ClearSky, 'bi-sun'],
         [WeatherCode.MainlyClear, 'bi-brightness-high'],

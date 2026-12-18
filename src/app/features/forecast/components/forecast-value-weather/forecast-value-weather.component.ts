@@ -1,12 +1,13 @@
 import { Component } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { TextMorphComponent } from '../../../../shared/components/text-morph/text-morph.component';
 import { WeatherCode } from '../../models/weather';
 import { ForecastCardComponent } from '../forecast-card/forecast-card.component';
 import { ForecastValueBaseComponent } from '../forecast-value-base/forecast-value-base.component';
 
 @Component({
   selector: 'app-forecast-value-weather',
-  imports: [ForecastCardComponent, TranslocoPipe],
+  imports: [ForecastCardComponent, TranslocoPipe, TextMorphComponent],
   templateUrl: './forecast-value-weather.component.html',
   styleUrl: './forecast-value-weather.component.scss',
 })
