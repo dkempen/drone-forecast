@@ -66,6 +66,9 @@ jobs:
         id: audit
         run: echo count=$(pnpm run --silent audit | tr -d '\n') >> $GITHUB_OUTPUT
 
+      - name: Fail on high or critical vulnerabilities
+        run: pnpm audit --audit-level high
+
       - name: Create audit badge
         if: github.ref == 'refs/heads/master'
         uses: schneegans/dynamic-badges-action@28b0fa8bdeb46170ac397105ece0c1fe58f68910 # v1.9.0

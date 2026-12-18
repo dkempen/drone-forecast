@@ -1,6 +1,6 @@
 import { Component, ElementRef, OnDestroy, viewChild } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import Dialog from 'bootstrap/js/src/dialog.js';
+import Dialog from 'bootstrap/js/dist/dialog.js';
 import { AboutSettingsComponent } from '../../components/about-settings/about-settings.component';
 import { AppSettingsComponent } from '../../components/app-settings/app-settings.component';
 import { ForecastSettingsComponent } from '../../components/forecast-settings/forecast-settings.component';

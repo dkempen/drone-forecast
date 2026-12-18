@@ -73,7 +73,7 @@
             "fix": true,
             "cache": true,
             "cacheStrategy": "content",
-            "lintFilePatterns": ["*.{ts,html}"]
+            "lintFilePatterns": ["src/**/*.{ts,html}"]
           }
         }
       },
