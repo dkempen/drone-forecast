@@ -126,7 +126,7 @@ export class TextMorphComponent implements AfterViewInit, OnDestroy {
       .getPropertyValue('--animation-duration')
       .trim();
 
-    const match = value?.match(/^(\d+(?:\.\d+)?)(ms|s)$/);
+    const match = value?.match(/^(\d*\.?\d+)(ms|s)$/);
 
     if (!match) {
       return 0;
