@@ -27,6 +27,8 @@ const appSettingsSchema = z.object({
   animations: z.boolean(),
   showSeconds: z.boolean(),
   forecastDays: z.union(FORECAST_DAYS.map((days) => z.literal(days))),
+  assessmentAltitude: z.union([z.literal(10), z.literal(80), z.literal(120)]).default(10),
+  showOtherAltitudeValues: z.boolean().default(false),
 });
 
 const forecastSettingSchema = z.discriminatedUnion('setting', [

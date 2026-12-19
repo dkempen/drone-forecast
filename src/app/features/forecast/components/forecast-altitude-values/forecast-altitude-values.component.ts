@@ -1,0 +1,49 @@
+import { Component, computed, inject, input } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { TextMorphComponent } from '../../../../shared/components/text-morph/text-morph.component';
+import { ASSESSMENT_ALTITUDES, AssessmentAltitude } from '../../../settings/models/app-settings';
+import { SettingsService } from '../../../settings/services/settings/settings.service';
+import { Conclusion, Forecast, ForecastCard, Height } from '../../models/forecast';
+import { LimitService } from '../../services/limit/limit.service';
+
+@Component({
+  selector: 'app-forecast-altitude-values',
+  imports: [TranslocoPipe, TextMorphComponent],
+  templateUrl: './forecast-altitude-values.component.html',
+  styleUrl: './forecast-altitude-values.component.scss',
+})
+export class ForecastAltitudeValuesComponent {
+  public readonly card = input.required<ForecastCard>();
+  public readonly forecast = input.required<Forecast<Height> | null>();
+  public readonly directionAngles = input<Readonly<Record<AssessmentAltitude, number>> | null>(null);
+  public readonly changedDirections = input<ReadonlySet<AssessmentAltitude>>(new Set());
+  public readonly animate = input(false);
+
+  private readonly assessmentAltitude = inject(SettingsService).get((x) => x.app.assessmentAltitude);
+  private readonly showOtherAltitudeValues = inject(SettingsService).get((x) => x.app.showOtherAltitudeValues);
+  private readonly limitService = inject(LimitService);
+
+  protected readonly conclusionType = Conclusion;
+  protected readonly altitudes = computed(() =>
+    ASSESSMENT_ALTITUDES.filter((altitude) => altitude !== this.assessmentAltitude()),
+  );
+  protected readonly visible = computed(() => this.forecast() !== null && this.showOtherAltitudeValues());
+
+  protected getAltitudeValue(altitude: AssessmentAltitude): number | null {
+    const forecast = this.forecast();
+
+    return forecast ? forecast.value[`at${altitude}m`] : null;
+  }
+
+  protected getAltitudeConclusion(altitude: AssessmentAltitude): Conclusion {
+    const forecast = this.forecast();
+
+    return forecast
+      ? this.limitService.conclusionFor(this.card().property, forecast.value, altitude)
+      : Conclusion.Unknown;
+  }
+
+  protected round(value: number): number {
+    return Math.round(value);
+  }
+}

@@ -105,7 +105,9 @@
       "description": "Algemene instellingen voor de app.",
       "animations": "Animaties",
       "showSeconds": "Toon seconden",
-      "forecastDays": "Aantal dagen voorspellingen"
+      "forecastDays": "Aantal dagen voorspellingen",
+      "assessmentAltitude": "Vlieghoogte",
+      "showOtherAltitudeValues": "Toon aanvullende hoogtewaarden"
     },
     "about": {
       "title": "Over",

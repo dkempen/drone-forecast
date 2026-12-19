@@ -105,7 +105,9 @@
       "description": "General settings for the app.",
       "animations": "Animations",
       "showSeconds": "Show seconds",
-      "forecastDays": "Amount of forecast days"
+      "forecastDays": "Amount of forecast days",
+      "assessmentAltitude": "Flight altitude",
+      "showOtherAltitudeValues": "Show additional altitude values"
     },
     "about": {
       "title": "About",

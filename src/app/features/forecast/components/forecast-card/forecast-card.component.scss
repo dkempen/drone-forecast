@@ -2,6 +2,7 @@
 
 article {
   overflow: clip;
+  cursor: auto;
 }
 
 @include bp.media-breakpoint-down(sm) {

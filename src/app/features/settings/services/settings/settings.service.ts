@@ -20,6 +20,8 @@ export class SettingsService {
       animations: true,
       showSeconds: false,
       forecastDays: 7,
+      assessmentAltitude: 10,
+      showOtherAltitudeValues: true,
     },
     forecasts: defaultForecastSettings,
     drone: 'custom',

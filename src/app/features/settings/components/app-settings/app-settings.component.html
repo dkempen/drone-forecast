@@ -44,3 +44,25 @@
     </select>
   </div>
 </div>
+
+<div class="row align-items-center">
+  <label for="assessmentAltitude" class="sm:col-4 col-form-label">
+    {{ 'settings.app.assessmentAltitude' | transloco }}
+  </label>
+  <div class="col-auto">
+    <select id="assessmentAltitude" class="form-control form-control-sm" [formField]="form.assessmentAltitude">
+      @for (altitude of altitudeOptions; track altitude) {
+        <option [value]="altitude">{{ altitude }} m</option>
+      }
+    </select>
+  </div>
+</div>
+
+<div class="row align-items-center">
+  <label for="showOtherAltitudeValues" class="sm:col-4 col-form-label">
+    {{ 'settings.app.showOtherAltitudeValues' | transloco }}
+  </label>
+  <div class="col-auto d-flex align-items-center align-self-stretch">
+    <input class="check m-0" type="checkbox" id="showOtherAltitudeValues" [formField]="form.showOtherAltitudeValues" />
+  </div>
+</div>

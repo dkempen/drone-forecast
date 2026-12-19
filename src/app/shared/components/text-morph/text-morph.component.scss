@@ -18,7 +18,7 @@
 }
 
 .text-morph__suffix {
-  font-size: var(--font-size-md);
+  font-size: var(--text-morph-suffix-font-size, var(--font-size-md));
   font-weight: initial;
   margin-inline-start: 0.25rem;
 }

@@ -1,5 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { Forecast, ForecastCard, ForecastValueType } from '../../models/forecast';
+import { ASSESSMENT_ALTITUDES, AssessmentAltitude } from '../../../settings/models/app-settings';
+import { SettingsService } from '../../../settings/services/settings/settings.service';
+import { Forecast, ForecastCard, ForecastValueType, Height } from '../../models/forecast';
 import { ForecastService } from '../../services/forecast/forecast.service';
 
 @Component({
@@ -10,6 +12,10 @@ export abstract class ForecastValueBaseComponent<TValue extends ForecastValueTyp
   public readonly card = input.required<ForecastCard>();
 
   protected readonly forecasts = inject(ForecastService).forecasts;
+  protected readonly assessmentAltitude = inject(SettingsService).get((x) => x.app.assessmentAltitude);
+  protected readonly otherAltitudes = computed(() =>
+    ASSESSMENT_ALTITUDES.filter((altitude) => altitude !== this.assessmentAltitude()),
+  );
 
   protected readonly forecast = computed<Forecast<TValue> | null>(() => {
     const forecasts = this.forecasts();
@@ -33,9 +39,17 @@ export abstract class ForecastValueBaseComponent<TValue extends ForecastValueTyp
     return Math.round(value);
   }
 
+  protected getAltitudeValue(value: Height, altitude: AssessmentAltitude): number | null {
+    return value[`at${altitude}m`];
+  }
+
   private getIconValue(value: TValue, property?: string): unknown {
     if (property === undefined) {
       return value;
+    }
+
+    if (property === 'at10m' && this.isHeight(value)) {
+      return this.getAltitudeValue(value, this.assessmentAltitude());
     }
 
     if (typeof value !== 'object' || value === null) {
@@ -43,6 +57,10 @@ export abstract class ForecastValueBaseComponent<TValue extends ForecastValueTyp
     }
 
     return (value as unknown as Record<string, unknown>)[property];
+  }
+
+  private isHeight(value: unknown): value is Height {
+    return typeof value === 'object' && value !== null && 'at10m' in value && 'at80m' in value && 'at120m' in value;
   }
 
   private getIcon(

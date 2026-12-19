@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 
+import { AssessmentAltitude } from '../../../settings/models/app-settings';
 import {
   ForecastSetting,
   ForecastSettingConditions,
@@ -18,8 +19,13 @@ import { WeatherCode } from '../../models/weather';
 })
 export class LimitService {
   public readonly cardSettings = inject(SettingsService).get((x) => x.forecasts);
+  private readonly assessmentAltitude = inject(SettingsService).get((x) => x.app.assessmentAltitude);
 
-  public conclusionFor(key: keyof Forecasts, value: unknown): Conclusion {
+  public conclusionFor(
+    key: keyof Forecasts,
+    value: unknown,
+    altitude: AssessmentAltitude = this.assessmentAltitude(),
+  ): Conclusion {
     const cardType = this.cardTypeForForecastKey(key);
     const setting = this.cardSettings().find((x) => x.forecast === cardType);
 
@@ -27,7 +33,7 @@ export class LimitService {
       return Conclusion.Good;
     }
 
-    return this.conclude(value, setting);
+    return this.conclude(value, setting, altitude);
   }
 
   private cardTypeForForecastKey(key: keyof Forecasts): ForecastType {
@@ -53,7 +59,7 @@ export class LimitService {
     }
   }
 
-  private conclude(value: unknown, setting: ForecastSetting): Conclusion {
+  private conclude(value: unknown, setting: ForecastSetting, altitude: AssessmentAltitude): Conclusion {
     if (value === null || value === undefined) {
       return Conclusion.Unknown;
     }
@@ -66,11 +72,11 @@ export class LimitService {
       case ForecastSettingType.Sun:
         return this.concludeSun(value, setting);
       case ForecastSettingType.Lower:
-        return this.concludeLowerLimit(value, setting);
+        return this.concludeLowerLimit(value, setting, altitude);
       case ForecastSettingType.Upper:
-        return this.concludeUpperLimit(value, setting);
+        return this.concludeUpperLimit(value, setting, altitude);
       case ForecastSettingType.LowerUpper:
-        return this.concludeLowerUpperLimit(value, setting);
+        return this.concludeLowerUpperLimit(value, setting, altitude);
     }
   }
 
@@ -110,8 +116,8 @@ export class LimitService {
     return conclusion ?? Conclusion.Good;
   }
 
-  private concludeLowerLimit(value: unknown, setting: ForecastSettingLower): Conclusion {
-    const number = this.toNumber(value);
+  private concludeLowerLimit(value: unknown, setting: ForecastSettingLower, altitude: AssessmentAltitude): Conclusion {
+    const number = this.toNumber(value, altitude);
 
     if (number === null) {
       return Conclusion.Unknown;
@@ -126,8 +132,8 @@ export class LimitService {
     return Conclusion.Good;
   }
 
-  private concludeUpperLimit(value: unknown, setting: ForecastSettingUpper): Conclusion {
-    const number = this.toNumber(value);
+  private concludeUpperLimit(value: unknown, setting: ForecastSettingUpper, altitude: AssessmentAltitude): Conclusion {
+    const number = this.toNumber(value, altitude);
 
     if (number === null) {
       return Conclusion.Unknown;
@@ -142,8 +148,12 @@ export class LimitService {
     return Conclusion.Good;
   }
 
-  private concludeLowerUpperLimit(value: unknown, setting: ForecastSettingLowerUpper): Conclusion {
-    const number = this.toNumber(value);
+  private concludeLowerUpperLimit(
+    value: unknown,
+    setting: ForecastSettingLowerUpper,
+    altitude: AssessmentAltitude,
+  ): Conclusion {
+    const number = this.toNumber(value, altitude);
 
     if (number === null) {
       return Conclusion.Unknown;
@@ -170,13 +180,16 @@ export class LimitService {
     return Conclusion.Good;
   }
 
-  private toNumber(value: unknown): number | null {
+  private toNumber(value: unknown, altitude: AssessmentAltitude): number | null {
     if (typeof value === 'number') {
       return Math.round(value);
     }
-    if (typeof value === 'object' && value !== null && 'at10m' in value) {
-      const at10m = (value as Height).at10m;
-      return typeof at10m === 'number' ? Math.round(at10m) : null;
+
+    if (typeof value === 'object' && value !== null && ('at10m' in value || 'at80m' in value || 'at120m' in value)) {
+      const height = value as Height;
+      const altitudeValue = height[`at${altitude}m`];
+
+      return typeof altitudeValue === 'number' ? Math.round(altitudeValue) : null;
     }
 
     return null;

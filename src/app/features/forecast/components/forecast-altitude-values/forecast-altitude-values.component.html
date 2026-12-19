@@ -1,0 +1,50 @@
+@if (visible()) {
+  @let data = forecast();
+  @let firstValue = getAltitudeValue(altitudes()[0]);
+  @let secondValue = getAltitudeValue(altitudes()[1]);
+  @let firstStatus = getAltitudeConclusion(altitudes()[0]);
+  @let secondStatus = getAltitudeConclusion(altitudes()[1]);
+  @let joinValues =
+    data !== null &&
+    firstValue !== null &&
+    secondValue !== null &&
+    firstStatus !== data.conclusion &&
+    secondStatus !== data.conclusion;
+
+  <div class="altitude-values">
+    @for (altitude of altitudes(); track altitude; let index = $index) {
+      @let value = getAltitudeValue(altitude);
+      @let status = getAltitudeConclusion(altitude);
+
+      @if (value !== null) {
+        <span
+          class="altitude-value"
+          [class.altitude-value--same-status]="status === data?.conclusion"
+          [class.altitude-value--joined-first]="joinValues && index === 0"
+          [class.altitude-value--joined-last]="joinValues && index === 1"
+          [class.theme-success]="status === conclusionType.Good"
+          [class.theme-warning]="status === conclusionType.Fair"
+          [class.theme-danger]="status === conclusionType.Poor"
+          [class.theme-secondary]="status === conclusionType.Unknown"
+        >
+          <span class="altitude-value__label">{{ altitude }}m</span>
+
+          @if (directionAngles(); as angles) {
+            <i
+              class="bi bi-arrow-down altitude-arrow"
+              [class.animate]="animate() && changedDirections().has(altitude)"
+              aria-hidden="true"
+              [style.transform]="'rotate(' + angles[altitude] + 'deg)'"
+            ></i>
+          }
+
+          <app-text-morph
+            class="altitude-value__reading"
+            [value]="round(value)"
+            [suffix]="`unit.${card().unit}` | transloco"
+          />
+        </span>
+      }
+    }
+  </div>
+}

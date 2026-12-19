@@ -2,7 +2,7 @@ import { Component, effect, inject, linkedSignal, signal } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Language } from '../../../../core/providers/i18n/i18n.provider';
-import { FORECAST_DAYS, ForecastDays } from '../../models/app-settings';
+import { ASSESSMENT_ALTITUDES, AssessmentAltitude, FORECAST_DAYS, ForecastDays } from '../../models/app-settings';
 import { SettingsService } from '../../services/settings/settings.service';
 
 @Component({
@@ -20,14 +20,20 @@ export class AppSettingsComponent {
   protected readonly animations = this.settingsService.get((x) => x.app.animations);
   protected readonly showSeconds = this.settingsService.get((x) => x.app.showSeconds);
   protected readonly forecastDays = this.settingsService.get((x) => x.app.forecastDays);
+  protected readonly assessmentAltitude = this.settingsService.get((x) => x.app.assessmentAltitude);
+  protected readonly showOtherAltitudeValues = this.settingsService.get((x) => x.app.showOtherAltitudeValues);
+
   protected readonly forecastDaysOptions = FORECAST_DAYS;
+  protected readonly altitudeOptions = ASSESSMENT_ALTITUDES;
 
   protected readonly form = form(
-    linkedSignal<AppSettings>(() => ({
+    linkedSignal<AppSettingsForm>(() => ({
       language: this.currentLanguage(),
       animations: this.animations(),
       showSeconds: this.showSeconds(),
       forecastDays: this.forecastDays().toString(),
+      assessmentAltitude: this.assessmentAltitude().toString(),
+      showOtherAltitudeValues: this.showOtherAltitudeValues(),
     })),
   );
 
@@ -36,12 +42,16 @@ export class AppSettingsComponent {
     effect(() => this.animations.set(this.form.animations().value()));
     effect(() => this.showSeconds.set(this.form.showSeconds().value()));
     effect(() => this.forecastDays.set(Number(this.form.forecastDays().value()) as ForecastDays));
+    effect(() => this.assessmentAltitude.set(Number(this.form.assessmentAltitude().value()) as AssessmentAltitude));
+    effect(() => this.showOtherAltitudeValues.set(this.form.showOtherAltitudeValues().value()));
   }
 }
 
-interface AppSettings {
+interface AppSettingsForm {
   language: string;
   animations: boolean;
   showSeconds: boolean;
   forecastDays: string;
+  assessmentAltitude: string;
+  showOtherAltitudeValues: boolean;
 }
