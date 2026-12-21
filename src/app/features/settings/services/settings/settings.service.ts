@@ -43,11 +43,12 @@ export class SettingsService {
   public get<TValue>(selector: (settings: Settings) => TValue): WritableSignal<TValue> {
     const path = this.getPath(selector);
     const value = linkedSignal(() => this.readPath(this.settings(), path) as TValue);
+    const originalAsReadonly = value.asReadonly.bind(value);
     const writable = value as WritableSignal<TValue>;
 
     writable.set = (next: TValue) => this._settings.update((current) => this.writePath(current, path, next));
     writable.update = (updater: (value: TValue) => TValue) => writable.set(updater(writable()));
-    writable.asReadonly = () => value.asReadonly();
+    writable.asReadonly = originalAsReadonly;
 
     return writable;
   }

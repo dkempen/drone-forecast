@@ -22,4 +22,10 @@ describe('ForecastPageComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('keeps the forecast dashboard visible regardless of location availability', () => {
+    expect(fixture.nativeElement.querySelector('app-summary-card')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('app-forecast-cards')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('app-time-picker')).not.toBeNull();
+  });
 });

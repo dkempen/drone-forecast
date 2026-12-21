@@ -25,7 +25,7 @@ export class LocationComponent {
 
   protected readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
-  protected readonly isOpen = signal(false);
+  protected readonly isOpen = this.locationService.locationPickerOpen;
   protected readonly query = signal('');
 
   private readonly debouncedQuery = signal('');
@@ -35,7 +35,6 @@ export class LocationComponent {
 
   protected readonly search = this.geocodingService.search(this.searchQuery, this.searchLanguage);
 
-  protected readonly deviceLocation = this.locationService.currentLocation;
   protected readonly deviceCoordinates = this.locationService.deviceCoordinates;
 
   protected readonly locationOptions = computed(() => {
@@ -102,7 +101,7 @@ export class LocationComponent {
   protected openSearch(): void {
     this.query.set('');
     this.debouncedQuery.set('');
-    this.isOpen.set(true);
+    this.locationService.openLocationPicker();
   }
 
   protected onPickerFocusout(): void {
@@ -128,7 +127,7 @@ export class LocationComponent {
   }
 
   protected closeSearch(): void {
-    this.isOpen.set(false);
+    this.locationService.closeLocationPicker();
     this.query.set('');
     this.debouncedQuery.set('');
   }

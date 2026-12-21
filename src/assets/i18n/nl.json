@@ -5,18 +5,26 @@
     "en": "Engels",
     "nl": "Nederlands"
   },
-  "currentLocation": "Huidige locatie",
   "location": {
-    "title": "Voorspellocatie",
-    "search": "Zoek een plaats",
+    "currentLocation": "Huidige locatie",
+    "title": "Locatie",
     "searchPlaceholder": "Voer een dorp, stad of regio in",
     "loading": "Zoeken…",
     "searchError": "Locaties zoeken is mislukt. Probeer het opnieuw.",
     "noResults": "Geen locaties gevonden.",
     "addFavorite": "Toevoegen aan favorieten",
     "removeFavorite": "Verwijderen uit favorieten",
-    "useDevice": "Mijn huidige locatie gebruiken",
-    "deviceUnavailable": "Apparaatlocatie is nog niet beschikbaar."
+    "useDevice": "Gebruik mijn locatie",
+    "chooseManually": "Kies locatie",
+    "retry": "Opnieuw",
+    "requestingAction": "Locatie ophalen…",
+    "onboardingDescription": "Kies een locatie om de weersomstandigheden voor het vliegen te bekijken.",
+    "requestingDescription": "Locatie ophalen…",
+    "deviceDenied": "Locatietoegang geblokkeerd. Controleer je browserinstellingen.",
+    "deviceTimeout": "Locatie ophalen duurde te lang. Probeer opnieuw.",
+    "deviceUnavailable": "Huidige locatie niet beschikbaar. Probeer opnieuw.",
+    "deviceUnsupported": "Deze browser ondersteunt geen locatiebepaling.",
+    "deviceError": "Locatie ophalen mislukt. Probeer opnieuw."
   },
   "conclusion": {
     "unknown": "Onbekend",

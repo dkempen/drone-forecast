@@ -18,7 +18,7 @@
         @if (selected) {
           {{ selected.name }}
         } @else {
-          {{ 'currentLocation' | transloco }}
+          {{ 'location.currentLocation' | transloco }}
         }
       </span>
 
@@ -51,14 +51,8 @@
             (click)="useDeviceLocation()"
           >
             <i class="bi bi-crosshair" aria-hidden="true"></i>
-            {{ 'currentLocation' | transloco }}
+            {{ 'location.useDevice' | transloco }}
           </button>
-
-          @if (!deviceLocation()) {
-            <span class="fg-2">
-              {{ 'location.deviceUnavailable' | transloco }}
-            </span>
-          }
         </li>
 
         @for (option of locationOptions(); track option.location.id) {

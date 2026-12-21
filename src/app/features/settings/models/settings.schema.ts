@@ -23,7 +23,7 @@ const locationSchema = z.object({
 });
 
 const appSettingsSchema = z.object({
-  language: z.nativeEnum(Language),
+  language: z.enum(Language),
   animations: z.boolean(),
   showSeconds: z.boolean(),
   forecastDays: z.union(FORECAST_DAYS.map((days) => z.literal(days))),

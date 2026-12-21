@@ -4,15 +4,21 @@ import { IconTransitionComponent } from '../../../../shared/components/icon-tran
 import { TextMorphComponent } from '../../../../shared/components/text-morph/text-morph.component';
 import { Conclusion } from '../../models/forecast';
 import { ForecastService } from '../../services/forecast/forecast.service';
+import { LocationService } from '../../services/location/location.service';
+import { LocationOnboardingComponent } from '../location-onboarding/location-onboarding.component';
 
 @Component({
   selector: 'app-summary-card',
-  imports: [TranslocoPipe, TextMorphComponent, IconTransitionComponent],
+  imports: [TranslocoPipe, TextMorphComponent, IconTransitionComponent, LocationOnboardingComponent],
   templateUrl: './summary-card.component.html',
   styleUrl: './summary-card.component.scss',
 })
 export class SummaryCardComponent {
+  private readonly locationService = inject(LocationService);
+
   protected readonly conclusion = inject(ForecastService).conclusion;
+  protected readonly hasLocation = this.locationService.hasLocation;
+  protected readonly isCheckingInitialLocation = this.locationService.isCheckingInitialLocation;
   protected readonly type = Conclusion;
 
   protected readonly icon = computed(() => {
