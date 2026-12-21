@@ -5,7 +5,34 @@ import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persi
 
 const MAX_CACHE_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const CACHE_VERSION = 'v1.2.0'; // Bump when the structure of persisted query data changes.
-const persister = createAsyncStoragePersister({ storage: localStorage, key: 'cache' });
+
+const storage = {
+  async getItem(key: string): Promise<string | null> {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+
+  async setItem(key: string, value: string): Promise<void> {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Query caching continues in memory when browser storage is unavailable.
+    }
+  },
+
+  async removeItem(key: string): Promise<void> {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // There is nothing else to remove when browser storage is unavailable.
+    }
+  },
+};
+
+const persister = createAsyncStoragePersister({ storage, key: 'cache' });
 
 export function provideTanstackQuery(): EnvironmentProviders {
   return provideTanStackQuery(
