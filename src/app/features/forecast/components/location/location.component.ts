@@ -20,8 +20,8 @@ export class LocationComponent {
   private readonly transloco = inject(TranslocoService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  protected readonly selectedLocation = this.settings.get((settings) => settings.location.selected);
-  protected readonly favorites = this.settings.get((settings) => settings.location.favorites);
+  protected readonly selectedLocation = this.settings.select((settings) => settings.location.selected);
+  protected readonly favorites = this.settings.select((settings) => settings.location.favorites);
 
   protected readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
   protected readonly locationTrigger = viewChild<ElementRef<HTMLButtonElement>>('locationTrigger');
@@ -138,10 +138,11 @@ export class LocationComponent {
   }
 
   protected toggleFavorite(location: ForecastLocation): void {
-    this.favorites.update((favorites) => {
-      const isFavorite = favorites.some((favorite) => favorite.id === location.id);
+    const favorites = this.favorites();
+    const isFavorite = favorites.some((favorite) => favorite.id === location.id);
 
-      return isFavorite ? favorites.filter((favorite) => favorite.id !== location.id) : [...favorites, location];
+    this.settings.updateLocationSettings({
+      favorites: isFavorite ? favorites.filter((favorite) => favorite.id !== location.id) : [...favorites, location],
     });
   }
 

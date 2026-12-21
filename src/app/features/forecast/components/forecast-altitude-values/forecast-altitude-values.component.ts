@@ -19,8 +19,9 @@ export class ForecastAltitudeValuesComponent {
   public readonly changedDirections = input<ReadonlySet<AssessmentAltitude>>(new Set());
   public readonly animate = input(false);
 
-  private readonly assessmentAltitude = inject(SettingsService).get((x) => x.app.assessmentAltitude);
-  private readonly showOtherAltitudeValues = inject(SettingsService).get((x) => x.app.showOtherAltitudeValues);
+  private readonly settings = inject(SettingsService);
+  private readonly assessmentAltitude = this.settings.select((x) => x.app.assessmentAltitude);
+  private readonly showOtherAltitudeValues = this.settings.select((x) => x.app.showOtherAltitudeValues);
   private readonly limitService = inject(LimitService);
 
   protected readonly conclusionType = Conclusion;

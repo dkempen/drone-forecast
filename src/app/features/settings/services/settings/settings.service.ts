@@ -1,9 +1,11 @@
-import { effect, inject, Injectable, linkedSignal, signal, WritableSignal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, Signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Language } from '../../../../core/providers/i18n/i18n.provider';
-import { defaultForecastSettings } from '../../models/forecast-settings';
-import { Settings } from '../../models/settings';
-import { settingsSectionSchemas } from '../../models/settings.schema';
+import { AppSettings } from '../../models/app-settings';
+import { DronePresetSelection } from '../../models/drone-settings';
+import { ForecastSetting } from '../../models/forecast-settings';
+import { createDefaultSettings, Settings } from '../../models/settings';
+import { settingsSchema, StoredForecastSetting, storedSettingsSchema } from '../../models/settings.schema';
 
 @Injectable({
   providedIn: 'root',
@@ -13,29 +15,17 @@ export class SettingsService {
 
   private readonly availableLanguages = Object.values(Language) as Language[];
   private readonly defaultLanguage = this.getDefaultLanguage();
-
-  private readonly defaultSettings: Settings = {
-    app: {
-      language: this.defaultLanguage,
-      animations: true,
-      showSeconds: false,
-      forecastDays: 7,
-      assessmentAltitude: 10,
-      showOtherAltitudeValues: false,
-    },
-    forecasts: defaultForecastSettings,
-    drone: 'custom',
-    location: { selected: null, favorites: [] },
-  };
+  private readonly defaultSettings = createDefaultSettings(this.defaultLanguage);
 
   private readonly translocoService = inject(TranslocoService);
   private readonly _settings = signal<Settings>(this.loadSettings());
 
   public readonly settings = this._settings.asReadonly();
-  private readonly language = this.get((settings) => settings.app.language);
+  private readonly language = this.select((settings) => settings.app.language);
 
   constructor() {
     effect(() => this.saveSettings(this.settings()));
+
     effect(() => {
       const language = this.language();
 
@@ -44,19 +34,79 @@ export class SettingsService {
     });
   }
 
-  public get<TValue>(selector: (settings: Settings) => TValue): WritableSignal<TValue> {
-    const path = this.getPath(selector);
-    const value = linkedSignal(() => this.readPath(this.settings(), path) as TValue);
-    const originalAsReadonly = value.asReadonly.bind(value);
-    const writable = value as WritableSignal<TValue>;
-
-    writable.set = (next: TValue) => this._settings.update((current) => this.writePath(current, path, next));
-    writable.update = (updater: (value: TValue) => TValue) => writable.set(updater(writable()));
-    writable.asReadonly = originalAsReadonly;
-
-    return writable;
+  /**
+   * Returns a read-only reactive selection from the settings object.
+   */
+  public select<TValue>(selector: (settings: Settings) => TValue): Signal<TValue> {
+    return computed(() => selector(this.settings()));
   }
 
+  /**
+   * Updates the complete settings object.
+   */
+  public updateSettings(updater: (settings: Settings) => Settings): void {
+    this._settings.update(updater);
+  }
+
+  /**
+   * Updates application settings without replacing unspecified properties.
+   */
+  public updateAppSettings(patch: Partial<AppSettings>): void {
+    this.updateSettings((settings) => {
+      const changed = (Object.keys(patch) as (keyof AppSettings)[]).some(
+        (key) => !this.valuesEqual(settings.app[key], patch[key]),
+      );
+
+      if (!changed) {
+        return settings;
+      }
+
+      return {
+        ...settings,
+        app: { ...settings.app, ...patch },
+      };
+    });
+  }
+
+  /**
+   * Updates forecast settings.
+   */
+  public updateForecasts(updater: (forecasts: ForecastSetting[]) => ForecastSetting[]): void {
+    this.updateSettings((settings) => {
+      const forecasts = updater(settings.forecasts);
+
+      return forecasts === settings.forecasts ? settings : { ...settings, forecasts };
+    });
+  }
+
+  /**
+   * Updates location settings without replacing unspecified properties.
+   */
+  public updateLocationSettings(patch: Partial<Settings['location']>): void {
+    this.updateSettings((settings) => {
+      const location = { ...settings.location, ...patch };
+
+      if (this.valuesEqual(location, settings.location)) {
+        return settings;
+      }
+
+      return { ...settings, location };
+    });
+  }
+
+  /**
+   * Changes the selected drone preset.
+   */
+  public updateDrone(drone: DronePresetSelection): void {
+    this.updateSettings((settings) => (settings.drone === drone ? settings : { ...settings, drone }));
+  }
+
+  /**
+   * Loads stored settings over the current defaults.
+   *
+   * The same process handles both sparse settings and the original
+   * complete settings format. Missing properties always inherit defaults.
+   */
   private loadSettings(): Settings {
     let raw: unknown;
 
@@ -76,82 +126,182 @@ export class SettingsService {
       return structuredClone(this.defaultSettings);
     }
 
-    const app = settingsSectionSchemas.app.safeParse(raw['app']);
-    const forecasts = settingsSectionSchemas.forecasts.safeParse(raw['forecasts']);
-    const drone = settingsSectionSchemas.drone.safeParse(raw['drone']);
-    const location = settingsSectionSchemas.location.safeParse(raw['location']);
+    const settings = structuredClone(this.defaultSettings);
 
-    return {
-      app: app.success ? { ...this.defaultSettings.app, ...app.data } : { ...this.defaultSettings.app },
-      forecasts: forecasts.success ? forecasts.data : structuredClone(this.defaultSettings.forecasts),
-      drone: drone.success ? drone.data : this.defaultSettings.drone,
-      location: location.success ? location.data : { ...this.defaultSettings.location },
-    };
+    const parsed = storedSettingsSchema.shape.app.safeParse(raw['app']);
+
+    if (parsed.success && parsed.data) {
+      settings.app = { ...settings.app, ...parsed.data };
+    }
+
+    const forecasts = storedSettingsSchema.shape.forecasts.safeParse(raw['forecasts']);
+
+    if (forecasts.success && forecasts.data) {
+      settings.forecasts = this.mergeForecasts(forecasts.data, settings.forecasts);
+    }
+
+    const drone = storedSettingsSchema.shape.drone.safeParse(raw['drone']);
+
+    if (drone.success && drone.data !== undefined) {
+      settings.drone = drone.data;
+    }
+
+    const location = storedSettingsSchema.shape.location.safeParse(raw['location']);
+
+    if (location.success && location.data) {
+      settings.location = { ...settings.location, ...location.data };
+    }
+
+    const validated = settingsSchema.safeParse(settings);
+
+    return validated.success ? validated.data : structuredClone(this.defaultSettings);
+  }
+
+  /**
+   * Merges stored forecasts with the current defaults.
+   *
+   * Stored order is preserved. Forecasts missing from storage are appended
+   * in their current default order, including newly introduced forecast types.
+   */
+  private mergeForecasts(stored: StoredForecastSetting[], defaults: ForecastSetting[]): ForecastSetting[] {
+    const defaultsByType = new Map(defaults.map((forecast) => [forecast.forecast, forecast] as const));
+
+    const used = new Set<ForecastSetting['forecast']>();
+
+    const forecasts = stored.flatMap((override) => {
+      const defaultSetting = defaultsByType.get(override.forecast);
+
+      // Ignore stored forecast types no longer supported by the current application.
+      if (!defaultSetting) {
+        return [];
+      }
+
+      used.add(override.forecast);
+
+      return [this.applyForecastOverride(defaultSetting, override)];
+    });
+
+    // Add defaults for forecast types absent from stored settings.
+    forecasts.push(
+      ...defaults.filter((forecast) => !used.has(forecast.forecast)).map((forecast) => structuredClone(forecast)),
+    );
+
+    return forecasts;
+  }
+
+  /**
+   * Applies one forecast's stored properties to its defaults.
+   *
+   * null explicitly removes an optional property inherited from the defaults.
+   */
+  private applyForecastOverride(defaultSetting: ForecastSetting, override: StoredForecastSetting): ForecastSetting {
+    const merged: Record<string, unknown> = { ...defaultSetting };
+
+    for (const [key, value] of Object.entries(override)) {
+      if (key === 'forecast') {
+        continue;
+      }
+
+      if (value === null) {
+        delete merged[key];
+      } else {
+        merged[key] = value;
+      }
+    }
+
+    return merged as unknown as ForecastSetting;
+  }
+
+  /**
+   * Creates the sparse representation for local storage.
+   *
+   * Every forecast remains in the array to preserve its position.
+   * Only properties differing from the current defaults are stored.
+   */
+  private createStoredSettings(settings: Settings): Record<string, unknown> {
+    const stored: Record<string, unknown> = {};
+
+    // Application settings.
+    const app: Partial<AppSettings> = {};
+
+    for (const key of Object.keys(settings.app) as (keyof AppSettings)[]) {
+      const value = settings.app[key];
+
+      if (!this.valuesEqual(value, this.defaultSettings.app[key])) {
+        Object.assign(app, { [key]: value });
+      }
+    }
+
+    if (Object.keys(app).length > 0) {
+      stored['app'] = app;
+    }
+
+    // Forecasts: preserve order and only store customized properties.
+    const defaultForecasts = new Map(
+      this.defaultSettings.forecasts.map((forecast) => [forecast.forecast, forecast] as const),
+    );
+
+    stored['forecasts'] = settings.forecasts.map((current) => {
+      const defaultSetting = defaultForecasts.get(current.forecast);
+      const override: Record<string, unknown> = { forecast: current.forecast };
+
+      const keys = new Set([...Object.keys(defaultSetting ?? {}), ...Object.keys(current)]);
+
+      for (const key of keys) {
+        if (key === 'forecast') {
+          continue;
+        }
+
+        const defaultValue = defaultSetting ? (defaultSetting as unknown as Record<string, unknown>)[key] : undefined;
+
+        const currentValue = (current as unknown as Record<string, unknown>)[key];
+
+        if (this.valuesEqual(defaultValue, currentValue)) {
+          continue;
+        }
+
+        // Preserve deletion of optional properties that exist in the defaults.
+        override[key] = currentValue === undefined ? null : currentValue;
+      }
+
+      return override;
+    });
+
+    if (settings.drone !== this.defaultSettings.drone) {
+      stored['drone'] = settings.drone;
+    }
+
+    // Location settings.
+    const location: Record<string, unknown> = {};
+
+    if (settings.location.selected !== null) {
+      location['selected'] = settings.location.selected;
+    }
+
+    if (settings.location.favorites.length > 0) {
+      location['favorites'] = settings.location.favorites;
+    }
+
+    if (Object.keys(location).length > 0) {
+      stored['location'] = location;
+    }
+
+    return stored;
   }
 
   private saveSettings(settings: Settings): void {
     try {
-      localStorage.setItem(this.storageKey, JSON.stringify(settings));
+      localStorage.setItem(this.storageKey, JSON.stringify(this.createStoredSettings(settings)));
     } catch {
       // Settings remain available in memory when browser storage is unavailable.
     }
   }
 
-  private getPath<TValue>(selector: (settings: Settings) => TValue): readonly PropertyKey[] {
-    const path: PropertyKey[] = [];
-    const proxy = new Proxy({} as Record<PropertyKey, unknown>, {
-      get: (_target, key) => {
-        if (typeof key !== 'symbol') {
-          path.push(key);
-        }
-
-        return proxy;
-      },
-    }) as unknown as Settings;
-
-    selector(proxy);
-    return path;
+  private valuesEqual(first: unknown, second: unknown): boolean {
+    return JSON.stringify(first) === JSON.stringify(second);
   }
 
-  private readPath(root: unknown, path: readonly PropertyKey[]): unknown {
-    let current: unknown = root;
-
-    for (const key of path) {
-      if (!this.isObject(current)) {
-        return undefined;
-      }
-
-      current = current[key];
-    }
-
-    return current;
-  }
-
-  private writePath<TValue>(root: TValue, path: readonly PropertyKey[], value: unknown): TValue {
-    if (path.length === 0) {
-      return value as TValue;
-    }
-
-    const [key, ...rest] = path;
-    const source = this.isObject(root) ? root : {};
-    const clone: Record<PropertyKey, unknown> = structuredClone(source);
-
-    if (rest.length === 0) {
-      if (value === undefined) {
-        delete clone[key];
-      } else {
-        clone[key] = value;
-      }
-
-      return clone as TValue;
-    }
-
-    clone[key] = this.writePath(clone[key] as TValue, rest, value);
-
-    return clone as TValue;
-  }
-
-  private isObject(value: unknown): value is Record<PropertyKey, unknown> {
+  private isObject(value: unknown): value is Record<string, unknown> {
     return value !== null && typeof value === 'object' && !Array.isArray(value);
   }
 

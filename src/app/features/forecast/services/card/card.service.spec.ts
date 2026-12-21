@@ -40,24 +40,22 @@ describe('CardService', () => {
   });
 
   it('updates cards when forecast settings change', () => {
-    settingsService
-      .get((settings) => settings.forecasts)
-      .set([
-        {
-          forecast: ForecastType.Visibility,
-          setting: ForecastSettingType.Lower,
-          show: true,
-          fairLower: 3,
-          poorLower: 1,
-        },
-        {
-          forecast: ForecastType.WindSpeed,
-          setting: ForecastSettingType.Upper,
-          show: false,
-          fairUpper: 38,
-          poorUpper: 42,
-        },
-      ]);
+    settingsService.updateForecasts(() => [
+      {
+        forecast: ForecastType.Visibility,
+        setting: ForecastSettingType.Lower,
+        show: true,
+        fairLower: 3,
+        poorLower: 1,
+      },
+      {
+        forecast: ForecastType.WindSpeed,
+        setting: ForecastSettingType.Upper,
+        show: false,
+        fairUpper: 38,
+        poorUpper: 42,
+      },
+    ]);
 
     expect(service.cards().map((card) => card.type)).toEqual([ForecastType.Visibility, ForecastType.WindSpeed]);
 
@@ -65,20 +63,18 @@ describe('CardService', () => {
   });
 
   it('ignores settings without a matching forecast card', () => {
-    settingsService
-      .get((settings) => settings.forecasts)
-      .set([
-        {
-          forecast: ForecastType.WindSpeed,
-          setting: ForecastSettingType.None,
-          show: true,
-        },
-        {
-          forecast: 'unsupported' as ForecastType,
-          setting: ForecastSettingType.None,
-          show: true,
-        },
-      ]);
+    settingsService.updateForecasts(() => [
+      {
+        forecast: ForecastType.WindSpeed,
+        setting: ForecastSettingType.None,
+        show: true,
+      },
+      {
+        forecast: 'unsupported' as ForecastType,
+        setting: ForecastSettingType.None,
+        show: true,
+      },
+    ]);
 
     expect(service.cards().map((card) => card.type)).toEqual([ForecastType.WindSpeed]);
   });

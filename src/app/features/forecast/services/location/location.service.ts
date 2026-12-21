@@ -25,7 +25,7 @@ export class LocationService {
   private readonly geolocation = inject(GEOLOCATION);
   private readonly permissions = inject(GEOLOCATION_PERMISSION);
 
-  private readonly selectedLocation = this.settings.get((settings) => settings.location.selected);
+  private readonly selectedLocation = this.settings.select((settings) => settings.location.selected);
   private readonly deviceLocation = signal<UserLocation | null>(null);
   private readonly locationStatus = signal<DeviceLocationStatus>('idle');
   private readonly initialLocationCheck = signal(false);
@@ -56,14 +56,16 @@ export class LocationService {
     this.initialLocationCheck.set(false);
     this.clearLocationWatch();
 
-    this.selectedLocation.set({
-      ...location,
-      ...this.roundCoordinates(location.latitude, location.longitude),
+    this.settings.updateLocationSettings({
+      selected: {
+        ...location,
+        ...this.roundCoordinates(location.latitude, location.longitude),
+      },
     });
   }
 
   public useDeviceLocation(): void {
-    this.selectedLocation.set(null);
+    this.settings.updateLocationSettings({ selected: null });
     this.requestDeviceLocation();
   }
 

@@ -2,9 +2,9 @@ import { z } from 'zod';
 import { Language } from '../../../core/providers/i18n/i18n.provider';
 import { Conclusion, ForecastType } from '../../forecast/models/forecast';
 import { WeatherCode } from '../../forecast/models/weather';
-import { FORECAST_DAYS } from './app-settings';
+import { ASSESSMENT_ALTITUDES, FORECAST_DAYS } from './app-settings';
 import { droneSettings } from './drone-settings';
-import { ForecastSettingType, defaultForecastSettings } from './forecast-settings';
+import { ForecastSettingType } from './forecast-settings';
 
 const forecastTypeSchema = z.enum(ForecastType);
 const conclusionSchema = z.enum(Conclusion);
@@ -27,8 +27,8 @@ const appSettingsSchema = z.object({
   animations: z.boolean(),
   showSeconds: z.boolean(),
   forecastDays: z.union(FORECAST_DAYS.map((days) => z.literal(days))),
-  assessmentAltitude: z.union([z.literal(10), z.literal(80), z.literal(120)]).default(10),
-  showOtherAltitudeValues: z.boolean().default(false),
+  assessmentAltitude: z.union(ASSESSMENT_ALTITUDES.map((altitude) => z.literal(altitude))),
+  showOtherAltitudeValues: z.boolean(),
 });
 
 const forecastSettingSchema = z.discriminatedUnion('setting', [
@@ -75,7 +75,50 @@ const forecastSettingSchema = z.discriminatedUnion('setting', [
   }),
 ]);
 
-const forecastsSchema = z.array(forecastSettingSchema).superRefine((forecasts, context) => {
+export const settingsSchema = z.object({
+  app: appSettingsSchema,
+  forecasts: z.array(forecastSettingSchema).superRefine((forecasts, context) => {
+    const seen = new Set<ForecastType>();
+
+    forecasts.forEach((forecast, index) => {
+      if (seen.has(forecast.forecast)) {
+        context.addIssue({
+          code: 'custom',
+          message: `Duplicate forecast setting: ${forecast.forecast}`,
+          path: [index, 'forecast'],
+        });
+      }
+
+      seen.add(forecast.forecast);
+    });
+  }),
+  drone: z.string().refine((value) => value === 'custom' || droneSettings.some((drone) => drone.name === value)),
+  location: z.object({
+    selected: locationSchema.nullable(),
+    favorites: z.array(locationSchema),
+  }),
+});
+
+/**
+ * Stored forecasts contain their identifier and only customized properties.
+ *
+ * null explicitly removes an optional property inherited from the defaults.
+ * Optional fields also allow loading the original complete settings format.
+ */
+export const storedForecastSettingSchema = z.object({
+  forecast: forecastTypeSchema,
+  setting: z.enum(ForecastSettingType).optional(),
+  show: z.boolean().optional(),
+  fairLower: z.number().nullable().optional(),
+  poorLower: z.number().nullable().optional(),
+  fairUpper: z.number().nullable().optional(),
+  poorUpper: z.number().nullable().optional(),
+  night: conclusionSchema.nullable().optional(),
+  fair: z.array(weatherCodeSchema).nullable().optional(),
+  poor: z.array(weatherCodeSchema).nullable().optional(),
+});
+
+export const storedForecastsSchema = z.array(storedForecastSettingSchema).superRefine((forecasts, context) => {
   const seen = new Set<ForecastType>();
 
   forecasts.forEach((forecast, index) => {
@@ -91,29 +134,24 @@ const forecastsSchema = z.array(forecastSettingSchema).superRefine((forecasts, c
   });
 });
 
-const droneSchema = z
-  .string()
-  .refine((value) => value === 'custom' || droneSettings.some((drone) => drone.name === value));
-
-const locationSettingsSchema = z.object({
-  selected: locationSchema.nullable(),
-  favorites: z.array(locationSchema),
+/**
+ * Sparse settings schema.
+ *
+ * All properties are optional so the original complete settings format
+ * is also accepted without a separate migration path.
+ */
+export const storedSettingsSchema = z.object({
+  app: appSettingsSchema.partial().optional(),
+  forecasts: storedForecastsSchema.optional(),
+  drone: settingsSchema.shape.drone.optional(),
+  location: z
+    .object({
+      selected: locationSchema.nullable().optional(),
+      favorites: z.array(locationSchema).optional(),
+    })
+    .optional(),
 });
 
-export const settingsSchema = z.object({
-  app: appSettingsSchema,
-  forecasts: forecastsSchema,
-  drone: droneSchema,
-  location: locationSettingsSchema,
-});
-
-export const settingsSectionSchemas = {
-  app: appSettingsSchema,
-  forecasts: forecastsSchema,
-  drone: droneSchema,
-  location: locationSettingsSchema,
-};
-
+export type StoredSettings = z.infer<typeof storedSettingsSchema>;
+export type StoredForecastSetting = z.infer<typeof storedForecastSettingSchema>;
 export type ValidatedSettings = z.infer<typeof settingsSchema>;
-
-export const defaultForecastSettingsForValidation = defaultForecastSettings;

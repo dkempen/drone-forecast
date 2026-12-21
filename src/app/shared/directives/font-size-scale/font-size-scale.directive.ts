@@ -9,7 +9,7 @@ import { SettingsService } from '../../../features/settings/services/settings/se
 export class FontSizeScaleDirective implements AfterViewInit, OnDestroy {
   private readonly element = inject(ElementRef<HTMLElement>).nativeElement;
   private readonly document = inject(DOCUMENT);
-  private readonly animations = inject(SettingsService).get((settings) => settings.app.animations);
+  private readonly animations = inject(SettingsService).select((settings) => settings.app.animations);
 
   private observer?: MutationObserver;
   private animation?: Animation;

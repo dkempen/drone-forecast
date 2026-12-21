@@ -16,12 +16,12 @@ export class AppSettingsComponent {
   private readonly settingsService = inject(SettingsService);
 
   protected readonly languages = signal<string[]>(this.translocoService.getAvailableLangs().map((x) => x.toString()));
-  protected readonly currentLanguage = this.settingsService.get((x) => x.app.language);
-  protected readonly animations = this.settingsService.get((x) => x.app.animations);
-  protected readonly showSeconds = this.settingsService.get((x) => x.app.showSeconds);
-  protected readonly forecastDays = this.settingsService.get((x) => x.app.forecastDays);
-  protected readonly assessmentAltitude = this.settingsService.get((x) => x.app.assessmentAltitude);
-  protected readonly showOtherAltitudeValues = this.settingsService.get((x) => x.app.showOtherAltitudeValues);
+  protected readonly currentLanguage = this.settingsService.select((x) => x.app.language);
+  protected readonly animations = this.settingsService.select((x) => x.app.animations);
+  protected readonly showSeconds = this.settingsService.select((x) => x.app.showSeconds);
+  protected readonly forecastDays = this.settingsService.select((x) => x.app.forecastDays);
+  protected readonly assessmentAltitude = this.settingsService.select((x) => x.app.assessmentAltitude);
+  protected readonly showOtherAltitudeValues = this.settingsService.select((x) => x.app.showOtherAltitudeValues);
 
   protected readonly forecastDaysOptions = FORECAST_DAYS;
   protected readonly altitudeOptions = ASSESSMENT_ALTITUDES;
@@ -38,12 +38,41 @@ export class AppSettingsComponent {
   );
 
   constructor() {
-    effect(() => this.currentLanguage.set(this.form.language().value() as Language));
-    effect(() => this.animations.set(this.form.animations().value()));
-    effect(() => this.showSeconds.set(this.form.showSeconds().value()));
-    effect(() => this.forecastDays.set(Number(this.form.forecastDays().value()) as ForecastDays));
-    effect(() => this.assessmentAltitude.set(Number(this.form.assessmentAltitude().value()) as AssessmentAltitude));
-    effect(() => this.showOtherAltitudeValues.set(this.form.showOtherAltitudeValues().value()));
+    effect(() =>
+      this.settingsService.updateAppSettings({
+        language: this.form.language().value() as Language,
+      }),
+    );
+
+    effect(() =>
+      this.settingsService.updateAppSettings({
+        animations: this.form.animations().value(),
+      }),
+    );
+
+    effect(() =>
+      this.settingsService.updateAppSettings({
+        showSeconds: this.form.showSeconds().value(),
+      }),
+    );
+
+    effect(() =>
+      this.settingsService.updateAppSettings({
+        forecastDays: Number(this.form.forecastDays().value()) as ForecastDays,
+      }),
+    );
+
+    effect(() =>
+      this.settingsService.updateAppSettings({
+        assessmentAltitude: Number(this.form.assessmentAltitude().value()) as AssessmentAltitude,
+      }),
+    );
+
+    effect(() =>
+      this.settingsService.updateAppSettings({
+        showOtherAltitudeValues: this.form.showOtherAltitudeValues().value(),
+      }),
+    );
   }
 }
 

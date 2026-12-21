@@ -50,8 +50,10 @@ export class ForecastSettingsComponent implements OnDestroy {
   }
 
   protected updateSetting(forecast: ForecastSetting['forecast'], changes: Partial<ForecastSetting>): void {
-    this.cardSettings.update((settings) =>
-      settings.map((setting) => (setting.forecast === forecast ? { ...setting, ...changes } : setting)),
+    this.settingsService.updateForecasts((settings) =>
+      settings.map((setting) =>
+        setting.forecast === forecast ? ({ ...setting, ...changes } as ForecastSetting) : setting,
+      ),
     );
 
     const editedLimit = Object.keys(changes).some((key) =>
@@ -59,15 +61,13 @@ export class ForecastSettingsComponent implements OnDestroy {
     );
 
     if (editedLimit && (forecast === ForecastType.Temperature || forecast === ForecastType.WindSpeed)) {
-      this.settingsService.get((settings) => settings.drone).set('custom');
+      this.settingsService.updateDrone('custom');
     }
   }
 
   protected selectDrone(value: string): void {
-    const selection = this.settingsService.get((settings) => settings.drone);
-
     if (value === 'custom') {
-      selection.set('custom');
+      this.settingsService.updateDrone('custom');
       return;
     }
 
@@ -77,7 +77,7 @@ export class ForecastSettingsComponent implements OnDestroy {
       return;
     }
 
-    this.cardSettings.update((settings) =>
+    this.settingsService.updateForecasts((settings) =>
       settings.map((setting) => {
         if (setting.forecast === ForecastType.Temperature && setting.setting === ForecastSettingType.LowerUpper) {
           return {
@@ -101,7 +101,7 @@ export class ForecastSettingsComponent implements OnDestroy {
       }),
     );
 
-    selection.set(preset.name as DronePresetSelection);
+    this.settingsService.updateDrone(preset.name as DronePresetSelection);
   }
 
   protected updateShow(forecast: ForecastSetting['forecast'], show: boolean): void {
@@ -128,7 +128,7 @@ export class ForecastSettingsComponent implements OnDestroy {
     const reorderedSettings = [...settings];
     moveItemInArray(reorderedSettings, currentIndex, targetIndex);
 
-    this.cardSettings.set(reorderedSettings);
+    this.settingsService.updateForecasts(() => reorderedSettings);
 
     this.reorderAnnouncement.set(
       this.transloco.translate('settings.forecasts.moved', {
@@ -152,7 +152,7 @@ export class ForecastSettingsComponent implements OnDestroy {
       return;
     }
 
-    this.cardSettings.update((settings) => {
+    this.settingsService.updateForecasts((settings) => {
       const reorderedSettings = [...settings];
       moveItemInArray(reorderedSettings, event.previousIndex, event.currentIndex);
 

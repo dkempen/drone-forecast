@@ -4,8 +4,8 @@ import { TextMorphComponent } from '../../../../shared/components/text-morph/tex
 import { AssessmentAltitude } from '../../../settings/models/app-settings';
 import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { Height } from '../../models/forecast';
-import { ForecastCardComponent } from '../forecast-card/forecast-card.component';
 import { ForecastAltitudeValuesComponent } from '../forecast-altitude-values/forecast-altitude-values.component';
+import { ForecastCardComponent } from '../forecast-card/forecast-card.component';
 import { ForecastValueBaseComponent } from '../forecast-value-base/forecast-value-base.component';
 
 @Component({
@@ -51,7 +51,7 @@ export class ForecastValueDirectionComponent extends ForecastValueBaseComponent<
   });
 
   protected readonly angle = signal(0);
-  protected readonly animate = inject(SettingsService).get((x) => x.app.animations);
+  protected readonly animate = inject(SettingsService).select((x) => x.app.animations);
   protected readonly hasDirectionChanged = signal(false);
 
   protected readonly otherAngles = signal<Record<AssessmentAltitude, number>>({

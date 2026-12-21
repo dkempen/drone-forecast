@@ -9,7 +9,7 @@ import { SettingsService } from '../../../settings/services/settings/settings.se
 export class TimeService {
   public readonly hourNumber = signal(new Date().getHours());
   public readonly dayNumber = signal(0);
-  public readonly daysAhead = inject(SettingsService).get((x) => x.app.forecastDays);
+  public readonly daysAhead = inject(SettingsService).select((x) => x.app.forecastDays);
   public readonly time = computed(() => {
     const time = new Date(new Date().setHours(this.hourNumber(), 0, 0, 0));
     time.setDate(time.getDate() + this.dayNumber());

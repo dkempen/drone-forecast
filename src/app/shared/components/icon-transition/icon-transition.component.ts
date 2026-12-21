@@ -16,7 +16,7 @@ export class IconTransitionComponent {
   public readonly icon = input<string | null | undefined>(null);
 
   protected readonly displayedIcon = signal<string | null>(null);
-  protected readonly animations = inject(SettingsService).get((settings) => settings.app.animations);
+  protected readonly animations = inject(SettingsService).select((settings) => settings.app.animations);
 
   private readonly iconUpdates = new Subject<string | null | undefined>();
   private hasInitialIcon = false;

@@ -26,7 +26,7 @@ describe('ForecastAltitudeValuesComponent', () => {
         {
           provide: SettingsService,
           useValue: {
-            get: (selector: (settings: Settings) => unknown) => signal(selector(settings)),
+            select: (selector: (settings: Settings) => unknown) => signal(selector(settings)),
           },
         },
         {

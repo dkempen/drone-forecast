@@ -33,9 +33,7 @@ describe('ForecastValueHeightComponent', () => {
       ],
     }).compileComponents();
 
-    TestBed.inject(SettingsService)
-      .get((settings) => settings.app.assessmentAltitude)
-      .set(80);
+    TestBed.inject(SettingsService).updateAppSettings({ assessmentAltitude: 80 });
 
     fixture = TestBed.createComponent(ForecastValueHeightComponent);
 

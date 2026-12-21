@@ -12,7 +12,7 @@ export abstract class ForecastValueBaseComponent<TValue extends ForecastValueTyp
   public readonly card = input.required<ForecastCard>();
 
   protected readonly forecasts = inject(ForecastService).forecasts;
-  protected readonly assessmentAltitude = inject(SettingsService).get((x) => x.app.assessmentAltitude);
+  protected readonly assessmentAltitude = inject(SettingsService).select((x) => x.app.assessmentAltitude);
   protected readonly otherAltitudes = computed(() =>
     ASSESSMENT_ALTITUDES.filter((altitude) => altitude !== this.assessmentAltitude()),
   );

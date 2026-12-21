@@ -30,8 +30,8 @@ export class TimePickerComponent {
   protected readonly hour = this.timeService.hourNumber;
   protected readonly day = this.timeService.dayNumber;
   protected readonly currentTimeSelected = this.timeService.currentTimeSelected;
-  protected readonly forecastDays = this.settingsService.get((settings) => settings.app.forecastDays);
-  protected readonly showSeconds = this.settingsService.get((settings) => settings.app.showSeconds);
+  protected readonly forecastDays = this.settingsService.select((settings) => settings.app.forecastDays);
+  protected readonly showSeconds = this.settingsService.select((settings) => settings.app.showSeconds);
 
   protected readonly now = toSignal(timer(1000 - new Date().getMilliseconds(), 1000).pipe(map(() => new Date())), {
     initialValue: new Date(),

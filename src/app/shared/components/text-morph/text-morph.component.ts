@@ -39,7 +39,7 @@ export class TextMorphComponent implements AfterViewInit, OnDestroy {
 
   private readonly document = inject(DOCUMENT);
   private readonly locale = inject(LocaleService).locale;
-  protected readonly animated = inject(SettingsService).get((settings) => settings.app.animations);
+  protected readonly animated = inject(SettingsService).select((settings) => settings.app.animations);
 
   private readonly viewReady = signal(false);
   private readonly valueUpdates = new Subject<void>();

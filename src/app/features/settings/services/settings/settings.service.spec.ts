@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { Language } from '../../../../core/providers/i18n/i18n.provider';
+import { ForecastType } from '../../../forecast/models/forecast';
+import { ForecastLocation } from '../../../forecast/models/location';
+import { defaultForecastSettings } from '../../models/forecast-settings';
 
 import { SettingsService } from './settings.service';
 
@@ -16,11 +19,296 @@ describe('SettingsService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('defaults additional altitude values to false', () => {
+  it('provides complete default settings', () => {
+    expect(service.settings().forecasts).toEqual(defaultForecastSettings);
+    expect(service.settings().drone).toBe('custom');
+    expect(service.settings().location).toEqual({
+      selected: null,
+      favorites: [],
+    });
     expect(service.settings().app.showOtherAltitudeValues).toBe(false);
   });
 
-  it('defaults additional altitude values to false when loading older saved settings', () => {
+  it('stores every forecast identifier without unchanged default properties', () => {
+    TestBed.tick();
+
+    const persisted = JSON.parse(localStorage.getItem('settings') ?? '{}');
+
+    expect(persisted).toEqual({
+      forecasts: defaultForecastSettings.map(({ forecast }) => ({ forecast })),
+    });
+  });
+
+  it('does not store default application or location settings', () => {
+    TestBed.tick();
+
+    const persisted = JSON.parse(localStorage.getItem('settings') ?? '{}');
+
+    expect(persisted.app).toBeUndefined();
+    expect(persisted.drone).toBeUndefined();
+    expect(persisted.location).toBeUndefined();
+  });
+
+  it('provides reactive read-only selections', () => {
+    const animations = service.select((settings) => settings.app.animations);
+
+    expect(animations()).toBe(true);
+
+    service.updateAppSettings({ animations: false });
+
+    expect(animations()).toBe(false);
+    expect(service.settings().app.animations).toBe(false);
+  });
+
+  it('preserves unspecified application settings when applying a partial update', () => {
+    const original = service.settings().app;
+
+    service.updateAppSettings({ assessmentAltitude: 80 });
+
+    expect(service.settings().app).toEqual({
+      ...original,
+      assessmentAltitude: 80,
+    });
+  });
+
+  it('persists only non-default application settings', () => {
+    service.updateAppSettings({ assessmentAltitude: 80 });
+    TestBed.tick();
+
+    const persisted = JSON.parse(localStorage.getItem('settings') ?? '{}');
+
+    expect(persisted.app).toEqual({
+      assessmentAltitude: 80,
+    });
+    expect(persisted.app.animations).toBeUndefined();
+    expect(persisted.app.language).toBeUndefined();
+  });
+
+  it('removes application overrides when a setting is reset to its default', () => {
+    service.updateAppSettings({ assessmentAltitude: 80 });
+    TestBed.tick();
+
+    service.updateAppSettings({ assessmentAltitude: 10 });
+    TestBed.tick();
+
+    const persisted = JSON.parse(localStorage.getItem('settings') ?? '{}');
+
+    expect(persisted.app).toBeUndefined();
+  });
+
+  it('updates the document language when the application language changes', () => {
+    service.updateAppSettings({ language: Language.Dutch });
+    TestBed.tick();
+
+    expect(document.documentElement.lang).toBe(Language.Dutch);
+  });
+
+  it('persists only customized forecast properties', () => {
+    service.updateForecasts((forecasts) =>
+      forecasts.map((setting) =>
+        setting.forecast === ForecastType.Temperature ? { ...setting, fairLower: 5 } : setting,
+      ),
+    );
+
+    TestBed.tick();
+
+    const persisted = JSON.parse(localStorage.getItem('settings') ?? '{}');
+
+    expect(persisted.forecasts).toEqual(
+      defaultForecastSettings.map(({ forecast }) =>
+        forecast === ForecastType.Temperature ? { forecast, fairLower: 5 } : { forecast },
+      ),
+    );
+
+    expect(persisted.forecastOverrides).toBeUndefined();
+    expect(persisted.forecastOrder).toBeUndefined();
+    expect(persisted.version).toBeUndefined();
+  });
+
+  it('inherits unspecified forecast properties from the current defaults', () => {
+    localStorage.setItem(
+      'settings',
+      JSON.stringify({
+        forecasts: [
+          {
+            forecast: ForecastType.Temperature,
+            fairLower: 5,
+          },
+        ],
+      }),
+    );
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(SettingsService);
+
+    const temperature = service.settings().forecasts.find((setting) => setting.forecast === ForecastType.Temperature);
+
+    expect(temperature).toMatchObject({
+      fairLower: 5,
+      fairUpper: 35,
+      poorLower: 0,
+      poorUpper: 40,
+    });
+  });
+
+  it('removes explicitly deleted optional forecast properties', () => {
+    localStorage.setItem(
+      'settings',
+      JSON.stringify({
+        forecasts: [
+          {
+            forecast: ForecastType.Temperature,
+            fairLower: null,
+          },
+        ],
+      }),
+    );
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(SettingsService);
+
+    const temperature = service.settings().forecasts.find((setting) => setting.forecast === ForecastType.Temperature);
+
+    expect(temperature).not.toHaveProperty('fairLower');
+    expect(temperature).toHaveProperty('fairUpper', 35);
+  });
+
+  it('restores forecasts missing from stored settings using their defaults', () => {
+    localStorage.setItem(
+      'settings',
+      JSON.stringify({
+        forecasts: [{ forecast: ForecastType.Visibility }, { forecast: ForecastType.Conditions }],
+      }),
+    );
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(SettingsService);
+
+    expect(service.settings().forecasts.map((setting) => setting.forecast)).toEqual([
+      ForecastType.Visibility,
+      ForecastType.Conditions,
+      ForecastType.Sun,
+      ForecastType.Temperature,
+      ForecastType.Precipitation,
+      ForecastType.WindSpeed,
+      ForecastType.WindGusts,
+      ForecastType.WindDirection,
+      ForecastType.CloudCover,
+    ]);
+
+    expect(service.settings().forecasts.find((setting) => setting.forecast === ForecastType.Visibility)).toEqual(
+      defaultForecastSettings.find((setting) => setting.forecast === ForecastType.Visibility),
+    );
+  });
+
+  it('preserves the stored forecast order', () => {
+    localStorage.setItem(
+      'settings',
+      JSON.stringify({
+        forecasts: [
+          { forecast: ForecastType.Visibility },
+          { forecast: ForecastType.Conditions },
+          { forecast: ForecastType.WindSpeed },
+        ],
+      }),
+    );
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(SettingsService);
+
+    expect(
+      service
+        .settings()
+        .forecasts.slice(0, 3)
+        .map((setting) => setting.forecast),
+    ).toEqual([ForecastType.Visibility, ForecastType.Conditions, ForecastType.WindSpeed]);
+  });
+
+  it('omits empty favorites and the default null location from storage', () => {
+    service.updateLocationSettings({
+      favorites: [],
+      selected: null,
+    });
+
+    TestBed.tick();
+
+    const persisted = JSON.parse(localStorage.getItem('settings') ?? '{}');
+
+    expect(persisted.location).toBeUndefined();
+  });
+
+  it('stores the selected location and favorites', () => {
+    const location: ForecastLocation = {
+      id: 1,
+      name: 'Amsterdam',
+      country: 'Netherlands',
+      latitude: 52.37,
+      longitude: 4.9,
+    };
+
+    service.updateLocationSettings({
+      selected: location,
+      favorites: [location],
+    });
+
+    TestBed.tick();
+
+    const persisted = JSON.parse(localStorage.getItem('settings') ?? '{}');
+
+    expect(persisted.location).toEqual({
+      selected: location,
+      favorites: [location],
+    });
+  });
+
+  it('loads the original complete settings format and normalizes it automatically', () => {
+    const original = structuredClone(service.settings());
+
+    original.app.assessmentAltitude = 80;
+    original.forecasts = original.forecasts.map((setting) =>
+      setting.forecast === ForecastType.Temperature ? { ...setting, fairLower: 5 } : setting,
+    );
+
+    localStorage.setItem('settings', JSON.stringify(original));
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(SettingsService);
+
+    expect(service.settings().app.assessmentAltitude).toBe(80);
+
+    expect(service.settings().forecasts.find((setting) => setting.forecast === ForecastType.Temperature)).toMatchObject(
+      {
+        fairLower: 5,
+        fairUpper: 35,
+        poorLower: 0,
+        poorUpper: 40,
+      },
+    );
+
+    TestBed.tick();
+
+    const persisted = JSON.parse(localStorage.getItem('settings') ?? '{}');
+
+    expect(persisted.version).toBeUndefined();
+    expect(persisted.app).toEqual({
+      assessmentAltitude: 80,
+    });
+
+    expect(persisted.forecasts).toEqual(
+      defaultForecastSettings.map(({ forecast }) =>
+        forecast === ForecastType.Temperature ? { forecast, fairLower: 5 } : { forecast },
+      ),
+    );
+
+    expect(persisted.location).toBeUndefined();
+  });
+
+  it('loads older saved settings with missing application and location properties', () => {
     localStorage.setItem(
       'settings',
       JSON.stringify({
@@ -42,32 +330,9 @@ describe('SettingsService', () => {
     service = TestBed.inject(SettingsService);
 
     expect(service.settings().app.showOtherAltitudeValues).toBe(false);
-  });
-
-  it('updates the document language when the application language changes', () => {
-    service.get((settings) => settings.app.language).set(Language.Dutch);
-    TestBed.tick();
-
-    expect(document.documentElement.lang).toBe(Language.Dutch);
-  });
-
-  it('provides location defaults when loading older saved settings', () => {
-    localStorage.setItem('settings', JSON.stringify({ app: {}, forecasts: [] }));
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(SettingsService);
-
-    expect(service.settings().location).toEqual({ selected: null, favorites: [] });
-  });
-
-  it('stores the selected location and favorites under the existing settings key', () => {
-    const location = { id: 1, name: 'Amsterdam', country: 'Netherlands', latitude: 52.37, longitude: 4.9 };
-    service.get((settings) => settings.location.selected).set(location);
-    service.get((settings) => settings.location.favorites).set([location]);
-
-    TestBed.tick();
-    const persisted = JSON.parse(localStorage.getItem('settings') ?? '{}');
-
-    expect(persisted.location).toEqual({ selected: location, favorites: [location] });
+    expect(service.settings().location).toEqual({
+      selected: null,
+      favorites: [],
+    });
   });
 });

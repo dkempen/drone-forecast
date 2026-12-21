@@ -12,7 +12,7 @@ describe('LimitService', () => {
   let settingsService: SettingsService;
 
   const setForecastSetting = (setting: ForecastSetting): void => {
-    settingsService.get((settings) => settings.forecasts).set([setting]);
+    settingsService.updateForecasts(() => [setting]);
   };
 
   beforeEach(() => {
@@ -28,7 +28,7 @@ describe('LimitService', () => {
   });
 
   it('returns Good when a forecast setting is missing or hidden', () => {
-    settingsService.get((settings) => settings.forecasts).set([]);
+    settingsService.updateForecasts(() => []);
 
     expect(service.conclusionFor('windSpeed', 20)).toBe(Conclusion.Good);
 
@@ -161,7 +161,7 @@ describe('LimitService', () => {
     });
 
     const altitude: AssessmentAltitude = 80;
-    settingsService.get((settings) => settings.app.assessmentAltitude).set(altitude);
+    settingsService.updateAppSettings({ assessmentAltitude: altitude });
 
     const temperature = {
       at10m: -5,

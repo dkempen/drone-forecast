@@ -6,7 +6,12 @@
 <div class="row align-items-center mb-5">
   <label for="drone-preset" class="sm:col-4 col-form-label"> {{ 'settings.forecasts.dronePreset' | transloco }} </label>
   <div class="col-auto">
-    <select id="drone-preset" class="form-control form-control-sm" (change)="selectDrone($any($event.target).value)">
+    <select
+      #dronePreset
+      id="drone-preset"
+      class="form-control form-control-sm"
+      (change)="selectDrone(dronePreset.value)"
+    >
       <option value="custom" [selected]="selectedDrone() === 'custom'">
         {{ 'settings.forecasts.custom' | transloco }}
       </option>
@@ -124,12 +129,13 @@
             <td class="align-middle">
               <div class="d-flex align-items-center justify-content-center mb-0">
                 <input
+                  #showForecast
                   [id]="'show-' + card.type"
                   type="checkbox"
                   class="check m-0"
                   [attr.aria-labelledby]="'forecast-label-' + card.type + ' forecast-show-label'"
                   [checked]="setting.show"
-                  (change)="updateShow(setting.forecast, $any($event.target).checked)"
+                  (change)="updateShow(setting.forecast, showForecast.checked)"
                 />
               </div>
             </td>

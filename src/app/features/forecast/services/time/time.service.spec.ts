@@ -1,9 +1,11 @@
 import { TestBed } from '@angular/core/testing';
+import { SettingsService } from '../../../settings/services/settings/settings.service';
 
 import { TimeService } from './time.service';
 
 describe('TimeService', () => {
   let service: TimeService;
+  let settingsService: SettingsService;
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -11,6 +13,7 @@ describe('TimeService', () => {
 
     TestBed.configureTestingModule({});
     service = TestBed.inject(TimeService);
+    settingsService = TestBed.inject(SettingsService);
     TestBed.tick();
   });
 
@@ -76,7 +79,7 @@ describe('TimeService', () => {
     service.dayNumber.set(5);
     TestBed.tick();
 
-    service.daysAhead.set(3);
+    settingsService.updateAppSettings({ forecastDays: 3 });
     TestBed.tick();
 
     expect(service.dayNumber()).toBe(0);

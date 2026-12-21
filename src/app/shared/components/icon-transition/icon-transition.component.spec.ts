@@ -16,7 +16,7 @@ describe('IconTransitionComponent', () => {
         {
           provide: SettingsService,
           useValue: {
-            get: () => signal(true),
+            select: () => signal(true),
           },
         },
       ],
@@ -59,7 +59,7 @@ describe('IconTransitionComponent', () => {
       expect(fixture.nativeElement.querySelector('.bi-cloud-rain')).not.toBeNull();
       expect(fixture.nativeElement.querySelector('.bi-cloud')).toBeNull();
     } finally {
-      fixture.destroy();
+      fixture?.destroy();
       vi.useRealTimers();
     }
   });

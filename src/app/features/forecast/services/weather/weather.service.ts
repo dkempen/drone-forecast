@@ -23,7 +23,7 @@ export class WeatherService {
   private readonly location = inject(LocationService).currentLocation;
   private readonly settings = inject(SettingsService);
 
-  private readonly days = this.settings.get((x) => x.app.forecastDays);
+  private readonly days = this.settings.select((x) => x.app.forecastDays);
   private readonly timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   private readonly query = injectQuery(() => {

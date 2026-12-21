@@ -18,8 +18,10 @@ import { WeatherCode } from '../../models/weather';
   providedIn: 'root',
 })
 export class LimitService {
-  public readonly cardSettings = inject(SettingsService).get((x) => x.forecasts);
-  private readonly assessmentAltitude = inject(SettingsService).get((x) => x.app.assessmentAltitude);
+  private readonly settings = inject(SettingsService);
+
+  public readonly cardSettings = this.settings.select((x) => x.forecasts);
+  private readonly assessmentAltitude = this.settings.select((x) => x.app.assessmentAltitude);
 
   public conclusionFor(
     key: keyof Forecasts,
