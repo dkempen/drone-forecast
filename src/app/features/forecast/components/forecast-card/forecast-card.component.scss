@@ -6,7 +6,7 @@ article {
 }
 
 @include bp.media-breakpoint-down(sm) {
-  h3 {
+  h2 {
     font-size: 1rem;
   }
 }

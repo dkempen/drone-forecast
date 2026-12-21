@@ -23,6 +23,13 @@ describe('ForecastPageComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('provides a page-level heading', () => {
+    const headings = fixture.nativeElement.querySelectorAll('h1');
+
+    expect(headings).toHaveLength(1);
+    expect(headings[0].textContent.trim()).toBe('Drone Forecast');
+  });
+
   it('keeps the forecast dashboard visible regardless of location availability', () => {
     expect(fixture.nativeElement.querySelector('app-summary-card')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('app-forecast-cards')).not.toBeNull();

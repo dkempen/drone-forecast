@@ -8,10 +8,10 @@
   [class.theme-secondary]="!conclusion || conclusion === type.Unknown"
   [class.placeholder-pulse]="forecast() === null"
 >
-  <h3 class="mb-0 flex-shrink-0 text-break d-flex align-items-center justify-content-center">
+  <h2 class="fs-xl mb-0 flex-shrink-0 text-break d-flex align-items-center justify-content-center">
     <app-icon-transition [icon]="icon()" />
     <span>{{ `forecastType.${card().type}` | transloco }}</span>
-  </h3>
+  </h2>
 
   <div class="flex-grow-1 d-flex align-items-center w-100 card-content">
     <ng-content />

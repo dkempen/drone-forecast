@@ -13,12 +13,12 @@
       aria-atomic="true"
     >
       @if (conclusion() !== type.Unknown) {
-        <h3 class="mb-0 fs-3xl">
+        <h2 class="mb-0 fs-3xl">
           <app-icon-transition [icon]="icon()" />
           <app-text-morph [value]="`conclusion.${conclusion()}` | transloco" />
-        </h3>
+        </h2>
       } @else {
-        <h3 class="placeholder fs-3xl w-25 mb-0">​</h3>
+        <h2 class="placeholder fs-3xl w-25 mb-0">​</h2>
       }
     </section>
   }
