@@ -2,24 +2,25 @@
 import { z } from 'zod';
 
 const nullableNumber = z.number().nullable();
+const nullableDayNight = z.union([z.literal(0), z.literal(1)]).nullable();
 
 const hourlyResponseSchema = z.object({
   time: z.array(z.number()),
   precipitation_probability: z.array(nullableNumber),
-  weathercode: z.array(z.number().int().nullable()),
-  is_day: z.array(z.number().int().nullable()),
-  cloudcover: z.array(nullableNumber),
+  weather_code: z.array(z.number().int().nullable()),
+  is_day: z.array(nullableDayNight),
+  cloud_cover: z.array(nullableNumber),
   visibility: z.array(nullableNumber),
   temperature_2m: z.array(nullableNumber),
   temperature_80m: z.array(nullableNumber),
   temperature_120m: z.array(nullableNumber),
-  windspeed_10m: z.array(nullableNumber),
-  windspeed_80m: z.array(nullableNumber),
-  windspeed_120m: z.array(nullableNumber),
-  winddirection_10m: z.array(nullableNumber),
-  winddirection_80m: z.array(nullableNumber),
-  winddirection_120m: z.array(nullableNumber),
-  windgusts_10m: z.array(nullableNumber),
+  wind_speed_10m: z.array(nullableNumber),
+  wind_speed_80m: z.array(nullableNumber),
+  wind_speed_120m: z.array(nullableNumber),
+  wind_direction_10m: z.array(nullableNumber),
+  wind_direction_80m: z.array(nullableNumber),
+  wind_direction_120m: z.array(nullableNumber),
+  wind_gusts_10m: z.array(nullableNumber),
 });
 
 const dailyResponseSchema = z.object({
