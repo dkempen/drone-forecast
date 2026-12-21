@@ -26,6 +26,7 @@ export class TimeService {
     timer(msUntilNextHour, hourInMs)
       .pipe(
         takeUntilDestroyed(),
+        // A manually selected hour intentionally disables automatic clock updates until the user selects Now.
         filter(() => this.currentTimeSelected()),
       )
       .subscribe(() => this.hourNumber.set(new Date().getHours()));
