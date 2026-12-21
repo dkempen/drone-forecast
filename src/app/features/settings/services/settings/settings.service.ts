@@ -21,7 +21,7 @@ export class SettingsService {
       showSeconds: false,
       forecastDays: 7,
       assessmentAltitude: 10,
-      showOtherAltitudeValues: true,
+      showOtherAltitudeValues: false,
     },
     forecasts: defaultForecastSettings,
     drone: 'custom',
@@ -36,8 +36,12 @@ export class SettingsService {
 
   constructor() {
     effect(() => this.saveSettings(this.settings()));
-    effect(() => this.translocoService.setActiveLang(this.language()));
-    effect(() => (document.documentElement.lang = this.translocoService.getActiveLang()));
+    effect(() => {
+      const language = this.language();
+
+      this.translocoService.setActiveLang(language);
+      document.documentElement.lang = language;
+    });
   }
 
   public get<TValue>(selector: (settings: Settings) => TValue): WritableSignal<TValue> {
