@@ -10,6 +10,6 @@ COPY . .
 ARG APP_VERSION=development
 RUN pnpm build --define "__APP_VERSION__='${APP_VERSION}'"
 
-FROM ghcr.io/static-web-server/static-web-server:3.0.0-beta.5 AS run
+FROM ghcr.io/static-web-server/static-web-server:3.0.0-beta.6 AS run
 
 COPY --from=build /app/dist/drone-forecast/browser .
