@@ -25,12 +25,20 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .forecast-refresh-icon.spinner-rotate {
-    animation-duration: var(--animation-duration-long);
-  }
-}
-
 .forecast-refresh:not(:disabled):hover .forecast-refresh-icon:not(.spinner-rotate) {
   transform: rotate(-25deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forecast-refresh-icon {
+    transition: none;
+  }
+
+  .forecast-refresh-icon.spinner-rotate {
+    animation: none;
+  }
+
+  .forecast-refresh:not(:disabled):hover .forecast-refresh-icon:not(.spinner-rotate) {
+    transform: none;
+  }
 }

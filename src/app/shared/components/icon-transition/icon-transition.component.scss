@@ -47,6 +47,6 @@
 @media (prefers-reduced-motion: reduce) {
   .icon-transition__enter,
   .icon-transition__leave {
-    animation-duration: 1ms;
+    animation: none;
   }
 }

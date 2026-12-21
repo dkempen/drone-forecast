@@ -91,4 +91,8 @@
   .altitude-value::before {
     transition: none;
   }
+
+  .altitude-arrow {
+    transition: none !important;
+  }
 }

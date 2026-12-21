@@ -83,3 +83,13 @@ $compass-size: 3rem;
     font-size: 1.5rem !important;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow.animate {
+    transition: none;
+  }
+
+  .wind .bi {
+    animation: none;
+  }
+}
