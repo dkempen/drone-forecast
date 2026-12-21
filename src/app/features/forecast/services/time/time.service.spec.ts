@@ -6,11 +6,79 @@ describe('TimeService', () => {
   let service: TimeService;
 
   beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 5, 15, 10, 30));
+
     TestBed.configureTestingModule({});
     service = TestBed.inject(TimeService);
+    TestBed.tick();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('should be created', () => {
     expect(service).toBeTruthy();
+  });
+
+  it('initializes the selected time to the current hour', () => {
+    expect(service.hourNumber()).toBe(10);
+    expect(service.dayNumber()).toBe(0);
+    expect(service.time()).toEqual(new Date(2026, 5, 15, 10));
+    expect(service.currentTimeSelected()).toBe(true);
+  });
+
+  it('calculates the selected time when the hour or day changes', () => {
+    service.hourNumber.set(14);
+    service.dayNumber.set(2);
+
+    expect(service.time()).toEqual(new Date(2026, 5, 17, 14));
+  });
+
+  it('updates whether the current time is selected', () => {
+    service.hourNumber.set(9);
+    TestBed.tick();
+
+    expect(service.currentTimeSelected()).toBe(false);
+
+    service.hourNumber.set(10);
+    TestBed.tick();
+
+    expect(service.currentTimeSelected()).toBe(true);
+
+    service.dayNumber.set(1);
+    TestBed.tick();
+
+    expect(service.currentTimeSelected()).toBe(false);
+
+    service.dayNumber.set(0);
+    TestBed.tick();
+
+    expect(service.currentTimeSelected()).toBe(true);
+  });
+
+  it('allows selecting days within the configured forecast range', () => {
+    service.dayNumber.set(6);
+    TestBed.tick();
+
+    expect(service.dayNumber()).toBe(6);
+  });
+
+  it('resets the selected day when it reaches the forecast-day limit', () => {
+    service.dayNumber.set(7);
+    TestBed.tick();
+
+    expect(service.dayNumber()).toBe(0);
+  });
+
+  it('resets the selected day when the forecast range is reduced', () => {
+    service.dayNumber.set(5);
+    TestBed.tick();
+
+    service.daysAhead.set(3);
+    TestBed.tick();
+
+    expect(service.dayNumber()).toBe(0);
   });
 });

@@ -2,11 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { setInput } from '../../../../shared/util/test/test.util';
 import { ForecastType } from '../../../forecast/models/forecast';
-import { ForecastSettingType } from '../../models/forecast-settings';
+import { ForecastSettingLower, ForecastSettingType } from '../../models/forecast-settings';
 import { LowerForecastSettingComponent } from './forecast-setting-lower.component';
 
 describe('ForecastSettingLowerComponent', () => {
-  let component: LowerForecastSettingComponent;
   let fixture: ComponentFixture<LowerForecastSettingComponent>;
 
   beforeEach(async () => {
@@ -15,16 +14,53 @@ describe('ForecastSettingLowerComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(LowerForecastSettingComponent);
+
     setInput(fixture, 'setting', {
       setting: ForecastSettingType.Lower,
       forecast: ForecastType.Visibility,
       show: true,
-    });
-    component = fixture.componentInstance;
-    await fixture.whenStable();
+      fairLower: 3,
+      poorLower: 1,
+    } satisfies ForecastSettingLower);
+
+    fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('emits the updated fair lower threshold', () => {
+    const changes: Partial<ForecastSettingLower>[] = [];
+    fixture.componentInstance.valueChange.subscribe((value) => changes.push(value));
+
+    const input = fixture.nativeElement.querySelector('#fair-lower-visibility') as HTMLInputElement;
+
+    input.value = '2.5';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+
+    expect(changes).toEqual([{ fairLower: 2.5 }]);
+  });
+
+  it('emits null when the threshold is cleared', () => {
+    const changes: Partial<ForecastSettingLower>[] = [];
+    fixture.componentInstance.valueChange.subscribe((value) => changes.push(value));
+
+    const input = fixture.nativeElement.querySelector('#poor-lower-visibility') as HTMLInputElement;
+
+    input.value = '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+
+    expect(changes).toEqual([{ poorLower: null }]);
+  });
+
+  it('disables threshold inputs when the setting is hidden', () => {
+    setInput(fixture, 'setting', {
+      setting: ForecastSettingType.Lower,
+      forecast: ForecastType.Visibility,
+      show: false,
+    } satisfies ForecastSettingLower);
+    fixture.detectChanges();
+
+    const inputs = fixture.nativeElement.querySelectorAll('input') as NodeListOf<HTMLInputElement>;
+
+    expect(inputs.length).toBe(2);
+    expect(Array.from(inputs).every((input) => input.disabled)).toBe(true);
   });
 });

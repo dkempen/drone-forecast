@@ -39,7 +39,7 @@ describe('LocationOnboardingComponent', () => {
   });
 
   it('shows one message and exactly two buttons', () => {
-    expect(fixture.nativeElement.querySelectorAll('h3')).toHaveLength(1);
+    expect(fixture.nativeElement.querySelectorAll('h2')).toHaveLength(1);
     expect(fixture.nativeElement.querySelectorAll('button')).toHaveLength(2);
   });
 

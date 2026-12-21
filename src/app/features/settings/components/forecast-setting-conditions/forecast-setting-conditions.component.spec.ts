@@ -2,7 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { setInput } from '../../../../shared/util/test/test.util';
 import { ForecastType } from '../../../forecast/models/forecast';
-import { ForecastSettingType } from '../../models/forecast-settings';
+import { WeatherCode } from '../../../forecast/models/weather';
+import { ForecastSettingConditions, ForecastSettingType } from '../../models/forecast-settings';
 import { ForecastSettingConditionsComponent } from './forecast-setting-conditions.component';
 
 describe('ForecastSettingConditionsComponent', () => {
@@ -15,16 +16,42 @@ describe('ForecastSettingConditionsComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(ForecastSettingConditionsComponent);
+
     setInput(fixture, 'setting', {
       setting: ForecastSettingType.Conditions,
       forecast: ForecastType.Conditions,
       show: true,
-    });
+      fair: [WeatherCode.RainSlight],
+      poor: [WeatherCode.Thunderstorm],
+    } satisfies ForecastSettingConditions);
+
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('keeps fair and poor weather selections mutually exclusive', () => {
+    const api = component as unknown as {
+      availableWeatherCodes: (type: 'fair' | 'poor') => WeatherCode[];
+      selectedWeatherCodes: (type: 'fair' | 'poor') => WeatherCode[];
+    };
+
+    expect(api.selectedWeatherCodes('fair')).toEqual([WeatherCode.RainSlight]);
+    expect(api.selectedWeatherCodes('poor')).toEqual([WeatherCode.Thunderstorm]);
+
+    expect(api.availableWeatherCodes('fair')).not.toContain(WeatherCode.Thunderstorm);
+    expect(api.availableWeatherCodes('poor')).not.toContain(WeatherCode.RainSlight);
+  });
+
+  it('emits updated weather-code selections', () => {
+    const changes: Partial<ForecastSettingConditions>[] = [];
+    component.valueChange.subscribe((value) => changes.push(value));
+
+    const api = component as unknown as {
+      updateCondition: (type: 'fair' | 'poor', values: WeatherCode[]) => void;
+    };
+
+    api.updateCondition('fair', [WeatherCode.Fog]);
+
+    expect(changes).toEqual([{ fair: [WeatherCode.Fog] }]);
   });
 });

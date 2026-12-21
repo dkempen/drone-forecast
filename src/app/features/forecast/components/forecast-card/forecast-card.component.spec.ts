@@ -1,12 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { setInput } from '../../../../shared/util/test/test.util';
-import { ForecastType } from '../../models/forecast';
-import { ForecastValueNumberComponent } from '../forecast-value-number/forecast-value-number.component';
+import { Conclusion, ForecastType } from '../../models/forecast';
 import { ForecastCardComponent } from './forecast-card.component';
 
 describe('ForecastCardComponent', () => {
-  let component: ForecastCardComponent;
   let fixture: ComponentFixture<ForecastCardComponent>;
 
   beforeEach(async () => {
@@ -15,18 +12,46 @@ describe('ForecastCardComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(ForecastCardComponent);
-    component = fixture.componentInstance;
-    setInput(fixture, 'card', {
-      component: ForecastValueNumberComponent,
+
+    fixture.componentRef.setInput('card', {
       type: ForecastType.Precipitation,
-      icon: 'bi-cloud-rain',
-      property: 'precipitation',
     });
-    setInput(fixture, 'forecast', null);
-    await fixture.whenStable();
+    fixture.componentRef.setInput('forecast', null);
+    fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it.each([
+    [Conclusion.Good, 'theme-success'],
+    [Conclusion.Fair, 'theme-warning'],
+    [Conclusion.Poor, 'theme-danger'],
+    [Conclusion.Unknown, 'theme-secondary'],
+  ])('applies the matching status class for %s', (conclusion, expectedClass) => {
+    fixture.componentRef.setInput('forecast', {
+      value: 10,
+      conclusion,
+    });
+    fixture.detectChanges();
+
+    const article = fixture.nativeElement.querySelector('article');
+
+    expect(article.classList.contains(expectedClass)).toBe(true);
+  });
+
+  it('shows the loading placeholder when no forecast is available', () => {
+    const article = fixture.nativeElement.querySelector('article');
+
+    expect(article.classList.contains('placeholder-pulse')).toBe(true);
+  });
+
+  it('removes the loading placeholder when forecast data becomes available', () => {
+    fixture.componentRef.setInput('forecast', {
+      value: 10,
+      conclusion: Conclusion.Good,
+    });
+    fixture.detectChanges();
+
+    const article = fixture.nativeElement.querySelector('article');
+
+    expect(article.classList.contains('placeholder-pulse')).toBe(false);
   });
 });
