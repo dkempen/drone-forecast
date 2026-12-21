@@ -1,5 +1,6 @@
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+
 import { Conclusion } from '../../models/forecast';
 import { ForecastService } from '../../services/forecast/forecast.service';
 import { DeviceLocationStatus, LocationService } from '../../services/location/location.service';
@@ -7,11 +8,13 @@ import { SummaryCardComponent } from './summary-card.component';
 
 describe('SummaryCardComponent', () => {
   let fixture: ComponentFixture<SummaryCardComponent>;
+  let conclusion: WritableSignal<Conclusion>;
   let hasLocation: WritableSignal<boolean>;
   let isCheckingInitialLocation: WritableSignal<boolean>;
   let deviceLocationStatus: WritableSignal<DeviceLocationStatus>;
 
   beforeEach(async () => {
+    conclusion = signal(Conclusion.Unknown);
     hasLocation = signal(false);
     isCheckingInitialLocation = signal(false);
     deviceLocationStatus = signal<DeviceLocationStatus>('idle');
@@ -22,7 +25,7 @@ describe('SummaryCardComponent', () => {
         {
           provide: ForecastService,
           useValue: {
-            conclusion: signal(Conclusion.Unknown).asReadonly(),
+            conclusion: conclusion.asReadonly(),
           },
         },
         {
@@ -65,5 +68,18 @@ describe('SummaryCardComponent', () => {
 
     expect(fixture.nativeElement.querySelector('app-location-onboarding')).toBeNull();
     expect(fixture.nativeElement.querySelector('.btn-solid')).not.toBeNull();
+  });
+
+  it.each([
+    { value: Conclusion.Good, expectedIcon: 'bi-hand-thumbs-up' },
+    { value: Conclusion.Fair, expectedIcon: 'bi-exclamation-triangle' },
+    { value: Conclusion.Poor, expectedIcon: 'bi-x-octagon' },
+    { value: Conclusion.Unknown, expectedIcon: null },
+  ])('maps $value to the correct icon', ({ value, expectedIcon }) => {
+    conclusion.set(value);
+
+    const icon = Reflect.get(fixture.componentInstance, 'icon') as () => string | null;
+
+    expect(icon()).toBe(expectedIcon);
   });
 });

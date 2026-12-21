@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 
 import { AboutSettingsComponent } from './about-settings.component';
 
@@ -14,6 +15,10 @@ describe('AboutSettingsComponent', () => {
     fixture = TestBed.createComponent(AboutSettingsComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it('should create', () => {
@@ -39,5 +44,23 @@ describe('AboutSettingsComponent', () => {
 
   it('renders the flight-safety disclaimer section', () => {
     expect(fixture.nativeElement.querySelector('#settings-about-safety-title')).not.toBeNull();
+  });
+
+  it('uses Development when the build version is undefined', async () => {
+    vi.stubGlobal('__APP_VERSION__', undefined);
+    vi.resetModules();
+
+    const { APP_VERSION } = await import('../../../../core/version');
+
+    expect(APP_VERSION).toBe('Development');
+  });
+
+  it('uses the injected build version when available', async () => {
+    vi.stubGlobal('__APP_VERSION__', '1.2.3');
+    vi.resetModules();
+
+    const { APP_VERSION } = await import('../../../../core/version');
+
+    expect(APP_VERSION).toBe('1.2.3');
   });
 });

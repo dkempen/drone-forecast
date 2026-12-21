@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { SettingsService } from '../../../settings/services/settings/settings.service';
+import { vi } from 'vitest';
 
+import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { TimeService } from './time.service';
 
 describe('TimeService', () => {
@@ -83,5 +84,26 @@ describe('TimeService', () => {
     TestBed.tick();
 
     expect(service.dayNumber()).toBe(0);
+  });
+
+  it('updates the selected hour when the next hour begins', () => {
+    vi.advanceTimersByTime(30 * 60 * 1000 + 1);
+    TestBed.tick();
+
+    expect(service.hourNumber()).toBe(11);
+    expect(service.currentTimeSelected()).toBe(true);
+  });
+
+  it('does not update the selected hour after a manual time selection', () => {
+    service.hourNumber.set(9);
+    TestBed.tick();
+
+    expect(service.currentTimeSelected()).toBe(false);
+
+    vi.advanceTimersByTime(30 * 60 * 1000 + 1);
+    TestBed.tick();
+
+    expect(service.hourNumber()).toBe(9);
+    expect(service.currentTimeSelected()).toBe(false);
   });
 });

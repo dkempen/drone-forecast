@@ -56,8 +56,8 @@ jobs:
       - name: Check lint
         run: pnpm lint:check
 
-      - name: Test
-        run: pnpm exec ng test --watch=false
+      - name: Test and check coverage
+        run: pnpm test:coverage
 
       - name: Build
         run: pnpm build

@@ -1,8 +1,20 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Language } from '../../../../core/providers/i18n/i18n.provider';
+import { TranslocoService } from '@jsverse/transloco';
+import { firstValueFrom } from 'rxjs';
+
+import { Language, provideI18n } from '../../../../core/providers/i18n/i18n.provider';
 import { ForecastType } from '../../../forecast/models/forecast';
 import { ForecastLocation } from '../../../forecast/models/location';
+import { WeatherCode } from '../../../forecast/models/weather';
 import { defaultForecastSettings } from '../../models/forecast-settings';
+import {
+  settingsSchema,
+  storedForecastSettingSchema,
+  storedForecastsSchema,
+  storedSettingsSchema,
+} from '../../models/settings.schema';
 
 import { SettingsService } from './settings.service';
 
@@ -334,5 +346,110 @@ describe('SettingsService', () => {
       selected: null,
       favorites: [],
     });
+  });
+
+  it('validates the complete default settings object', () => {
+    expect(settingsSchema.safeParse(service.settings()).success).toBe(true);
+  });
+
+  it('rejects duplicate forecast settings', () => {
+    const settings = structuredClone(service.settings());
+    settings.forecasts.push(structuredClone(settings.forecasts[0]));
+
+    const result = settingsSchema.safeParse(settings);
+
+    expect(result.success).toBe(false);
+
+    if (!result.success) {
+      expect(result.error.issues.some((issue) => issue.message.includes('Duplicate forecast setting'))).toBe(true);
+    }
+  });
+
+  it('accepts sparse stored settings and explicitly deleted optional properties', () => {
+    expect(
+      storedSettingsSchema.safeParse({
+        app: { forecastDays: 7 },
+        forecasts: [{ forecast: ForecastType.Temperature, fairLower: null }],
+        location: { selected: null },
+      }).success,
+    ).toBe(true);
+
+    expect(
+      storedForecastSettingSchema.safeParse({
+        forecast: ForecastType.Temperature,
+        fairLower: null,
+      }).success,
+    ).toBe(true);
+  });
+
+  it('rejects invalid forecast values and weather codes', () => {
+    expect(
+      storedForecastSettingSchema.safeParse({
+        forecast: ForecastType.Conditions,
+        fair: [WeatherCode.Fog],
+        poor: [999],
+      }).success,
+    ).toBe(false);
+
+    expect(
+      storedForecastSettingSchema.safeParse({
+        forecast: ForecastType.Conditions,
+        fair: [61.5],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('rejects duplicate stored forecasts', () => {
+    const result = storedForecastsSchema.safeParse([
+      { forecast: ForecastType.Temperature },
+      { forecast: ForecastType.Temperature },
+    ]);
+
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects invalid application settings, drone presets and locations', () => {
+    expect(storedSettingsSchema.safeParse({ app: { forecastDays: 2 } }).success).toBe(false);
+    expect(storedSettingsSchema.safeParse({ drone: 'Unknown drone' }).success).toBe(false);
+
+    expect(
+      storedSettingsSchema.safeParse({
+        location: {
+          selected: {
+            id: 1,
+            name: 'Invalid',
+            country: 'Netherlands',
+            latitude: 91,
+            longitude: 4.9,
+          },
+        },
+      }).success,
+    ).toBe(false);
+  });
+
+  it('loads translations through the configured HTTP loader', async () => {
+    TestBed.resetTestingModule();
+
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), ...provideI18n()],
+    });
+
+    const transloco = TestBed.inject(TranslocoService);
+    const http = TestBed.inject(HttpTestingController);
+    const translationPromise = firstValueFrom(transloco.load(Language.Dutch));
+
+    const requests = http.match((request) => request.url.startsWith('i18n/'));
+    const dutchRequest = requests.find((request) => request.request.url === 'i18n/nl.json');
+
+    expect(dutchRequest).toBeDefined();
+
+    requests.forEach((request) => request.flush({ title: 'Drone Forecast' }));
+
+    await expect(translationPromise).resolves.toEqual([
+      { lang: 'nl', translation: { title: 'Drone Forecast' } },
+      { lang: 'en', translation: { title: 'Drone Forecast' } },
+    ]);
+
+    http.verify();
   });
 });

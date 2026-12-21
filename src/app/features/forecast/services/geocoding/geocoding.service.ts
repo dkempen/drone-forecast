@@ -8,7 +8,7 @@ const EMPTY_GEOCODING_RESPONSE: GeocodingResponse = {
   results: [],
 };
 
-function abortNotifier(signal: AbortSignal): Observable<void> {
+export function abortNotifier(signal: AbortSignal): Observable<void> {
   return new Observable<void>((subscriber) => {
     const onAbort = (): void => {
       subscriber.next();

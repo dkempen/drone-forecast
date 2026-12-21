@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
+import { SettingsService } from '../../../features/settings/services/settings/settings.service';
 import { setInput } from '../../util/test/test.util';
 import { TextMorphComponent } from './text-morph.component';
 
@@ -61,6 +62,7 @@ vi.mock('torph/plugins/odometer', () => ({
 describe('TextMorphComponent', () => {
   beforeEach(async () => {
     instances.length = 0;
+    localStorage.removeItem('settings');
 
     await TestBed.configureTestingModule({
       imports: [TextMorphComponent],
@@ -135,5 +137,61 @@ describe('TextMorphComponent', () => {
     expect(fixture.nativeElement.textContent).toBe('07°');
 
     fixture.destroy();
+  });
+
+  it('updates directly when animations are disabled', async () => {
+    TestBed.inject(SettingsService).updateAppSettings({ animations: false });
+
+    const fixture = await createFixture(123);
+
+    setInput(fixture, 'value', 456);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(instances).toHaveLength(1);
+    expect(instances[0]?.options.disabled).toBe(true);
+    expect(instances[0]?.updates).toEqual(['123', '456']);
+
+    fixture.destroy();
+  });
+
+  it('uses milliseconds when reading the animation duration', async () => {
+    const previousDuration = document.documentElement.style.getPropertyValue('--animation-duration');
+
+    document.documentElement.style.setProperty('--animation-duration', '250ms');
+
+    try {
+      const fixture = await createFixture(123);
+
+      expect(instances[0]?.options.duration).toBe(250);
+
+      fixture.destroy();
+    } finally {
+      if (previousDuration) {
+        document.documentElement.style.setProperty('--animation-duration', previousDuration);
+      } else {
+        document.documentElement.style.removeProperty('--animation-duration');
+      }
+    }
+  });
+
+  it('uses seconds when reading the animation duration', async () => {
+    const previousDuration = document.documentElement.style.getPropertyValue('--animation-duration');
+
+    document.documentElement.style.setProperty('--animation-duration', '0.5s');
+
+    try {
+      const fixture = await createFixture(123);
+
+      expect(instances[0]?.options.duration).toBe(500);
+
+      fixture.destroy();
+    } finally {
+      if (previousDuration) {
+        document.documentElement.style.setProperty('--animation-duration', previousDuration);
+      } else {
+        document.documentElement.style.removeProperty('--animation-duration');
+      }
+    }
   });
 });

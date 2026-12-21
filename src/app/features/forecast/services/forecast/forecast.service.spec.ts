@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { Conclusion, Forecasts } from '../../models/forecast';
+import { Conclusion, Forecasts, HourlyConclusions } from '../../models/forecast';
 import { Weather, WeatherCode } from '../../models/weather';
 import { LimitService } from '../limit/limit.service';
 import { TimeService } from '../time/time.service';
@@ -46,6 +46,13 @@ describe('ForecastService', () => {
     cloudCover: [10, 80],
     visibility: [20, 10],
   });
+
+  const getSummary = (conclusions: Conclusion[]): Conclusion =>
+    (
+      service as unknown as {
+        getSummary: (values: Conclusion[]) => Conclusion;
+      }
+    ).getSummary(conclusions);
 
   beforeEach(() => {
     weather = signal<Weather | null>(createWeather());
@@ -95,6 +102,61 @@ describe('ForecastService', () => {
     });
   });
 
+  it('uses sunset to match daily data when sunrise is missing', () => {
+    const forecast = createWeather();
+
+    forecast.sun.rise = [null];
+
+    weather.set(forecast);
+
+    const sun = service.hourlyForecasts()?.[firstTime.toISOString()].sun.value;
+
+    expect(sun).toEqual({
+      isDay: true,
+      rise: null,
+      set: sunset,
+    });
+  });
+
+  it('returns missing sunrise and sunset when the daily data belongs to another day', () => {
+    const forecast = createWeather();
+    const nextDaySunrise = new Date(sunrise);
+    const nextDaySunset = new Date(sunset);
+
+    nextDaySunrise.setDate(nextDaySunrise.getDate() + 1);
+    nextDaySunset.setDate(nextDaySunset.getDate() + 1);
+
+    forecast.sun.rise = [nextDaySunrise];
+    forecast.sun.set = [nextDaySunset];
+
+    weather.set(forecast);
+
+    const sun = service.hourlyForecasts()?.[firstTime.toISOString()].sun.value;
+
+    expect(sun).toEqual({
+      isDay: true,
+      rise: null,
+      set: null,
+    });
+  });
+
+  it('handles daily data with neither sunrise nor sunset', () => {
+    const forecast = createWeather();
+
+    forecast.sun.rise = [null];
+    forecast.sun.set = [null];
+
+    weather.set(forecast);
+
+    const sun = service.hourlyForecasts()?.[firstTime.toISOString()].sun.value;
+
+    expect(sun).toEqual({
+      isDay: true,
+      rise: null,
+      set: null,
+    });
+  });
+
   it('uses the selected time to expose the current forecast and conclusion', () => {
     expect(service.forecasts()?.weatherCode.value).toBe(WeatherCode.ClearSky);
     expect(service.conclusion()).toBe(Conclusion.Good);
@@ -119,5 +181,42 @@ describe('ForecastService', () => {
     expect(service.hourlyConclusions()).toBeNull();
     expect(service.forecasts()).toBeUndefined();
     expect(service.conclusion()).toBe(Conclusion.Unknown);
+  });
+
+  it('returns only forecasts belonging to the requested day', () => {
+    const today = new Date();
+    today.setHours(12, 0, 0, 0);
+
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    const hourly: HourlyConclusions = {
+      [yesterday.toISOString()]: Conclusion.Fair,
+      [today.toISOString()]: Conclusion.Good,
+      [tomorrow.toISOString()]: Conclusion.Poor,
+    };
+
+    expect(service.getHourlyForDay(hourly, 0)).toEqual({
+      [today.toISOString()]: Conclusion.Good,
+    });
+
+    expect(service.getHourlyForDay(hourly, 1)).toEqual({
+      [tomorrow.toISOString()]: Conclusion.Poor,
+    });
+  });
+
+  it('returns unknown when no conclusions are available', () => {
+    expect(getSummary([])).toBe(Conclusion.Unknown);
+    expect(getSummary([Conclusion.Unknown])).toBe(Conclusion.Unknown);
+  });
+
+  it('uses the worst known conclusion when aggregating results', () => {
+    expect(getSummary([Conclusion.Unknown, Conclusion.Good])).toBe(Conclusion.Good);
+    expect(getSummary([Conclusion.Good, Conclusion.Fair])).toBe(Conclusion.Fair);
+    expect(getSummary([Conclusion.Fair, Conclusion.Poor])).toBe(Conclusion.Poor);
+    expect(getSummary([Conclusion.Poor, Conclusion.Good])).toBe(Conclusion.Poor);
   });
 });

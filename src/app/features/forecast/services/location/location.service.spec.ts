@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
+
 import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { ForecastLocation } from '../../models/location';
 import { GEOLOCATION, GEOLOCATION_PERMISSION, LocationService } from './location.service';
@@ -10,6 +11,7 @@ describe('LocationService', () => {
   let watchPosition: ReturnType<typeof vi.fn>;
   let clearWatch: ReturnType<typeof vi.fn>;
   let resolvePermission: (permission: PermissionStatus) => void;
+  let rejectPermission: (reason?: unknown) => void;
 
   beforeEach(() => {
     localStorage.removeItem('settings');
@@ -29,8 +31,9 @@ describe('LocationService', () => {
           useValue: {
             query: vi.fn(
               () =>
-                new Promise<PermissionStatus>((resolve) => {
+                new Promise<PermissionStatus>((resolve, reject) => {
                   resolvePermission = resolve;
+                  rejectPermission = reject;
                 }),
             ),
           },
@@ -213,6 +216,14 @@ describe('LocationService', () => {
     expect(service.currentLocation()).toBeNull();
   });
 
+  it('opens and closes the location picker', () => {
+    service.openLocationPicker();
+    expect(service.locationPickerOpen()).toBe(true);
+
+    service.closeLocationPicker();
+    expect(service.locationPickerOpen()).toBe(false);
+  });
+
   it('allows an explicit request when permission is not already granted', () => {
     service.requestDeviceLocation();
 
@@ -228,5 +239,118 @@ describe('LocationService', () => {
 
     expect(service.deviceLocationStatus()).toBe('denied');
     expect(service.isCheckingInitialLocation()).toBe(false);
+  });
+
+  it('reports an error when the permissions query rejects', async () => {
+    rejectPermission(new Error('Permission query failed'));
+
+    await vi.waitFor(() => expect(service.isCheckingInitialLocation()).toBe(false));
+
+    expect(service.deviceLocationStatus()).toBe('idle');
+    expect(getCurrentPosition).not.toHaveBeenCalled();
+  });
+
+  it('reports unsupported when geolocation is unavailable', () => {
+    TestBed.resetTestingModule();
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: GEOLOCATION, useValue: null },
+        { provide: GEOLOCATION_PERMISSION, useValue: null },
+      ],
+    });
+
+    service = TestBed.inject(LocationService);
+
+    expect(service.deviceLocationStatus()).toBe('unsupported');
+    expect(service.isCheckingInitialLocation()).toBe(false);
+  });
+
+  it('does not perform an initial permission check when the permissions API is unavailable', () => {
+    TestBed.resetTestingModule();
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: GEOLOCATION, useValue: { getCurrentPosition, watchPosition, clearWatch } },
+        { provide: GEOLOCATION_PERMISSION, useValue: null },
+      ],
+    });
+
+    service = TestBed.inject(LocationService);
+
+    expect(service.deviceLocationStatus()).toBe('idle');
+    expect(service.isCheckingInitialLocation()).toBe(false);
+    expect(getCurrentPosition).not.toHaveBeenCalled();
+  });
+
+  it('handles a synchronous error when requesting a position', () => {
+    getCurrentPosition.mockImplementation(() => {
+      throw new Error('Geolocation failed');
+    });
+
+    service.requestDeviceLocation();
+
+    expect(service.deviceLocationStatus()).toBe('error');
+    expect(service.isCheckingInitialLocation()).toBe(false);
+  });
+
+  it('ignores callbacks from a superseded location request', () => {
+    service.requestDeviceLocation();
+    service.requestDeviceLocation();
+
+    const previousSuccess = getCurrentPosition.mock.calls[0][0] as PositionCallback;
+    const currentSuccess = getCurrentPosition.mock.calls[1][0] as PositionCallback;
+
+    previousSuccess({
+      coords: { latitude: 10, longitude: 20 },
+    } as GeolocationPosition);
+
+    expect(service.deviceCoordinates()).toBeNull();
+
+    currentSuccess({
+      coords: { latitude: 52.37, longitude: 4.9 },
+    } as GeolocationPosition);
+
+    expect(service.deviceCoordinates()).toEqual({ latitude: 52.37, longitude: 4.9 });
+  });
+
+  it('keeps the successful location when starting the location watch throws', () => {
+    watchPosition.mockImplementation(() => {
+      throw new Error('Watch failed');
+    });
+
+    service.requestDeviceLocation();
+
+    const success = getCurrentPosition.mock.calls[0][0] as PositionCallback;
+
+    success({
+      coords: { latitude: 52.37, longitude: 4.9 },
+    } as GeolocationPosition);
+
+    expect(service.deviceCoordinates()).toEqual({ latitude: 52.37, longitude: 4.9 });
+    expect(service.deviceLocationStatus()).toBe('available');
+  });
+
+  it('preserves the existing coordinates object when a location update is unchanged', async () => {
+    await setPermission('granted');
+    succeedWithLocation();
+
+    const previous = service.deviceCoordinates();
+    const update = watchPosition.mock.calls[0][0] as PositionCallback;
+
+    update({
+      coords: { latitude: 52.37, longitude: 4.9 },
+    } as GeolocationPosition);
+
+    expect(service.deviceCoordinates()).toBe(previous);
+  });
+
+  it('maps unknown geolocation error codes to error', () => {
+    service.requestDeviceLocation();
+
+    const error = getCurrentPosition.mock.calls[0][1] as PositionErrorCallback;
+    error({ code: 99 } as GeolocationPositionError);
+
+    expect(service.deviceLocationStatus()).toBe('error');
   });
 });

@@ -93,6 +93,35 @@ describe('LimitService', () => {
     expect(service.conclusionFor('sun', {})).toBe(Conclusion.Unknown);
   });
 
+  it('maps every forecast key to its setting type', () => {
+    setForecastSetting({ forecast: ForecastType.Conditions, setting: ForecastSettingType.None, show: true });
+    expect(service.conclusionFor('weatherCode', WeatherCode.ClearSky)).toBe(Conclusion.Good);
+
+    setForecastSetting({ forecast: ForecastType.Sun, setting: ForecastSettingType.None, show: true });
+    expect(service.conclusionFor('sun', { isDay: false })).toBe(Conclusion.Good);
+
+    setForecastSetting({ forecast: ForecastType.Temperature, setting: ForecastSettingType.None, show: true });
+    expect(service.conclusionFor('temperature', 20)).toBe(Conclusion.Good);
+
+    setForecastSetting({ forecast: ForecastType.Precipitation, setting: ForecastSettingType.None, show: true });
+    expect(service.conclusionFor('precipitation', 20)).toBe(Conclusion.Good);
+
+    setForecastSetting({ forecast: ForecastType.WindSpeed, setting: ForecastSettingType.None, show: true });
+    expect(service.conclusionFor('windSpeed', 20)).toBe(Conclusion.Good);
+
+    setForecastSetting({ forecast: ForecastType.WindGusts, setting: ForecastSettingType.None, show: true });
+    expect(service.conclusionFor('windGusts', 20)).toBe(Conclusion.Good);
+
+    setForecastSetting({ forecast: ForecastType.WindDirection, setting: ForecastSettingType.None, show: true });
+    expect(service.conclusionFor('windDirection', 20)).toBe(Conclusion.Good);
+
+    setForecastSetting({ forecast: ForecastType.CloudCover, setting: ForecastSettingType.None, show: true });
+    expect(service.conclusionFor('cloudCover', 20)).toBe(Conclusion.Good);
+
+    setForecastSetting({ forecast: ForecastType.Visibility, setting: ForecastSettingType.None, show: true });
+    expect(service.conclusionFor('visibility', 20)).toBe(Conclusion.Good);
+  });
+
   it('evaluates lower limits', () => {
     setForecastSetting({
       forecast: ForecastType.Visibility,
@@ -150,6 +179,52 @@ describe('LimitService', () => {
 
     expect(service.conclusionFor('visibility', 10.4)).toBe(Conclusion.Good);
     expect(service.conclusionFor('visibility', 10.5)).toBe(Conclusion.Fair);
+  });
+
+  it('returns Unknown for height values missing at the selected altitude', () => {
+    setForecastSetting({
+      forecast: ForecastType.Temperature,
+      setting: ForecastSettingType.Lower,
+      show: true,
+      poorLower: 0,
+    });
+
+    expect(service.conclusionFor('temperature', { at10m: 20, at80m: null, at120m: 90 }, 80)).toBe(Conclusion.Unknown);
+    expect(service.conclusionFor('temperature', '20')).toBe(Conclusion.Unknown);
+  });
+
+  it('supports limits without optional thresholds', () => {
+    setForecastSetting({
+      forecast: ForecastType.Visibility,
+      setting: ForecastSettingType.Lower,
+      show: true,
+      fairLower: undefined,
+      poorLower: undefined,
+    });
+
+    expect(service.conclusionFor('visibility', 0)).toBe(Conclusion.Good);
+
+    setForecastSetting({
+      forecast: ForecastType.WindSpeed,
+      setting: ForecastSettingType.Upper,
+      show: true,
+      fairUpper: undefined,
+      poorUpper: undefined,
+    });
+
+    expect(service.conclusionFor('windSpeed', 100)).toBe(Conclusion.Good);
+
+    setForecastSetting({
+      forecast: ForecastType.Temperature,
+      setting: ForecastSettingType.LowerUpper,
+      show: true,
+      fairLower: undefined,
+      poorLower: undefined,
+      fairUpper: undefined,
+      poorUpper: undefined,
+    });
+
+    expect(service.conclusionFor('temperature', 20)).toBe(Conclusion.Good);
   });
 
   it('uses the configured assessment altitude and supports an explicit altitude', () => {

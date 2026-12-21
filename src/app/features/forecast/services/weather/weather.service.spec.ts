@@ -1,11 +1,18 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 
 import { Weather, WeatherCode } from '../../models/weather';
+import { LocationService } from '../location/location.service';
 import { WeatherResponse } from './weather-response.schema';
 import { WeatherService } from './weather.service';
 
 describe('WeatherService', () => {
   let service: WeatherService;
+  let http: HttpTestingController;
+  let location: WritableSignal<{ latitude: number; longitude: number } | null>;
 
   const firstTimestamp = 1781517600;
   const secondTimestamp = firstTimestamp + 3600;
@@ -47,8 +54,28 @@ describe('WeatherService', () => {
 
   beforeEach(() => {
     localStorage.removeItem('settings');
-    TestBed.configureTestingModule({});
+
+    location = signal<{ latitude: number; longitude: number } | null>(null);
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: LocationService,
+          useValue: { currentLocation: location.asReadonly() },
+        },
+      ],
+    });
+
     service = TestBed.inject(WeatherService);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    http.verify({ ignoreCancelled: true });
+    TestBed.resetTestingModule();
+    localStorage.removeItem('settings');
   });
 
   it('should be created', () => {
@@ -99,7 +126,6 @@ describe('WeatherService', () => {
     const weather = mapToWeather(createResponse());
 
     expect(weather.weatherCode).toEqual([WeatherCode.ClearSky, null]);
-
     expect(weather.sun.isDay).toEqual([true, false]);
   });
 
@@ -130,5 +156,59 @@ describe('WeatherService', () => {
 
     expect(weather.sun.rise).toEqual([null]);
     expect(weather.sun.set).toEqual([new Date(sunsetTimestamp * 1000)]);
+  });
+
+  it('preserves null weather codes and day/night values', () => {
+    const mapToWeather = (
+      service as unknown as {
+        mapToWeather: (response: WeatherResponse) => Weather;
+      }
+    ).mapToWeather.bind(service);
+
+    const response = createResponse();
+    response.hourly.weather_code = [null, 999];
+    response.hourly.is_day = [null, 1];
+
+    const weather = mapToWeather(response);
+
+    expect(weather.weatherCode).toEqual([null, null]);
+    expect(weather.sun.isDay).toEqual([null, true]);
+  });
+
+  it('does not request weather until a location is available', async () => {
+    expect(service.hasLocation()).toBe(false);
+
+    await TestBed.tick();
+
+    http.expectNone('https://api.open-meteo.com/v1/forecast');
+  });
+
+  it('loads weather for the selected location and refreshes on demand', async () => {
+    location.set({ latitude: 52.37, longitude: 4.9 });
+
+    await TestBed.tick();
+
+    const request = http.expectOne((candidate) => candidate.url === 'https://api.open-meteo.com/v1/forecast');
+
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('latitude')).toBe('52.37');
+    expect(request.request.params.get('longitude')).toBe('4.9');
+
+    request.flush(createResponse());
+
+    await vi.waitFor(() => expect(service.weather.hasValue()).toBe(true));
+
+    expect(service.hasLocation()).toBe(true);
+    expect(service.lastUpdated()).toBeInstanceOf(Date);
+
+    service.refresh();
+
+    await TestBed.tick();
+
+    const refreshRequest = http.expectOne((candidate) => candidate.url === 'https://api.open-meteo.com/v1/forecast');
+
+    refreshRequest.flush(createResponse());
+
+    await vi.waitFor(() => expect(service.weather.hasValue()).toBe(true));
   });
 });

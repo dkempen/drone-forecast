@@ -5,6 +5,15 @@ import { vi } from 'vitest';
 import { WeatherService } from '../../services/weather/weather.service';
 import { ForecastDataStatusComponent } from './forecast-data-status.component';
 
+type ForecastDataStatusApi = {
+  now: () => number;
+  forecastAgeMinutes: () => number | null;
+  forecastAge: () => string | null;
+  unitDayShort: () => string;
+  unitHourShort: () => string;
+  unitMinuteShort: () => string;
+};
+
 describe('ForecastDataStatusComponent', () => {
   let fixture: ComponentFixture<ForecastDataStatusComponent>;
   let loading: ReturnType<typeof signal<boolean>>;
@@ -12,7 +21,16 @@ describe('ForecastDataStatusComponent', () => {
   let lastUpdated: ReturnType<typeof signal<Date | null>>;
   let refresh: ReturnType<typeof vi.fn>;
 
+  const api = (): ForecastDataStatusApi => fixture.componentInstance as unknown as ForecastDataStatusApi;
+
+  const setForecastAge = (minutes: number): void => {
+    lastUpdated.set(new Date(api().now() - minutes * 60_000));
+  };
+
   beforeEach(async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T12:00:00Z'));
+
     loading = signal(false);
     hasLocation = signal(true);
     lastUpdated = signal<Date | null>(new Date());
@@ -39,6 +57,18 @@ describe('ForecastDataStatusComponent', () => {
 
     fixture = TestBed.createComponent(ForecastDataStatusComponent);
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('updates the clock when the timer fires', () => {
+    const initialNow = api().now();
+
+    vi.advanceTimersByTime(60_000);
+
+    expect(api().now()).toBeGreaterThan(initialNow);
   });
 
   it('hides the refresh control when no location is available', () => {
@@ -75,12 +105,33 @@ describe('ForecastDataStatusComponent', () => {
   });
 
   it('calculates the forecast age in whole minutes', () => {
-    lastUpdated.set(new Date(Date.now() - 125_000));
+    setForecastAge(2);
 
-    const component = fixture.componentInstance as unknown as {
-      forecastAgeMinutes: () => number | null;
-    };
+    expect(api().forecastAgeMinutes()).toBe(2);
+  });
 
-    expect(component.forecastAgeMinutes()).toBe(2);
+  it('returns no forecast age when no update timestamp is available', () => {
+    lastUpdated.set(null);
+
+    expect(api().forecastAgeMinutes()).toBeNull();
+    expect(api().forecastAge()).toBeNull();
+  });
+
+  it('formats the forecast age in minutes', () => {
+    setForecastAge(25);
+
+    expect(api().forecastAge()).toBe(`25${api().unitMinuteShort()}`);
+  });
+
+  it('formats the forecast age in hours', () => {
+    setForecastAge(125);
+
+    expect(api().forecastAge()).toBe(`2${api().unitHourShort()}`);
+  });
+
+  it('formats the forecast age in days', () => {
+    setForecastAge(2 * 24 * 60 + 125);
+
+    expect(api().forecastAge()).toBe(`2${api().unitDayShort()}`);
   });
 });
