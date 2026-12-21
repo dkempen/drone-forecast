@@ -115,6 +115,34 @@ describe('LocationService', () => {
     expect(service.deviceLocationStatus()).toBe('available');
   });
 
+  it('updates the location status when the watch reports an error', async () => {
+    await setPermission('granted');
+    succeedWithLocation();
+
+    const error = watchPosition.mock.calls[0][1] as PositionErrorCallback;
+    error({ code: 3 } as GeolocationPositionError);
+
+    expect(service.deviceLocationStatus()).toBe('timeout');
+  });
+
+  it('ignores watch errors after switching to a manual location', async () => {
+    await setPermission('granted');
+    succeedWithLocation();
+
+    service.selectLocation({
+      id: 1,
+      name: 'Amsterdam',
+      country: 'Netherlands',
+      latitude: 52.37,
+      longitude: 4.9,
+    });
+
+    const error = watchPosition.mock.calls[0][1] as PositionErrorCallback;
+    error({ code: 1 } as GeolocationPositionError);
+
+    expect(service.deviceLocationStatus()).toBe('available');
+  });
+
   it('does not persist device coordinates in settings', async () => {
     await setPermission('granted');
     succeedWithLocation();

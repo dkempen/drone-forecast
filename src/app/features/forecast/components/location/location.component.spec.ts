@@ -21,23 +21,41 @@ describe('LocationComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('stays open when clicking inside the dropdown and closes when clicking outside', async () => {
+  it('closes when focus moves outside without stealing focus', async () => {
     const trigger = fixture.nativeElement.querySelector('.location-trigger') as HTMLButtonElement;
     trigger.click();
     fixture.detectChanges();
+    await fixture.whenStable();
 
-    const options = fixture.nativeElement.querySelector('.location-options') as HTMLElement;
-    options.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    fixture.detectChanges();
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+    outside.focus();
 
-    expect(fixture.nativeElement.querySelector('.location-search')).not.toBeNull();
-
-    const searchInput = fixture.nativeElement.querySelector('.location-search') as HTMLInputElement;
-    Object.defineProperty(document, 'activeElement', { configurable: true, value: document.body });
-    searchInput.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
     await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.location-search')).toBeNull();
+    expect(document.activeElement).toBe(outside);
+
+    outside.remove();
+  });
+
+  it('restores focus to the location trigger when Escape closes the picker', async () => {
+    const trigger = fixture.nativeElement.querySelector('.location-trigger') as HTMLButtonElement;
+    trigger.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const searchInput = fixture.nativeElement.querySelector('.location-search') as HTMLInputElement;
+    expect(document.activeElement).toBe(searchInput);
+
+    searchInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const restoredTrigger = fixture.nativeElement.querySelector('.location-trigger') as HTMLButtonElement;
+
+    expect(restoredTrigger).not.toBeNull();
+    expect(document.activeElement).toBe(restoredTrigger);
   });
 });

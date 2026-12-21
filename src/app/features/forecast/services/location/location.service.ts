@@ -180,7 +180,13 @@ export class LocationService {
           this.updateDeviceLocation(position);
           this.locationStatus.set('available');
         },
-        undefined,
+        (error) => {
+          if (requestId !== this.requestId) {
+            return;
+          }
+
+          this.locationStatus.set(this.getErrorStatus(error));
+        },
         {
           enableHighAccuracy: false,
           maximumAge: 5 * 60 * 1000,

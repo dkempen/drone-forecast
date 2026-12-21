@@ -24,6 +24,7 @@ export class LocationComponent {
   protected readonly favorites = this.settings.get((settings) => settings.location.favorites);
 
   protected readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+  protected readonly locationTrigger = viewChild<ElementRef<HTMLButtonElement>>('locationTrigger');
 
   protected readonly isOpen = this.locationService.locationPickerOpen;
   protected readonly query = signal('');
@@ -118,18 +119,22 @@ export class LocationComponent {
 
   protected selectLocation(location: ForecastLocation): void {
     this.locationService.selectLocation(location);
-    this.closeSearch();
+    this.closeSearch(true);
   }
 
   protected useDeviceLocation(): void {
     this.locationService.useDeviceLocation();
-    this.closeSearch();
+    this.closeSearch(true);
   }
 
-  protected closeSearch(): void {
+  protected closeSearch(restoreFocus = false): void {
     this.locationService.closeLocationPicker();
     this.query.set('');
     this.debouncedQuery.set('');
+
+    if (restoreFocus) {
+      queueMicrotask(() => this.locationTrigger()?.nativeElement.focus());
+    }
   }
 
   protected toggleFavorite(location: ForecastLocation): void {

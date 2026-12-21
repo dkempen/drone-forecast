@@ -3,6 +3,7 @@
 
   @if (!isOpen()) {
     <button
+      #locationTrigger
       class="btn-link fs-lg d-flex align-items-center justify-content-center gap-3 mx-auto location-trigger"
       type="button"
       (click)="openSearch()"
@@ -34,7 +35,7 @@
       [value]="query()"
       [placeholder]="'location.searchPlaceholder' | transloco"
       (input)="onQueryInput($event)"
-      (keydown.escape)="closeSearch()"
+      (keydown.escape)="closeSearch(true)"
     />
   }
 
@@ -119,7 +120,7 @@
       }
 
       @if (hasNoSearchResults()) {
-        <p class="fg-2 px-4 py-3 mb-0">
+        <p class="fg-2 px-4 py-3 mb-0" role="status" aria-live="polite" aria-atomic="true">
           {{ 'location.noResults' | transloco }}
         </p>
       }
