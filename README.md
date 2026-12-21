@@ -98,12 +98,14 @@ Drone Forecast is configured through the application settings, accessible using 
 
 ### App settings
 
-| Setting       | Description                                         |
-| ------------- | --------------------------------------------------- |
-| Language      | Choose English or Dutch.                            |
-| Animations    | Enable or disable interface animations.             |
-| Show seconds  | Display seconds in the current-time indicator.      |
-| Forecast days | Configure the number of days shown in the forecast. |
+| Setting                         | Description                                                |
+| ------------------------------- | ---------------------------------------------------------- |
+| Language                        | Choose English or Dutch.                                   |
+| Animations                      | Enable or disable interface animations.                    |
+| Show seconds                    | Display seconds in the current-time indicator.             |
+| Forecast days                   | Configure the number of days shown in the forecast.        |
+| Assessment altitude             | Choose the altitude used to assess flying conditions.      |
+| Show additional altitude values | Display forecast values for the other supported altitudes. |
 
 ### Forecast settings
 
@@ -129,23 +131,9 @@ Each forecast metric is evaluated independently against its configured limits. T
 | Poor    | At least one condition exceeds a poor limit.               |
 | Unknown | Forecast data is unavailable for the selected time.        |
 
+Wind conditions are evaluated at the selected assessment altitude. Additional altitude values can be displayed for comparison.
+
 Metrics without configured thresholds do not negatively affect the overall assessment.
-
-## Weather data
-
-Drone Forecast uses the public APIs provided by [Open-Meteo][open-meteo].
-
-- **Forecast API** - Hourly weather conditions, temperature, wind, precipitation, cloud cover, visibility, sunrise, and sunset.
-- **Geocoding API** - Search for locations by town, city, or region.
-
-### Refresh and caching
-
-- Forecasts are automatically refreshed every **60 minutes**.
-- Manual refresh is available at any time using the refresh button.
-- Forecast data is persisted in browser storage for up to **7 days**.
-- Previously retrieved forecasts and locations remain available while cached for offline use.
-- The application shell and static assets are cached using the Angular service worker.
-- The user settings and favorite locations are stored locally.
 
 ## Security
 
@@ -205,6 +193,17 @@ On pushes to the default branch or version tags, the workflow also builds and pu
 - **Data fetching and caching** - [TanStack Query]
 - **Static web server deployment** - [Static Web Server]
 
+## Data sources
+
+Weather forecasts and location search are provided by [Open-Meteo][open-meteo].
+
+- Weather data is provided under the [CC BY 4.0 license][open-meteo-license].
+- Location search data is attributed to [GeoNames][geonames].
+
+## Flight safety
+
+Weather forecasts are estimates and may not reflect actual local conditions. Always assess current conditions, follow applicable regulations and manufacturer guidance, and use your own judgement when deciding whether it is safe to fly. The pilot is responsible for the flight and its safety.
+
 [version-badge]: https://img.shields.io/github/v/release/dkempen/drone-forecast?label=Version
 [version]: https://github.com/dkempen/drone-forecast/releases
 [ghcr-badge]: https://img.shields.io/badge/GHCR-5f5f5f?logo=docker&logoColor=fff
@@ -221,6 +220,8 @@ On pushes to the default branch or version tags, the workflow also builds and pu
 [stars]: https://github.com/dkempen/drone-forecast
 [`compose.yaml`]: compose.yaml
 [open-meteo]: https://open-meteo.com/
+[open-meteo-license]: https://creativecommons.org/licenses/by/4.0/
+[geonames]: https://www.geonames.org/
 [node.js]: https://nodejs.org/
 [pnpm]: https://pnpm.io/
 [angular]: https://angular.dev/

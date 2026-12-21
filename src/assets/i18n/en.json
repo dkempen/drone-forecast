@@ -128,7 +128,7 @@
       "locationData": "Location data",
       "weatherAttribution": "Weather data by Open-Meteo.com",
       "weatherAdapted": "Forecast values are adapted for display; flying-condition assessments are calculated using your configured limits and assessment altitude.",
-      "openMeteoLicense": "CC BY 4.0 licence",
+      "openMeteoLicense": "CC BY 4.0 license",
       "locationAttribution": "Location data based on GeoNames",
       "flightSafetyTitle": "Flight safety",
       "flightSafetyDisclaimer": "Weather forecasts and assessments are estimates and may be inaccurate or incomplete. Results depend on available forecast data, selected location, configured limits and assessment altitude. Always check actual conditions and follow local aviation rules and your drone manufacturer's instructions. Drone Forecast does not determine whether a flight is safe or legally permitted."

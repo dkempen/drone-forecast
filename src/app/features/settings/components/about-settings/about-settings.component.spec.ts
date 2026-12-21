@@ -20,7 +20,7 @@ describe('AboutSettingsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('links to the weather-data provider, its licence and the location-data source', () => {
+  it('links to the weather-data provider, its license and the location-data source', () => {
     const links = Array.from(fixture.nativeElement.querySelectorAll('a')) as HTMLAnchorElement[];
 
     expect(
