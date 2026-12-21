@@ -153,6 +153,7 @@ export class ForecastService {
   }
 
   private getSummary(conclusions: Conclusion[]): Conclusion {
+    // Unknown intentionally ranks below known results; missing data does not override an available assessment.
     const priority = [Conclusion.Unknown, Conclusion.Good, Conclusion.Fair, Conclusion.Poor];
 
     return conclusions.reduce(

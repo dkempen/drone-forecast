@@ -181,6 +181,7 @@ export class LimitService {
   }
 
   private toNumber(value: unknown, altitude: AssessmentAltitude): number | null {
+    // Assessment intentionally uses rounded values so the result matches the integer displayed to the user.
     if (typeof value === 'number') {
       return Math.round(value);
     }

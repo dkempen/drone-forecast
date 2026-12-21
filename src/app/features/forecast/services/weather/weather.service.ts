@@ -30,6 +30,7 @@ export class WeatherService {
     const location = this.location();
     const forecastDays = this.days();
 
+    // Coordinates intentionally identify the cache entry: forecasts for different locations must remain separate.
     return {
       queryKey: ['weather', location?.latitude, location?.longitude, forecastDays, this.timezone],
       enabled: location !== null,
@@ -108,6 +109,7 @@ export class WeatherService {
         set: daily.sunset.map((value) => this.toNullableDate(value)),
       },
       temperature: {
+        // The 2m API measurement intentionally occupies the generic 10m slot as a model simplification.
         at10m: hourly.temperature_2m,
         at80m: hourly.temperature_80m,
         at120m: hourly.temperature_120m,
@@ -123,6 +125,7 @@ export class WeatherService {
         at80m: hourly.winddirection_80m,
         at120m: hourly.winddirection_120m,
       },
+      // Wind gusts only provides a 10m API measurement.
       windGusts: hourly.windgusts_10m,
       cloudCover: hourly.cloudcover,
       visibility: hourly.visibility.map((value) => (value === null ? null : value / 1000)),
