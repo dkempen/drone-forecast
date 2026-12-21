@@ -16,6 +16,7 @@ export class IconTransitionComponent {
   public readonly icon = input<string | null | undefined>(null);
 
   protected readonly displayedIcon = signal<string | null>(null);
+  protected readonly isTransitioning = signal(false);
   protected readonly animations = inject(SettingsService).select((settings) => settings.app.animations);
 
   private readonly iconUpdates = new Subject<string | null | undefined>();
@@ -30,7 +31,12 @@ export class IconTransitionComponent {
         }),
         takeUntilDestroyed(),
       )
-      .subscribe((icon) => this.displayedIcon.set(icon ?? null));
+      .subscribe((icon) => {
+        const previousIcon = this.displayedIcon();
+
+        this.isTransitioning.set(this.animations() && !!previousIcon && !!icon && previousIcon !== icon);
+        this.displayedIcon.set(icon ?? null);
+      });
 
     effect(() => {
       const icon = this.icon();
@@ -51,5 +57,11 @@ export class IconTransitionComponent {
 
       this.iconUpdates.next(icon);
     });
+  }
+
+  protected onAnimationEnd(event: AnimationEvent): void {
+    if (event.animationName === 'icon-fade-in') {
+      this.isTransitioning.set(false);
+    }
   }
 }

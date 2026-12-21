@@ -2,7 +2,6 @@
   <div class="d-flex align-items-center gap-3">
     <button
       class="btn-solid theme-primary time-now d-flex align-items-center gap-1 p-0 mt-1 px-1"
-      [aria-label]="'time.current' | transloco"
       (click)="onNowButtonClicked()"
       [class.hover]="currentTimeSelected()"
     >
@@ -12,6 +11,7 @@
         [class.bi-clock]="currentTimeSelected()"
         aria-hidden="true"
       ></i>
+      <span class="visually-hidden">{{ 'time.current' | transloco }}</span>
       <app-time-flow class="d-flex" [value]="now()" [showSeconds]="showSeconds()"></app-time-flow>
     </button>
 

@@ -33,6 +33,53 @@ describe('IconTransitionComponent', () => {
     fixture.destroy();
   });
 
+  it('should animate only when replacing one icon with another', async () => {
+    vi.useFakeTimers();
+
+    try {
+      fixture = TestBed.createComponent(IconTransitionComponent);
+
+      const component = fixture.componentInstance as unknown as {
+        isTransitioning: () => boolean;
+        onAnimationEnd: (event: AnimationEvent) => void;
+      };
+
+      setInput(fixture, 'icon', 'bi-sun');
+      fixture.detectChanges();
+
+      expect(component.isTransitioning()).toBe(false);
+
+      setInput(fixture, 'icon', 'bi-cloud');
+      fixture.detectChanges();
+
+      expect(component.isTransitioning()).toBe(true);
+
+      component.onAnimationEnd({ animationName: 'icon-fade-in' } as AnimationEvent);
+
+      expect(component.isTransitioning()).toBe(false);
+
+      setInput(fixture, 'icon', null);
+      fixture.detectChanges();
+
+      await vi.advanceTimersByTimeAsync(100);
+      fixture.detectChanges();
+
+      expect(component.isTransitioning()).toBe(false);
+
+      setInput(fixture, 'icon', 'bi-cloud-rain');
+      fixture.detectChanges();
+
+      await vi.advanceTimersByTimeAsync(100);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.bi-cloud-rain')).not.toBeNull();
+      expect(component.isTransitioning()).toBe(false);
+    } finally {
+      fixture?.destroy();
+      vi.useRealTimers();
+    }
+  });
+
   it('should throttle rapid icon changes and render the latest value', async () => {
     vi.useFakeTimers();
 

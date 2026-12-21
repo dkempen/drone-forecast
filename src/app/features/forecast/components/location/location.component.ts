@@ -1,4 +1,14 @@
-import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { debounceTime } from 'rxjs';
@@ -19,6 +29,7 @@ export class LocationComponent {
   private readonly settings = inject(SettingsService);
   private readonly transloco = inject(TranslocoService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   protected readonly selectedLocation = this.settings.select((settings) => settings.location.selected);
   protected readonly favorites = this.settings.select((settings) => settings.location.favorites);
@@ -133,7 +144,7 @@ export class LocationComponent {
     this.debouncedQuery.set('');
 
     if (restoreFocus) {
-      queueMicrotask(() => this.locationTrigger()?.nativeElement.focus());
+      afterNextRender({ write: () => this.locationTrigger()?.nativeElement.focus() }, { injector: this.injector });
     }
   }
 
