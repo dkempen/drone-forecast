@@ -3,6 +3,8 @@
     <i class="bi bi-info-circle me-3" aria-hidden="true"></i>{{ 'settings.about.title' | transloco }}
   </h5>
 
+  <h6 class="fs-md fw-semibold mb-2">{{ 'settings.about.application' | transloco }}</h6>
+
   <div class="row align-items-center">
     <span class="col-4 fg-secondary sm">{{ 'settings.about.version' | transloco }}</span>
     <div class="col-auto">
@@ -28,4 +30,46 @@
       </a>
     </div>
   </div>
+
+  <div class="mt-4">
+    <h6 class="fs-md fw-semibold mb-2">{{ 'settings.about.dataSources' | transloco }}</h6>
+
+    <div class="row flex-nowrap align-items-start">
+      <span class="col-4 fg-secondary sm">{{ 'settings.about.weatherData' | transloco }}</span>
+      <div class="col">
+        <a class="link-secondary sm text-nowrap" [href]="openMeteoUrl" target="_blank" rel="noopener noreferrer">
+          Open-Meteo.com
+          <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
+        </a>
+        <span class="fg-secondary sm mx-1">-</span>
+        <a class="link-secondary sm text-nowrap" [href]="openMeteoLicenseUrl" target="_blank" rel="noopener noreferrer">
+          {{ 'settings.about.openMeteoLicense' | transloco }}
+          <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
+        </a>
+        <p class="fg-secondary sm mt-1 mb-2">
+          {{ 'settings.about.weatherAdapted' | transloco }}
+        </p>
+      </div>
+    </div>
+
+    <div class="row flex-nowrap align-items-center">
+      <span class="col-4 fg-secondary sm">{{ 'settings.about.locationData' | transloco }}</span>
+      <div class="col">
+        <a class="link-secondary sm text-nowrap" [href]="geoNamesUrl" target="_blank" rel="noopener noreferrer">
+          GeoNames
+          <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <section class="mt-4" aria-labelledby="settings-about-safety-title">
+    <h6 class="fs-md fw-semibold mb-2" id="settings-about-safety-title">
+      {{ 'settings.about.flightSafetyTitle' | transloco }}
+    </h6>
+
+    <p class="fg-secondary sm mb-0">
+      {{ 'settings.about.flightSafetyDisclaimer' | transloco }}
+    </p>
+  </section>
 </section>

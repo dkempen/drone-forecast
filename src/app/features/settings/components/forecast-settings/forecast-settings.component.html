@@ -3,16 +3,18 @@
 </h5>
 <p class="fg-secondary sm mb-3">{{ 'settings.forecasts.description' | transloco }}</p>
 
-<div class="mb-5">
-  <label for="drone-preset" class="form-label">{{ 'settings.forecasts.dronePreset' | transloco }}</label>
-  <select id="drone-preset" class="form-control form-control-sm" (change)="selectDrone($any($event.target).value)">
-    <option value="custom" [selected]="selectedDrone() === 'custom'">
-      {{ 'settings.forecasts.custom' | transloco }}
-    </option>
-    @for (drone of droneSettings; track drone.name) {
-      <option [value]="drone.name" [selected]="selectedDrone() === drone.name">{{ drone.name }}</option>
-    }
-  </select>
+<div class="row align-items-center mb-5">
+  <label for="drone-preset" class="sm:col-4 col-form-label"> {{ 'settings.forecasts.dronePreset' | transloco }} </label>
+  <div class="col-auto">
+    <select id="drone-preset" class="form-control form-control-sm" (change)="selectDrone($any($event.target).value)">
+      <option value="custom" [selected]="selectedDrone() === 'custom'">
+        {{ 'settings.forecasts.custom' | transloco }}
+      </option>
+      @for (drone of droneSettings; track drone.name) {
+        <option [value]="drone.name" [selected]="selectedDrone() === drone.name">{{ drone.name }}</option>
+      }
+    </select>
+  </div>
 </div>
 
 <div class="table-responsive">

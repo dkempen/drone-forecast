@@ -12,4 +12,7 @@ export class AboutSettingsComponent {
   protected readonly appVersion = APP_VERSION;
   protected readonly authorUrl = 'https://github.com/dkempen';
   protected readonly releasesUrl = 'https://github.com/dkempen/drone-forecast/releases';
+  protected readonly openMeteoUrl = 'https://open-meteo.com/';
+  protected readonly openMeteoLicenseUrl = 'https://creativecommons.org/licenses/by/4.0/';
+  protected readonly geoNamesUrl = 'https://www.geonames.org/';
 }

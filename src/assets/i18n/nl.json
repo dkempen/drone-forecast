@@ -119,9 +119,19 @@
     },
     "about": {
       "title": "Over",
+      "application": "Applicatie",
       "version": "Versie",
       "releases": "Bekijk releases",
-      "madeBy": "Gemaakt door"
+      "madeBy": "Gemaakt door",
+      "dataSources": "Databronnen",
+      "weatherData": "Weergegevens",
+      "locationData": "Locatiegegevens",
+      "weatherAttribution": "Weergegevens door Open-Meteo.com",
+      "weatherAdapted": "Voorspellingswaarden zijn aangepast voor weergave; vliegomstandigheden worden beoordeeld op basis van je ingestelde limieten en beoordelingshoogte.",
+      "openMeteoLicense": "CC BY 4.0-licentie",
+      "locationAttribution": "Locatiegegevens gebaseerd op GeoNames",
+      "flightSafetyTitle": "Vliegveiligheid",
+      "flightSafetyDisclaimer": "Weersverwachtingen en beoordelingen zijn schattingen en kunnen onjuist of onvolledig zijn. De resultaten zijn afhankelijk van de beschikbare voorspellingsgegevens, de geselecteerde locatie, ingestelde limieten en beoordelingshoogte. Controleer altijd de actuele omstandigheden en volg de geldende luchtvaartregels en instructies van de dronefabrikant. Drone Forecast bepaalt niet of een vlucht veilig is of wettelijk is toegestaan."
     },
     "forecasts": {
       "title": "Voorspellingen",
