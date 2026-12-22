@@ -13,27 +13,17 @@ export class TimeFlowComponent {
   public readonly showSeconds = input<boolean>(false);
 
   private readonly locale = inject(LocaleService).locale;
-  protected readonly hours = computed(() => this.extractPart(this.value(), 'hours') as number);
-  protected readonly minutes = computed(() => this.extractPart(this.value(), 'minutes') as number);
-  protected readonly seconds = computed(() => this.extractPart(this.value(), 'seconds') as number);
-  protected readonly period = computed(() => this.extractPart(this.value(), 'dayPeriod') as string);
+  private readonly formatter = computed(
+    () => new Intl.DateTimeFormat(this.locale(), { hour: 'numeric', minute: '2-digit', second: '2-digit' }),
+  );
+  private readonly parts = computed(() => this.formatter().formatToParts(this.value()));
 
-  private extractPart(date: Date, value: 'hours' | 'minutes' | 'seconds' | 'dayPeriod'): number | string | undefined {
-    const formatter = new Intl.DateTimeFormat(this.locale(), { hour: 'numeric', minute: '2-digit', second: '2-digit' });
-    const parts = formatter.formatToParts(date);
-    const getPart = (type: string) => parts.find((part) => part.type === type)?.value;
+  protected readonly hours = computed(() => Number(this.getPart('hour')));
+  protected readonly minutes = computed(() => Number(this.getPart('minute')));
+  protected readonly seconds = computed(() => Number(this.getPart('second')));
+  protected readonly period = computed(() => this.getPart('dayPeriod') as string);
 
-    switch (value) {
-      case 'hours':
-        return Number(getPart('hour'));
-      case 'minutes':
-        return Number(getPart('minute'));
-      case 'seconds':
-        return Number(getPart('second'));
-      case 'dayPeriod':
-        return getPart('dayPeriod');
-      default:
-        return undefined;
-    }
+  private getPart(type: 'hour' | 'minute' | 'second' | 'dayPeriod'): string | undefined {
+    return this.parts().find((part) => part.type === type)?.value;
   }
 }

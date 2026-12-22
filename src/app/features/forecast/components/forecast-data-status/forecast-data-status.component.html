@@ -2,7 +2,7 @@
   <button
     type="button"
     class="btn-xs btn-text theme-secondary forecast-refresh px-1 py-0"
-    [disabled]="!hasLocation() || weather.isLoading()"
+    [disabled]="weather.isLoading()"
     aria-labelledby="forecast-refresh-label forecast-age"
     [attr.title]="'time.refreshForecast' | transloco"
     [attr.aria-busy]="weather.isLoading()"

@@ -1,9 +1,9 @@
 import { NgxSliderModule, Options } from '@angular-slider/ngx-slider';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, linkedSignal } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { translateSignal, TranslocoPipe } from '@jsverse/transloco';
-import { expand, map, timer } from 'rxjs';
+import { expand, map, switchMap, timer } from 'rxjs';
 import { LocaleService } from '../../../../core/services/i10n/i10n.service';
 import { TimeFlowComponent } from '../../../../shared/components/time-flow/time-flow.component';
 import { SettingsService } from '../../../settings/services/settings/settings.service';
@@ -33,9 +33,18 @@ export class TimePickerComponent {
   protected readonly forecastDays = this.settingsService.select((settings) => settings.app.forecastDays);
   protected readonly showSeconds = this.settingsService.select((settings) => settings.app.showSeconds);
 
-  protected readonly now = toSignal(timer(1000 - new Date().getMilliseconds(), 1000).pipe(map(() => new Date())), {
-    initialValue: new Date(),
-  });
+  private readonly hourFormatter = computed(() => new Intl.DateTimeFormat(this.locale()!, { hour: 'numeric' }));
+
+  protected readonly now = toSignal(
+    toObservable(this.showSeconds).pipe(
+      switchMap((showSeconds) => {
+        const interval = showSeconds ? 1000 : 60_000;
+
+        return timer(interval - (Date.now() % interval), interval).pipe(map(() => new Date()));
+      }),
+    ),
+    { initialValue: new Date() },
+  );
 
   protected readonly days = linkedSignal(() => this.getNextDays(this.forecastDays()));
 
@@ -47,7 +56,7 @@ export class TimePickerComponent {
     animate: false,
     hideLimitLabels: true,
     ariaLabel: this.unitHour(),
-    translate: (hour: number): string => this.getDayPeriod(hour, this.locale()!, this.unitHourShort()),
+    translate: (hour: number): string => this.getDayPeriod(hour, this.hourFormatter(), this.unitHourShort()),
   }));
 
   private readonly conclusionColors: Record<Conclusion, string> = {
@@ -148,11 +157,10 @@ export class TimePickerComponent {
       .join(', ')})`;
   }
 
-  private getDayPeriod(hour: number, locale: string, unitHour: string): string {
+  private getDayPeriod(hour: number, formatter: Intl.DateTimeFormat, unitHour: string): string {
     const date = new Date();
     date.setHours(hour);
 
-    const formatter = new Intl.DateTimeFormat(locale, { hour: 'numeric' });
     const dayPeriod = formatter.formatToParts(date).find((part) => part.type === 'dayPeriod')?.value;
 
     return dayPeriod ? formatter.format(date) : hour + unitHour;

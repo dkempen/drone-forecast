@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output, signal, type WritableSignal } f
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
+import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { Conclusion, HourlyConclusions } from '../../models/forecast';
 import { ForecastService } from '../../services/forecast/forecast.service';
 import { TimeService } from '../../services/time/time.service';
@@ -17,12 +18,13 @@ export class NgxSliderMockComponent {
 
 type TimePickerApi = {
   days: WritableSignal<Date[]>;
+  now: () => Date;
   gradients: () => string[];
   sliderOptions: () => { translate: (hour: number) => string };
   unitHourShort: () => string;
   generateGradient: (colors: string[], solidFraction?: number) => string;
   getNextDays: (daysAhead: number) => Date[];
-  getDayPeriod: (hour: number, locale: string, unitHour: string) => string;
+  getDayPeriod: (hour: number, formatter: Intl.DateTimeFormat, unitHour: string) => string;
   millisecondsUntilNextDay: () => number;
   onNowButtonClicked: () => void;
 };
@@ -155,9 +157,10 @@ describe('TimePickerComponent', () => {
     const date = new Date();
     date.setHours(13, 0, 0, 0);
 
-    const expected = new Intl.DateTimeFormat('en-US', { hour: 'numeric' }).format(date);
+    const formatter = new Intl.DateTimeFormat('en-US', { hour: 'numeric' });
+    const expected = formatter.format(date);
 
-    expect(api().getDayPeriod(13, 'en-US', api().unitHourShort())).toBe(expected);
+    expect(api().getDayPeriod(13, formatter, api().unitHourShort())).toBe(expected);
   });
 
   it('uses the hour unit when the locale does not have a day period', () => {
@@ -168,11 +171,46 @@ describe('TimePickerComponent', () => {
     const hasDayPeriod = formatter.formatToParts(date).some((part) => part.type === 'dayPeriod');
 
     expect(hasDayPeriod).toBe(false);
-    expect(api().getDayPeriod(13, 'nl-NL', api().unitHourShort())).toBe(`13${api().unitHourShort()}`);
+    expect(api().getDayPeriod(13, formatter, api().unitHourShort())).toBe(`13${api().unitHourShort()}`);
   });
 
   it('uses the day-period formatter for slider labels', () => {
     expect(api().sliderOptions().translate(13)).not.toBe('');
+  });
+
+  it.each([
+    { showSeconds: false, interval: 60_000 },
+    { showSeconds: true, interval: 1_000 },
+  ])('updates the clock at the displayed precision ($showSeconds)', ({ showSeconds, interval }) => {
+    fixture.destroy();
+    vi.useFakeTimers();
+
+    try {
+      vi.setSystemTime(new Date(2026, 5, 15, 13, 5, 9, 500));
+      TestBed.inject(SettingsService).updateAppSettings({ showSeconds });
+
+      fixture = TestBed.createComponent(TimePickerComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      TestBed.tick();
+
+      const initialTime = api().now().getTime();
+      const delay = interval - (Date.now() % interval);
+
+      vi.advanceTimersByTime(delay - 1);
+      TestBed.tick();
+
+      expect(api().now().getTime()).toBe(initialTime);
+
+      vi.advanceTimersByTime(1);
+      TestBed.tick();
+
+      expect(api().now().getTime()).toBe(initialTime + delay);
+    } finally {
+      fixture.destroy();
+      TestBed.inject(SettingsService).updateAppSettings({ showSeconds: false });
+      vi.useRealTimers();
+    }
   });
 
   it('calculates the duration until the next midnight', () => {
