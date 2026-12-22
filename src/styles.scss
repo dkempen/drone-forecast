@@ -1,5 +1,7 @@
 @use 'variables';
 
+// Bootstrap 6 alpha is intentionally used for its current features; will upgrade to stable when it is released.
+
 :root {
   --animation-duration: #{variables.$animation-duration};
   --animation-duration-short: #{calc(variables.$animation-duration / 2)};

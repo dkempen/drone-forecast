@@ -30,7 +30,7 @@ export class WeatherService {
     const location = this.location();
     const forecastDays = this.days();
 
-    // Coordinates intentionally identify the cache entry: forecasts for different locations must remain separate.
+    // Coordinates intentionally identify the persisted cache entry so forecasts remain separate per location.
     return {
       queryKey: ['weather', location?.latitude, location?.longitude, forecastDays, this.timezone],
       enabled: location !== null,

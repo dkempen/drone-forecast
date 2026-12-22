@@ -147,6 +147,8 @@ jobs:
           cache-from: type=gha,scope=drone-forecast
           cache-to: type=gha,scope=drone-forecast,mode=max,ignore-error=true
           provenance: false
+          # SBOM generation is intentionally disabled to avoid a GHCR unknown/unknown arch bug.
+          # The runtime image only contains static assets and existing scans are sufficient.
           sbom: false
 
       - name: Generate image provenance attestation
