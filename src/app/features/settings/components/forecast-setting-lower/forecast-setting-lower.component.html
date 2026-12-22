@@ -7,6 +7,7 @@
     [value]="setting().fairLower ?? ''"
     (input)="update('fairLower', $event)"
     [attr.min]="min"
+    [attr.aria-labelledby]="'forecast-label-' + setting().forecast + ' fair-heading fair-lower-heading'"
   />
 </td>
 <td></td>
@@ -19,6 +20,7 @@
     [value]="setting().poorLower ?? ''"
     (input)="update('poorLower', $event)"
     [attr.min]="min"
+    [attr.aria-labelledby]="'forecast-label-' + setting().forecast + ' poor-heading poor-lower-heading'"
   />
 </td>
 <td></td>

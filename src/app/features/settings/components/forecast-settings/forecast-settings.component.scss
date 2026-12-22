@@ -13,7 +13,12 @@
   padding: 0.1rem;
 }
 
-tbody > tr > * {
+tbody > tr > app-forecast-setting-none,
+tbody > tr > app-forecast-setting-lower,
+tbody > tr > app-forecast-setting-upper,
+tbody > tr > app-forecast-setting-lower-upper,
+tbody > tr > app-forecast-setting-conditions,
+tbody > tr > app-forecast-setting-sun {
   display: contents;
 }
 

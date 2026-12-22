@@ -1,5 +1,9 @@
 @for (type of conditionTypes; track type) {
   <td colspan="2">
+    <label [for]="id(type)" class="visually-hidden">
+      {{ `conclusion.${type}` | transloco }} {{ `forecastType.${setting().forecast}` | transloco }}
+    </label>
+
     <ng-select
       [labelForId]="id(type)"
       [items]="availableWeatherCodes(type)"

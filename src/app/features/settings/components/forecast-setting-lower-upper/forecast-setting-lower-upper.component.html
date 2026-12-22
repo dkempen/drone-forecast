@@ -7,6 +7,7 @@
     [value]="setting().fairLower ?? ''"
     (input)="update('fairLower', $event)"
     [attr.min]="min"
+    [attr.aria-labelledby]="'forecast-label-' + setting().forecast + ' fair-heading fair-lower-heading'"
   />
 </td>
 
@@ -19,6 +20,7 @@
     [value]="setting().fairUpper ?? ''"
     (input)="update('fairUpper', $event)"
     [attr.min]="min"
+    [attr.aria-labelledby]="'forecast-label-' + setting().forecast + ' fair-heading fair-upper-heading'"
   />
 </td>
 
@@ -31,6 +33,7 @@
     [value]="setting().poorLower ?? ''"
     (input)="update('poorLower', $event)"
     [attr.min]="min"
+    [attr.aria-labelledby]="'forecast-label-' + setting().forecast + ' poor-heading poor-lower-heading'"
   />
 </td>
 
@@ -43,5 +46,6 @@
     [value]="setting().poorUpper ?? ''"
     (input)="update('poorUpper', $event)"
     [attr.min]="min"
+    [attr.aria-labelledby]="'forecast-label-' + setting().forecast + ' poor-heading poor-upper-heading'"
   />
 </td>

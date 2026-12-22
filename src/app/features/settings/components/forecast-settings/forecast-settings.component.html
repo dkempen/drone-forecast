@@ -30,32 +30,39 @@
       }}
     </caption>
 
+    <colgroup>
+      <col />
+    </colgroup>
+    <colgroup span="2"></colgroup>
+    <colgroup span="2"></colgroup>
+    <colgroup>
+      <col />
+    </colgroup>
+
     <thead class="text-center">
       <tr>
-        <th scope="col"></th>
-        <th scope="col" colspan="2">
+        <th scope="col" rowspan="2">
+          <span class="visually-hidden">{{ 'settings.forecasts.title' | transloco }}</span>
+        </th>
+        <th id="fair-heading" scope="colgroup" colspan="2">
           <i class="bi bi-exclamation-triangle fg-warning" aria-hidden="true"></i>
           {{ 'conclusion.fair' | transloco }}
         </th>
-        <th scope="col" colspan="2">
+        <th id="poor-heading" scope="colgroup" colspan="2">
           <i class="bi bi-x-octagon fg-danger" aria-hidden="true"></i>
           {{ 'conclusion.poor' | transloco }}
         </th>
-        <th scope="col">
-          <span id="forecast-show-label" class="visually-hidden">
-            {{ 'settings.forecasts.show' | transloco }}
-          </span>
-          {{ 'settings.forecasts.show' | transloco }}
+        <th scope="col" rowspan="2">
+          <span id="forecast-show-label">{{ 'settings.forecasts.show' | transloco }}</span>
+          <i class="bi bi-eye" aria-hidden="true"></i>
         </th>
       </tr>
 
       <tr class="fst-italic sm">
-        <td></td>
-        <td>{{ 'settings.forecasts.lower' | transloco }}</td>
-        <td>{{ 'settings.forecasts.upper' | transloco }}</td>
-        <td>{{ 'settings.forecasts.lower' | transloco }}</td>
-        <td>{{ 'settings.forecasts.upper' | transloco }}</td>
-        <th scope="col"><i class="bi bi-eye" aria-hidden="true"></i></th>
+        <th id="fair-lower-heading" scope="col">{{ 'settings.forecasts.lower' | transloco }}</th>
+        <th id="fair-upper-heading" scope="col">{{ 'settings.forecasts.upper' | transloco }}</th>
+        <th id="poor-lower-heading" scope="col">{{ 'settings.forecasts.lower' | transloco }}</th>
+        <th id="poor-upper-heading" scope="col">{{ 'settings.forecasts.upper' | transloco }}</th>
       </tr>
     </thead>
 

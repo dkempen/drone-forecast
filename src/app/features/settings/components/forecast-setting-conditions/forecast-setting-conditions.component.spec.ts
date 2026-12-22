@@ -42,6 +42,14 @@ describe('ForecastSettingConditionsComponent', () => {
     expect(api.availableWeatherCodes('poor')).not.toContain(WeatherCode.RainSlight);
   });
 
+  it('associates accessible labels with the fair and poor condition selectors', () => {
+    const fairLabel = fixture.nativeElement.querySelector('label[for="fair-conditions"]') as HTMLLabelElement;
+    const poorLabel = fixture.nativeElement.querySelector('label[for="poor-conditions"]') as HTMLLabelElement;
+
+    expect(fairLabel.textContent.trim()).toBe('Fair Conditions');
+    expect(poorLabel.textContent.trim()).toBe('Poor Conditions');
+  });
+
   it('emits updated weather-code selections', () => {
     const changes: Partial<ForecastSettingConditions>[] = [];
     component.valueChange.subscribe((value) => changes.push(value));

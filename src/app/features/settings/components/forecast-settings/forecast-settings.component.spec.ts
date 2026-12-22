@@ -57,6 +57,25 @@ describe('ForecastSettingsComponent', () => {
     expect(api().getSetting('unknown')).toBeUndefined();
   });
 
+  it('provides semantic table headers and accessible threshold names', () => {
+    const table = fixture.nativeElement.querySelector('table') as HTMLTableElement;
+
+    expect(table.querySelector('#fair-heading')?.getAttribute('scope')).toBe('colgroup');
+    expect(table.querySelector('#poor-heading')?.getAttribute('scope')).toBe('colgroup');
+    expect(table.querySelector('#fair-lower-heading')?.getAttribute('scope')).toBe('col');
+    expect(table.querySelector('#fair-upper-heading')?.getAttribute('scope')).toBe('col');
+    expect(table.querySelector('#poor-lower-heading')?.getAttribute('scope')).toBe('col');
+    expect(table.querySelector('#poor-upper-heading')?.getAttribute('scope')).toBe('col');
+
+    const input = table.querySelector('#fair-lower-temperature') as HTMLInputElement;
+
+    expect(input.getAttribute('aria-labelledby')).toBe('forecast-label-temperature fair-heading fair-lower-heading');
+
+    const row = input.closest('tr');
+
+    expect(Array.from(row?.children ?? []).some((child) => child.matches('th[scope="row"]'))).toBe(true);
+  });
+
   it('switches to custom when a temperature limit changes', () => {
     const settings = TestBed.inject(SettingsService);
     const updateDrone = vi.spyOn(settings, 'updateDrone');
