@@ -54,8 +54,8 @@
     "forecastUnavailable": "Voorspelling niet beschikbaar",
     "refreshForecast": "Voorspelling vernieuwen",
     "forecastStatus": {
-      "live": "Voorspellingsgegevens zijn actueel",
-      "error": "Voorspelling niet beschikbaar of vernieuwen mislukt"
+      "live": "Gegevens succesvol opgehaald",
+      "error": "Gegevens niet beschikbaar of ophalen mislukt"
     }
   },
   "cardinalDirection": {

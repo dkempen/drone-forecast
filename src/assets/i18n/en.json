@@ -54,8 +54,8 @@
     "forecastUnavailable": "Forecast unavailable",
     "refreshForecast": "Refresh forecast",
     "forecastStatus": {
-      "live": "Forecast data is fresh",
-      "error": "Forecast unavailable or refresh failed"
+      "live": "Data retrieved successfully",
+      "error": "Data unavailable or retrieval failed"
     }
   },
   "cardinalDirection": {
