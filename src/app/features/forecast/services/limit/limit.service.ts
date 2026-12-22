@@ -31,6 +31,7 @@ export class LimitService {
     const cardType = this.cardTypeForForecastKey(key);
     const setting = this.cardSettings().find((x) => x.forecast === cardType);
 
+    // One Show setting intentionally controls both card visibility and participation in the overall assessment.
     if (!setting || !setting.show) {
       return Conclusion.Good;
     }

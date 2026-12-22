@@ -30,7 +30,8 @@ export class WeatherService {
     const location = this.location();
     const forecastDays = this.days();
 
-    // Coordinates intentionally identify the persisted cache entry so forecasts remain separate per location.
+    // Coordinate-keyed forecasts are deliberately persisted so previously viewed locations remain available offline.
+    // Device coordinates remain transient settings-wise, even though their forecast cache is retained locally.
     return {
       queryKey: ['weather', location?.latitude, location?.longitude, forecastDays, this.timezone],
       enabled: location !== null,
@@ -125,7 +126,7 @@ export class WeatherService {
         at80m: hourly.wind_direction_80m,
         at120m: hourly.wind_direction_120m,
       },
-      // Wind gusts only provides a 10m API measurement.
+      // Wind gusts intentionally use the available 10m measurement for every selected assessment altitude.
       windGusts: hourly.wind_gusts_10m,
       cloudCover: hourly.cloud_cover,
       visibility: hourly.visibility.map((value) => (value === null ? null : value / 1000)),

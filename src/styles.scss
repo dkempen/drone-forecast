@@ -1,6 +1,6 @@
 @use 'variables';
 
-// Bootstrap 6 alpha is intentionally used for its current features; will upgrade to stable when it is released.
+// Bootstrap 6 alpha is deliberately pinned because the application relies on its current API and utility set.
 
 :root {
   --animation-duration: #{variables.$animation-duration};

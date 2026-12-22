@@ -120,6 +120,8 @@ Every forecast metric can be configured individually.
 
 Drone presets automatically configure the temperature and wind-speed limits. Changing those limits manually switches the selection back to Custom.
 
+Hiding a forecast also excludes that metric and its configured limits from the overall flying-condition assessment. Visibility and assessment participation intentionally share a single setting.
+
 ### Flying conditions
 
 Each forecast metric is evaluated independently against its configured limits. The overall assessment uses the least favourable result.
@@ -134,6 +136,8 @@ Each forecast metric is evaluated independently against its configured limits. T
 Wind conditions are evaluated at the selected assessment altitude. Additional altitude values can be displayed for comparison.
 
 Metrics without configured thresholds do not negatively affect the overall assessment.
+
+When a configured metric has unavailable data, its unknown result does not override the assessment from other available metrics.
 
 ## Security
 
@@ -168,7 +172,7 @@ pnpm start
 | `pnpm prettier`       | Format the repository.                            |
 | `pnpm prettier:check` | Check formatting without modifying files.         |
 | `pnpm lint`           | Run ESLint with automatic fixes.                  |
-| `pnpm lint:check`     | Check linting without modifying files.            |
+| `pnpm lint:check`     | Check linting without automatic fixes.            |
 | `pnpm audit`          | Count dependency vulnerabilities.                 |
 | `pnpm docker`         | Build and start the development Docker container. |
 

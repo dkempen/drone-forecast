@@ -10,7 +10,7 @@ COPY . .
 ARG APP_VERSION=development
 RUN pnpm build --define "__APP_VERSION__='${APP_VERSION}'"
 
-# Static Web Server 3 beta is intentionally used; will upgrade to stable when it is released.
+# The v3 prerelease is deliberately retained as the production static-file runtime; its use is an accepted project decision.
 FROM ghcr.io/static-web-server/static-web-server:3.0.0-beta.6 AS run
 
 COPY --from=build /app/dist/drone-forecast/browser .

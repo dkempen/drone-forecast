@@ -153,7 +153,7 @@ export class ForecastService {
   }
 
   private getSummary(conclusions: Conclusion[]): Conclusion {
-    // Unknown intentionally ranks below known results; missing data does not override an available assessment.
+    // Intentional assessment policy: an unavailable metric does not suppress the result when other enabled metrics can be assessed.
     const priority = [Conclusion.Unknown, Conclusion.Good, Conclusion.Fair, Conclusion.Poor];
 
     return conclusions.reduce(
