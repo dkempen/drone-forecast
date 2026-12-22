@@ -25,11 +25,11 @@ describe('AboutSettingsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('links to the weather-data provider, its license and the location-data source', () => {
+  it('links to the weather and location data sources and licenses', () => {
     const links = Array.from(fixture.nativeElement.querySelectorAll('a')) as HTMLAnchorElement[];
 
     expect(
-      links.some((link) => link.href === 'https://open-meteo.com/' && link.textContent?.includes('Open-Meteo.com')),
+      links.some((link) => link.href === 'https://open-meteo.com/' && link.textContent?.includes('Open-Meteo')),
     ).toBe(true);
     expect(
       links.some(
@@ -39,6 +39,12 @@ describe('AboutSettingsComponent', () => {
     ).toBe(true);
     expect(
       links.some((link) => link.href === 'https://www.geonames.org/' && link.textContent?.includes('GeoNames')),
+    ).toBe(true);
+    expect(
+      links.some(
+        (link) =>
+          link.href === 'https://creativecommons.org/licenses/by-nc/4.0/' && link.textContent?.includes('CC BY'),
+      ),
     ).toBe(true);
   });
 
