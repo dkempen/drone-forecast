@@ -6,7 +6,7 @@
     [disabled]="!setting().show"
     [value]="setting().fairLower ?? ''"
     (input)="update('fairLower', $event)"
-    min="0"
+    [attr.min]="min"
   />
 </td>
 
@@ -18,7 +18,7 @@
     [disabled]="!setting().show"
     [value]="setting().fairUpper ?? ''"
     (input)="update('fairUpper', $event)"
-    min="0"
+    [attr.min]="min"
   />
 </td>
 
@@ -30,7 +30,7 @@
     [disabled]="!setting().show"
     [value]="setting().poorLower ?? ''"
     (input)="update('poorLower', $event)"
-    min="0"
+    [attr.min]="min"
   />
 </td>
 
@@ -42,6 +42,6 @@
     [disabled]="!setting().show"
     [value]="setting().poorUpper ?? ''"
     (input)="update('poorUpper', $event)"
-    min="0"
+    [attr.min]="min"
   />
 </td>

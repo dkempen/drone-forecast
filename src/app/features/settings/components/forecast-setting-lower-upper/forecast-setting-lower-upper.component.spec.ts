@@ -33,7 +33,6 @@ describe('ForecastSettingLowerUpperComponent', () => {
     fixture.componentInstance.valueChange.subscribe((value) => changes.push(value));
 
     const fairLower = fixture.nativeElement.querySelector('#fair-lower-temperature') as HTMLInputElement;
-
     const poorUpper = fixture.nativeElement.querySelector('#poor-upper-temperature') as HTMLInputElement;
 
     fairLower.value = '5';
@@ -43,6 +42,21 @@ describe('ForecastSettingLowerUpperComponent', () => {
     poorUpper.dispatchEvent(new Event('input', { bubbles: true }));
 
     expect(changes).toEqual([{ fairLower: 5 }, { poorUpper: 42 }]);
+  });
+
+  it('allows negative temperature thresholds', () => {
+    const changes: Partial<ForecastSettingLowerUpper>[] = [];
+    fixture.componentInstance.valueChange.subscribe((value) => changes.push(value));
+
+    const fairLower = fixture.nativeElement.querySelector('#fair-lower-temperature') as HTMLInputElement;
+
+    expect(fairLower.getAttribute('min')).toBeNull();
+
+    fairLower.value = '-5';
+    fairLower.dispatchEvent(new Event('input', { bubbles: true }));
+
+    expect(changes).toEqual([{ fairLower: -5 }]);
+    expect(fairLower.validity.rangeUnderflow).toBe(false);
   });
 
   it('disables all threshold inputs when the setting is hidden', () => {

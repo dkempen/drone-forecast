@@ -50,6 +50,12 @@ describe('ForecastSettingLowerComponent', () => {
     expect(changes).toEqual([{ poorLower: null }]);
   });
 
+  it('retains the zero minimum for non-temperature thresholds', () => {
+    const input = fixture.nativeElement.querySelector('#fair-lower-visibility') as HTMLInputElement;
+
+    expect(input.getAttribute('min')).toBe('0');
+  });
+
   it('disables threshold inputs when the setting is hidden', () => {
     setInput(fixture, 'setting', {
       setting: ForecastSettingType.Lower,
