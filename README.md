@@ -205,6 +205,9 @@ Weather forecasts and location search are provided by [Open-Meteo][open-meteo].
 
 - Weather data is provided under the [CC BY 4.0 license][open-meteo-license].
 - Location search data is attributed to [GeoNames][geonames].
+- The free Open-Meteo API is for **non-commercial use only**. Applications with advertising or subscriptions require a commercial API plan.
+- The free API is subject to rate limits of 10,000 calls per day, 5,000 per hour, and 600 per minute. Open-Meteo may block applications or IP addresses that misuse the service.
+- See the [Open-Meteo terms of use][open-meteo-terms] for the current conditions and limits.
 
 ## Flight safety
 
@@ -227,6 +230,7 @@ Weather forecasts are estimates and may not reflect actual local conditions. Alw
 [`compose.yaml`]: compose.yaml
 [open-meteo]: https://open-meteo.com/
 [open-meteo-license]: https://creativecommons.org/licenses/by/4.0/
+[open-meteo-terms]: https://open-meteo.com/en/terms
 [geonames]: https://www.geonames.org/
 [node.js]: https://nodejs.org/
 [pnpm]: https://pnpm.io/
