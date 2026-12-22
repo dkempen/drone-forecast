@@ -10,7 +10,6 @@ import { SettingsService } from '../../../settings/services/settings/settings.se
 import { Conclusion } from '../../models/forecast';
 import { ForecastService } from '../../services/forecast/forecast.service';
 import { TimeService } from '../../services/time/time.service';
-import { WeatherService } from '../../services/weather/weather.service';
 
 @Component({
   selector: 'app-time-picker',
@@ -22,10 +21,10 @@ export class TimePickerComponent {
   private readonly forecastService = inject(ForecastService);
   private readonly timeService = inject(TimeService);
   private readonly settingsService = inject(SettingsService);
-  private readonly weatherService = inject(WeatherService);
   private readonly locale = inject(LocaleService).locale;
 
   protected readonly activeLocale = this.locale;
+  protected readonly timezone = this.timeService.timezone;
   protected readonly hourlyConclusions = this.forecastService.hourlyConclusions;
   protected readonly hour = this.timeService.hourNumber;
   protected readonly day = this.timeService.dayNumber;
@@ -33,7 +32,9 @@ export class TimePickerComponent {
   protected readonly forecastDays = this.settingsService.select((settings) => settings.app.forecastDays);
   protected readonly showSeconds = this.settingsService.select((settings) => settings.app.showSeconds);
 
-  private readonly hourFormatter = computed(() => new Intl.DateTimeFormat(this.locale()!, { hour: 'numeric' }));
+  private readonly hourFormatter = computed(
+    () => new Intl.DateTimeFormat(this.locale()!, { hour: 'numeric', timeZone: this.timeService.timezone() }),
+  );
 
   protected readonly now = toSignal(
     toObservable(this.showSeconds).pipe(
@@ -81,9 +82,11 @@ export class TimePickerComponent {
   protected readonly gradient = computed(() => this.gradients()[this.day()] ?? null);
 
   constructor() {
-    timer(this.millisecondsUntilNextDay())
+    toObservable(this.timeService.timezone)
       .pipe(
-        expand(() => timer(this.millisecondsUntilNextDay())),
+        switchMap(() =>
+          timer(this.millisecondsUntilNextDay()).pipe(expand(() => timer(this.millisecondsUntilNextDay()))),
+        ),
         takeUntilDestroyed(),
       )
       .subscribe(() => this.days.set(this.getNextDays(this.forecastDays())));
@@ -91,25 +94,15 @@ export class TimePickerComponent {
 
   protected onNowButtonClicked(): void {
     this.day.set(0);
-    this.hour.set(new Date().getHours());
+    this.hour.set(this.timeService.currentHour());
   }
 
   private millisecondsUntilNextDay(): number {
-    const nextMidnight = new Date();
-    nextMidnight.setHours(24, 0, 0, 0);
-
-    return nextMidnight.getTime() - Date.now();
+    return this.timeService.millisecondsUntilNextDay();
   }
 
   private getNextDays(daysAhead: number): Date[] {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    return Array.from({ length: daysAhead }, (_, index) => {
-      const date = new Date(today);
-      date.setDate(date.getDate() + index);
-      return date;
-    });
+    return Array.from({ length: daysAhead }, (_, index) => this.timeService.getCalendarDateForDay(index));
   }
 
   private generateGradient(colors: string[], solidFraction: number = 0.25): string {
@@ -158,9 +151,7 @@ export class TimePickerComponent {
   }
 
   private getDayPeriod(hour: number, formatter: Intl.DateTimeFormat, unitHour: string): string {
-    const date = new Date();
-    date.setHours(hour);
-
+    const date = this.timeService.getDateForDay(0, hour);
     const dayPeriod = formatter.formatToParts(date).find((part) => part.type === 'dayPeriod')?.value;
 
     return dayPeriod ? formatter.format(date) : hour + unitHour;

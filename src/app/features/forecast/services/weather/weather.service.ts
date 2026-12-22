@@ -24,7 +24,6 @@ export class WeatherService {
   private readonly settings = inject(SettingsService);
 
   private readonly days = this.settings.select((x) => x.app.forecastDays);
-  private readonly timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   private readonly query = injectQuery(() => {
     const location = this.location();
@@ -33,7 +32,7 @@ export class WeatherService {
     // Coordinate-keyed forecasts are deliberately persisted so previously viewed locations remain available offline.
     // Device coordinates remain transient settings-wise, even though their forecast cache is retained locally.
     return {
-      queryKey: ['weather', location?.latitude, location?.longitude, forecastDays, this.timezone],
+      queryKey: ['weather', location?.latitude, location?.longitude, forecastDays],
       enabled: location !== null,
       gcTime: forecastDays * DAY_IN_MS,
       staleTime: REFRESH_INTERVAL_MS,
@@ -49,7 +48,7 @@ export class WeatherService {
               params: {
                 latitude: location.latitude,
                 longitude: location.longitude,
-                timezone: this.timezone,
+                timezone: 'auto',
                 timeformat: 'unixtime',
                 temperature_unit: 'celsius',
                 wind_speed_unit: 'kmh',
@@ -102,6 +101,7 @@ export class WeatherService {
     const daily = forecast.daily;
 
     return {
+      timezone: forecast.timezone,
       time: hourly.time.map((timestamp) => this.toDate(timestamp)),
       weatherCode: hourly.weather_code.map((value) => this.toWeatherCode(value)),
       sun: {

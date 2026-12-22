@@ -20,7 +20,8 @@ import { WeatherService } from '../weather/weather.service';
 })
 export class ForecastService {
   private readonly weather = inject(WeatherService).weather.value;
-  private readonly time = inject(TimeService).time;
+  private readonly timeService = inject(TimeService);
+  private readonly time = this.timeService.time;
   private readonly limitService = inject(LimitService);
 
   public readonly forecasts = computed<Forecasts | undefined>(() => {
@@ -71,19 +72,12 @@ export class ForecastService {
   });
 
   public getHourlyForDay<T extends HourlyForecasts | HourlyConclusions>(hourly: T, dayNumber: number): T {
-    const day = new Date();
-    day.setDate(day.getDate() + dayNumber);
+    const targetDate = this.timeService.dateKey(this.timeService.getDateForDay(dayNumber));
 
     return Object.fromEntries(
-      Object.entries(hourly).filter(([isoTimestamp]) => {
-        const date = new Date(isoTimestamp);
-
-        return (
-          date.getFullYear() === day.getFullYear() &&
-          date.getMonth() === day.getMonth() &&
-          date.getDate() === day.getDate()
-        );
-      }),
+      Object.entries(hourly).filter(
+        ([isoTimestamp]) => this.timeService.dateKey(new Date(isoTimestamp)) === targetDate,
+      ),
     ) as T;
   }
 
@@ -135,22 +129,14 @@ export class ForecastService {
   }
 
   private getDailyIndex(weather: Weather, target: Date): number {
-    const targetDate = this.getLocalDateKey(target);
+    const targetDate = this.timeService.dateKey(target);
 
     return weather.sun.rise.findIndex((sunrise, index) => {
       const sunset = weather.sun.set[index];
       const dailyTimestamp = sunrise ?? sunset;
 
-      return dailyTimestamp !== null && this.getLocalDateKey(dailyTimestamp) === targetDate;
+      return dailyTimestamp !== null && this.timeService.dateKey(dailyTimestamp) === targetDate;
     });
-  }
-
-  private getLocalDateKey(date: Date): string {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-
-    return `${year}-${month}-${day}`;
   }
 
   private getSummary(conclusions: Conclusion[]): Conclusion {

@@ -1,4 +1,5 @@
 export interface Weather {
+  timezone: string;
   time: Date[];
   weatherCode: (WeatherCode | null)[];
   sun: Sun;

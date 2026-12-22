@@ -13,12 +13,24 @@ describe('ForecastService', () => {
   let weather: ReturnType<typeof signal<Weather | null>>;
   let time: ReturnType<typeof signal<Date>>;
 
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const firstTime = new Date(2026, 5, 15, 10);
   const secondTime = new Date(2026, 5, 15, 11);
   const sunrise = new Date(2026, 5, 15, 5);
   const sunset = new Date(2026, 5, 15, 22);
 
+  const dateKey = (date: Date): string =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+  const getDateForDay = (dayNumber: number): Date => {
+    const date = new Date();
+    date.setDate(date.getDate() + dayNumber);
+    date.setHours(0, 0, 0, 0);
+    return date;
+  };
+
   const createWeather = (): Weather => ({
+    timezone,
     time: [firstTime, secondTime],
     weatherCode: [WeatherCode.ClearSky, WeatherCode.Thunderstorm],
     sun: {
@@ -67,7 +79,14 @@ describe('ForecastService', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: WeatherService, useValue: { weather: { value: weather } } },
-        { provide: TimeService, useValue: { time } },
+        {
+          provide: TimeService,
+          useValue: {
+            time,
+            dateKey,
+            getDateForDay,
+          },
+        },
         { provide: LimitService, useValue: limitService },
       ],
     });

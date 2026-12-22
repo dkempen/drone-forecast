@@ -1,18 +1,35 @@
+import { computed, signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
 import { SettingsService } from '../../../settings/services/settings/settings.service';
+import { WeatherService } from '../weather/weather.service';
 import { TimeService } from './time.service';
 
 describe('TimeService', () => {
   let service: TimeService;
   let settingsService: SettingsService;
+  let weatherTimezone: WritableSignal<string>;
 
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 5, 15, 10, 30));
 
-    TestBed.configureTestingModule({});
+    weatherTimezone = signal(Intl.DateTimeFormat().resolvedOptions().timeZone);
+
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: WeatherService,
+          useValue: {
+            weather: {
+              value: computed(() => ({ timezone: weatherTimezone() })),
+            },
+          },
+        },
+      ],
+    });
+
     service = TestBed.inject(TimeService);
     settingsService = TestBed.inject(SettingsService);
     TestBed.tick();
@@ -38,6 +55,16 @@ describe('TimeService', () => {
     service.dayNumber.set(2);
 
     expect(service.time()).toEqual(new Date(2026, 5, 17, 14));
+  });
+
+  it('uses the destination calendar date when it differs from the device date', () => {
+    vi.setSystemTime(new Date('2026-12-22T11:30:00.000Z'));
+    weatherTimezone.set('Pacific/Auckland');
+    TestBed.tick();
+
+    expect(service.currentHour()).toBe(0);
+    expect(service.getCalendarDateForDay(0)).toEqual(new Date(2026, 11, 23));
+    expect(service.getDateForDay(0)).toEqual(new Date('2026-12-22T11:00:00.000Z'));
   });
 
   it('updates whether the current time is selected', () => {

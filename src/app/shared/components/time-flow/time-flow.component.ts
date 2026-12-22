@@ -11,10 +11,17 @@ import { TextMorphComponent } from '../text-morph/text-morph.component';
 export class TimeFlowComponent {
   public readonly value = input.required<Date>();
   public readonly showSeconds = input<boolean>(false);
+  public readonly timezone = input<string>();
 
   private readonly locale = inject(LocaleService).locale;
   private readonly formatter = computed(
-    () => new Intl.DateTimeFormat(this.locale(), { hour: 'numeric', minute: '2-digit', second: '2-digit' }),
+    () =>
+      new Intl.DateTimeFormat(this.locale(), {
+        hour: 'numeric',
+        minute: '2-digit',
+        second: '2-digit',
+        timeZone: this.timezone(),
+      }),
   );
   private readonly parts = computed(() => this.formatter().formatToParts(this.value()));
 
