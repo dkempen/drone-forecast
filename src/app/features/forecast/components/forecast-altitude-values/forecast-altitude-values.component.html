@@ -27,7 +27,7 @@
           [class.theme-danger]="status === conclusionType.Poor"
           [class.theme-secondary]="status === conclusionType.Unknown"
         >
-          <span class="altitude-value__label">{{ altitude }}m</span>
+          <span class="altitude-value__label">{{ getAltitudeLabel(altitude) }}</span>
 
           @if (directionAngles(); as angles) {
             <i

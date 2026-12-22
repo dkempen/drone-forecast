@@ -30,6 +30,10 @@ export class ForecastAltitudeValuesComponent {
   );
   protected readonly visible = computed(() => this.forecast() !== null && this.showOtherAltitudeValues());
 
+  protected getAltitudeLabel(altitude: AssessmentAltitude): string {
+    return `${this.card().property === 'temperature' && altitude === 10 ? 2 : altitude}m`;
+  }
+
   protected getAltitudeValue(altitude: AssessmentAltitude): number | null {
     const forecast = this.forecast();
 

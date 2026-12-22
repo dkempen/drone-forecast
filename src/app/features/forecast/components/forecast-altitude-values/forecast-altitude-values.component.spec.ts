@@ -30,6 +30,7 @@ describe('ForecastAltitudeValuesComponent', () => {
   type ComponentInternals = {
     altitudes: Signal<AssessmentAltitude[]>;
     visible: Signal<boolean>;
+    getAltitudeLabel: (altitude: AssessmentAltitude) => string;
     getAltitudeValue: (altitude: AssessmentAltitude) => number | null;
     getAltitudeConclusion: (altitude: AssessmentAltitude) => Conclusion;
     round: (value: number) => number;
@@ -82,6 +83,29 @@ describe('ForecastAltitudeValuesComponent', () => {
     ).map((element) => element.textContent);
 
     expect(labels).toEqual(['80m', '120m']);
+  });
+
+  it('displays the 2m measurement label for temperature at the internal 10m altitude', () => {
+    setInput(fixture, 'card', { ...card, type: ForecastType.Temperature, property: 'temperature' });
+    settingsState.update((settings) => ({
+      ...settings,
+      app: { ...settings.app, assessmentAltitude: 80 },
+    }));
+    setInput(fixture, 'forecast', forecast);
+
+    fixture.detectChanges();
+
+    const labels = Array.from(
+      fixture.nativeElement.querySelectorAll('.altitude-value__label') as NodeListOf<HTMLElement>,
+    ).map((element) => element.textContent);
+
+    expect(labels).toEqual(['2m', '120m']);
+  });
+
+  it('keeps the 10m label for non-temperature forecasts', () => {
+    expect(internals().getAltitudeLabel(10)).toBe('10m');
+    expect(internals().getAltitudeLabel(80)).toBe('80m');
+    expect(internals().getAltitudeLabel(120)).toBe('120m');
   });
 
   it('excludes the selected assessment altitude', () => {
