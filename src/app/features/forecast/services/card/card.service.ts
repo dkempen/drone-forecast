@@ -73,7 +73,7 @@ export class CardService {
         [20, 'bi-thermometer-high'],
         [30, 'bi-thermometer-sun'],
       ]),
-      iconValue: 'at10m',
+      iconValue: 'assessmentAltitude',
       unit: Unit.DegreesCelsius,
       property: 'temperature',
     },

@@ -94,7 +94,7 @@ describe('WeatherService', () => {
     expect(weather.time).toEqual([new Date(firstTimestamp * 1000), new Date(secondTimestamp * 1000)]);
 
     expect(weather.temperature).toEqual({
-      at10m: [10, 11],
+      at2m: [10, 11],
       at80m: [9, 10],
       at120m: [8, 9],
     });

@@ -1,11 +1,15 @@
 @let data = forecast();
 
 <app-forecast-card [card]="card()" [forecast]="data" [icon]="icon()">
-  <p class="mb-0">
+  <p class="d-flex align-items-baseline justify-content-center gap-1 mb-0">
     @if (data; as forecast) {
       @if (forecast.value === null) {
         {{ 'error.notAvailable' | transloco }}
       } @else {
+        @if (card().property === 'windGusts' && assessmentAltitude() !== 10) {
+          <span class="measurement-altitude">10m</span>
+        }
+
         <app-text-morph
           class="fs-3xl fw-bold"
           [value]="round(forecast.value)"

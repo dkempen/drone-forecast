@@ -13,7 +13,7 @@ export interface HourlyConclusions {
 export interface Forecasts {
   weatherCode: Forecast<WeatherCode | null>;
   sun: Forecast<Sun>;
-  temperature: Forecast<Height>;
+  temperature: Forecast<Temperature>;
   precipitation: Forecast<number | null>;
   windSpeed: Forecast<Height>;
   windGusts: Forecast<number | null>;
@@ -22,7 +22,9 @@ export interface Forecasts {
   visibility: Forecast<number | null>;
 }
 
-export type ForecastValueType = boolean | number | Height | WeatherCode | Sun | null;
+export type AltitudeValues = Height | Temperature;
+
+export type ForecastValueType = boolean | number | AltitudeValues | WeatherCode | Sun | null;
 
 export interface Forecast<TValue extends ForecastValueType = number> {
   value: TValue;
@@ -31,6 +33,12 @@ export interface Forecast<TValue extends ForecastValueType = number> {
 
 export interface Height {
   at10m: number | null;
+  at80m: number | null;
+  at120m: number | null;
+}
+
+export interface Temperature {
+  at2m: number | null;
   at80m: number | null;
   at120m: number | null;
 }

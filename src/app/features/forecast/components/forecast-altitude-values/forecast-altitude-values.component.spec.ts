@@ -5,7 +5,16 @@ import { setInput } from '../../../../shared/util/test/test.util';
 import { AssessmentAltitude } from '../../../settings/models/app-settings';
 import { Settings } from '../../../settings/models/settings';
 import { SettingsService } from '../../../settings/services/settings/settings.service';
-import { Conclusion, Forecast, ForecastCard, ForecastType, Height, Unit } from '../../models/forecast';
+import {
+  AltitudeValues,
+  Conclusion,
+  Forecast,
+  ForecastCard,
+  ForecastType,
+  Height,
+  Temperature,
+  Unit,
+} from '../../models/forecast';
 import { LimitService } from '../../services/limit/limit.service';
 import { ForecastAltitudeValuesComponent } from './forecast-altitude-values.component';
 
@@ -27,9 +36,22 @@ describe('ForecastAltitudeValuesComponent', () => {
     value: { at10m: 12, at80m: 18, at120m: 21 },
   };
 
+  const temperatureCard: ForecastCard = {
+    ...card,
+    type: ForecastType.Temperature,
+    unit: Unit.DegreesCelsius,
+    property: 'temperature',
+  };
+
+  const temperatureForecast: Forecast<Temperature> = {
+    conclusion: Conclusion.Good,
+    value: { at2m: 8, at80m: 15, at120m: 13 },
+  };
+
   type ComponentInternals = {
     altitudes: Signal<AssessmentAltitude[]>;
     visible: Signal<boolean>;
+    forecast: () => Forecast<AltitudeValues> | null;
     getAltitudeLabel: (altitude: AssessmentAltitude) => string;
     getAltitudeValue: (altitude: AssessmentAltitude) => number | null;
     getAltitudeConclusion: (altitude: AssessmentAltitude) => Conclusion;
@@ -85,13 +107,13 @@ describe('ForecastAltitudeValuesComponent', () => {
     expect(labels).toEqual(['80m', '120m']);
   });
 
-  it('displays the 2m measurement label for temperature at the internal 10m altitude', () => {
-    setInput(fixture, 'card', { ...card, type: ForecastType.Temperature, property: 'temperature' });
+  it('displays the actual 2m temperature measurement label', () => {
+    setInput(fixture, 'card', temperatureCard);
     settingsState.update((settings) => ({
       ...settings,
       app: { ...settings.app, assessmentAltitude: 80 },
     }));
-    setInput(fixture, 'forecast', forecast);
+    setInput(fixture, 'forecast', temperatureForecast);
 
     fixture.detectChanges();
 
@@ -100,6 +122,9 @@ describe('ForecastAltitudeValuesComponent', () => {
     ).map((element) => element.textContent);
 
     expect(labels).toEqual(['2m', '120m']);
+    expect(internals().getAltitudeValue(10)).toBe(8);
+    expect(internals().getAltitudeConclusion(10)).toBe(Conclusion.Fair);
+    expect(conclusionFor).toHaveBeenCalledWith('temperature', temperatureForecast.value, 10);
   });
 
   it('keeps the 10m label for non-temperature forecasts', () => {

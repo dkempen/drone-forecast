@@ -2,13 +2,19 @@ export interface Weather {
   time: Date[];
   weatherCode: (WeatherCode | null)[];
   sun: Sun;
-  temperature: HeightValues;
+  temperature: TemperatureValues;
   precipitation: (number | null)[];
   windSpeed: HeightValues;
   windDirection: HeightValues;
   windGusts: (number | null)[];
   cloudCover: (number | null)[];
   visibility: (number | null)[];
+}
+
+export interface TemperatureValues {
+  at2m: (number | null)[];
+  at80m: (number | null)[];
+  at120m: (number | null)[];
 }
 
 export interface HeightValues {

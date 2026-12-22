@@ -11,7 +11,7 @@ import {
   ForecastSettingUpper,
 } from '../../../settings/models/forecast-settings';
 import { SettingsService } from '../../../settings/services/settings/settings.service';
-import { Conclusion, Forecasts, ForecastType, Height } from '../../models/forecast';
+import { Conclusion, Forecasts, ForecastType } from '../../models/forecast';
 import { WeatherCode } from '../../models/weather';
 
 @Injectable({
@@ -36,7 +36,7 @@ export class LimitService {
       return Conclusion.Good;
     }
 
-    return this.conclude(value, setting, altitude);
+    return this.conclude(this.valueAtAltitude(key, value, altitude), setting);
   }
 
   private cardTypeForForecastKey(key: keyof Forecasts): ForecastType {
@@ -62,7 +62,22 @@ export class LimitService {
     }
   }
 
-  private conclude(value: unknown, setting: ForecastSetting, altitude: AssessmentAltitude): Conclusion {
+  private valueAtAltitude(key: keyof Forecasts, value: unknown, altitude: AssessmentAltitude): unknown {
+    if (
+      (key !== 'temperature' && key !== 'windSpeed' && key !== 'windDirection') ||
+      typeof value !== 'object' ||
+      value === null
+    ) {
+      return value;
+    }
+
+    // The app's 10m assessment option uses Open-Meteo's actual 2m temperature measurement.
+    const property = key === 'temperature' && altitude === 10 ? 'at2m' : `at${altitude}m`;
+
+    return (value as Record<string, unknown>)[property] ?? null;
+  }
+
+  private conclude(value: unknown, setting: ForecastSetting): Conclusion {
     if (value === null || value === undefined) {
       return Conclusion.Unknown;
     }
@@ -75,11 +90,11 @@ export class LimitService {
       case ForecastSettingType.Sun:
         return this.concludeSun(value, setting);
       case ForecastSettingType.Lower:
-        return this.concludeLowerLimit(value, setting, altitude);
+        return this.concludeLowerLimit(value, setting);
       case ForecastSettingType.Upper:
-        return this.concludeUpperLimit(value, setting, altitude);
+        return this.concludeUpperLimit(value, setting);
       case ForecastSettingType.LowerUpper:
-        return this.concludeLowerUpperLimit(value, setting, altitude);
+        return this.concludeLowerUpperLimit(value, setting);
     }
   }
 
@@ -119,8 +134,8 @@ export class LimitService {
     return conclusion ?? Conclusion.Good;
   }
 
-  private concludeLowerLimit(value: unknown, setting: ForecastSettingLower, altitude: AssessmentAltitude): Conclusion {
-    const number = this.toNumber(value, altitude);
+  private concludeLowerLimit(value: unknown, setting: ForecastSettingLower): Conclusion {
+    const number = this.toNumber(value);
 
     if (number === null) {
       return Conclusion.Unknown;
@@ -135,8 +150,8 @@ export class LimitService {
     return Conclusion.Good;
   }
 
-  private concludeUpperLimit(value: unknown, setting: ForecastSettingUpper, altitude: AssessmentAltitude): Conclusion {
-    const number = this.toNumber(value, altitude);
+  private concludeUpperLimit(value: unknown, setting: ForecastSettingUpper): Conclusion {
+    const number = this.toNumber(value);
 
     if (number === null) {
       return Conclusion.Unknown;
@@ -151,12 +166,8 @@ export class LimitService {
     return Conclusion.Good;
   }
 
-  private concludeLowerUpperLimit(
-    value: unknown,
-    setting: ForecastSettingLowerUpper,
-    altitude: AssessmentAltitude,
-  ): Conclusion {
-    const number = this.toNumber(value, altitude);
+  private concludeLowerUpperLimit(value: unknown, setting: ForecastSettingLowerUpper): Conclusion {
+    const number = this.toNumber(value);
 
     if (number === null) {
       return Conclusion.Unknown;
@@ -183,19 +194,12 @@ export class LimitService {
     return Conclusion.Good;
   }
 
-  private toNumber(value: unknown, altitude: AssessmentAltitude): number | null {
+  private toNumber(value: unknown): number | null {
+    if (typeof value !== 'number') {
+      return null;
+    }
+
     // Assessment intentionally uses rounded values so the result matches the integer displayed to the user.
-    if (typeof value === 'number') {
-      return Math.round(value);
-    }
-
-    if (typeof value === 'object' && value !== null && ('at10m' in value || 'at80m' in value || 'at120m' in value)) {
-      const height = value as Height;
-      const altitudeValue = height[`at${altitude}m`];
-
-      return typeof altitudeValue === 'number' ? Math.round(altitudeValue) : null;
-    }
-
-    return null;
+    return Math.round(value);
   }
 }

@@ -8,6 +8,7 @@ import {
   HourlyConclusions,
   HourlyForecasts,
   Sun,
+  Temperature,
 } from '../../models/forecast';
 import { Weather } from '../../models/weather';
 import { LimitService } from '../limit/limit.service';
@@ -95,8 +96,8 @@ export class ForecastService {
       set: dailyIndex < 0 ? null : weather.sun.set[dailyIndex],
     };
 
-    const temperature: Height = {
-      at10m: weather.temperature.at10m[index],
+    const temperature: Temperature = {
+      at2m: weather.temperature.at2m[index],
       at80m: weather.temperature.at80m[index],
       at120m: weather.temperature.at120m[index],
     };

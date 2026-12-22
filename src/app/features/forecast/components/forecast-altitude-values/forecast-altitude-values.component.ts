@@ -3,7 +3,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { TextMorphComponent } from '../../../../shared/components/text-morph/text-morph.component';
 import { ASSESSMENT_ALTITUDES, AssessmentAltitude } from '../../../settings/models/app-settings';
 import { SettingsService } from '../../../settings/services/settings/settings.service';
-import { Conclusion, Forecast, ForecastCard, Height } from '../../models/forecast';
+import { AltitudeValues, Conclusion, Forecast, ForecastCard } from '../../models/forecast';
 import { LimitService } from '../../services/limit/limit.service';
 
 @Component({
@@ -14,7 +14,7 @@ import { LimitService } from '../../services/limit/limit.service';
 })
 export class ForecastAltitudeValuesComponent {
   public readonly card = input.required<ForecastCard>();
-  public readonly forecast = input.required<Forecast<Height> | null>();
+  public readonly forecast = input.required<Forecast<AltitudeValues> | null>();
   public readonly directionAngles = input<Readonly<Record<AssessmentAltitude, number>> | null>(null);
   public readonly changedDirections = input<ReadonlySet<AssessmentAltitude>>(new Set());
   public readonly animate = input(false);
@@ -37,7 +37,15 @@ export class ForecastAltitudeValuesComponent {
   protected getAltitudeValue(altitude: AssessmentAltitude): number | null {
     const forecast = this.forecast();
 
-    return forecast ? forecast.value[`at${altitude}m`] : null;
+    if (!forecast) {
+      return null;
+    }
+
+    if ('at2m' in forecast.value) {
+      return altitude === 10 ? forecast.value.at2m : altitude === 80 ? forecast.value.at80m : forecast.value.at120m;
+    }
+
+    return forecast.value[`at${altitude}m`];
   }
 
   protected getAltitudeConclusion(altitude: AssessmentAltitude): Conclusion {

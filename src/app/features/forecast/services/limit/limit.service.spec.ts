@@ -189,7 +189,7 @@ describe('LimitService', () => {
       poorLower: 0,
     });
 
-    expect(service.conclusionFor('temperature', { at10m: 20, at80m: null, at120m: 90 }, 80)).toBe(Conclusion.Unknown);
+    expect(service.conclusionFor('temperature', { at2m: 20, at80m: null, at120m: 90 }, 80)).toBe(Conclusion.Unknown);
     expect(service.conclusionFor('temperature', '20')).toBe(Conclusion.Unknown);
   });
 
@@ -239,12 +239,30 @@ describe('LimitService', () => {
     settingsService.updateAppSettings({ assessmentAltitude: altitude });
 
     const temperature = {
-      at10m: -5,
+      at2m: -5,
       at80m: 5,
       at120m: -10,
     };
 
     expect(service.conclusionFor('temperature', temperature)).toBe(Conclusion.Good);
     expect(service.conclusionFor('temperature', temperature, 10)).toBe(Conclusion.Poor);
+  });
+
+  it('uses the available 10m gust measurement regardless of assessment altitude', () => {
+    setForecastSetting({
+      forecast: ForecastType.WindGusts,
+      setting: ForecastSettingType.Upper,
+      show: true,
+      fairUpper: 38,
+      poorUpper: 42,
+    });
+
+    settingsService.updateAppSettings({ assessmentAltitude: 80 });
+
+    expect(service.conclusionFor('windGusts', 40)).toBe(Conclusion.Fair);
+
+    settingsService.updateAppSettings({ assessmentAltitude: 120 });
+
+    expect(service.conclusionFor('windGusts', 40)).toBe(Conclusion.Fair);
   });
 });

@@ -1,7 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { ASSESSMENT_ALTITUDES, AssessmentAltitude } from '../../../settings/models/app-settings';
 import { SettingsService } from '../../../settings/services/settings/settings.service';
-import { Forecast, ForecastCard, ForecastValueType, Height } from '../../models/forecast';
+import { AltitudeValues, Forecast, ForecastCard, ForecastValueType } from '../../models/forecast';
 import { ForecastService } from '../../services/forecast/forecast.service';
 
 @Component({
@@ -39,8 +39,22 @@ export abstract class ForecastValueBaseComponent<TValue extends ForecastValueTyp
     return Math.round(value);
   }
 
-  protected getAltitudeValue(value: Height, altitude: AssessmentAltitude): number | null {
+  protected getAltitudeValue(value: AltitudeValues, altitude: AssessmentAltitude): number | null {
+    if (typeof value !== 'object' || value === null) {
+      return null;
+    }
+
+    if ('at2m' in value) {
+      return altitude === 10 ? value.at2m : altitude === 80 ? value.at80m : value.at120m;
+    }
+
     return value[`at${altitude}m`];
+  }
+
+  protected getAssessmentAltitudeLabel(): string {
+    const altitude = this.assessmentAltitude();
+
+    return this.card().property === 'temperature' && altitude === 10 ? '2m' : `${altitude}m`;
   }
 
   private getIconValue(value: TValue, property?: string): unknown {
@@ -48,7 +62,8 @@ export abstract class ForecastValueBaseComponent<TValue extends ForecastValueTyp
       return value;
     }
 
-    if (property === 'at10m' && this.isHeight(value)) {
+    // Both the legacy at10m configuration and assessmentAltitude mean the selected height.
+    if ((property === 'at10m' || property === 'assessmentAltitude') && this.isAltitudeValues(value)) {
       return this.getAltitudeValue(value, this.assessmentAltitude());
     }
 
@@ -59,8 +74,14 @@ export abstract class ForecastValueBaseComponent<TValue extends ForecastValueTyp
     return (value as unknown as Record<string, unknown>)[property];
   }
 
-  private isHeight(value: unknown): value is Height {
-    return typeof value === 'object' && value !== null && 'at10m' in value && 'at80m' in value && 'at120m' in value;
+  private isAltitudeValues(value: unknown): value is AltitudeValues {
+    return (
+      typeof value === 'object' &&
+      value !== null &&
+      'at80m' in value &&
+      'at120m' in value &&
+      ('at10m' in value || 'at2m' in value)
+    );
   }
 
   private getIcon(

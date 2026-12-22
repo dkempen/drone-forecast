@@ -27,7 +27,7 @@ describe('ForecastService', () => {
       set: [sunset],
     },
     temperature: {
-      at10m: [18, 19],
+      at2m: [18, 19],
       at80m: [15, 16],
       at120m: [13, 14],
     },
@@ -86,7 +86,7 @@ describe('ForecastService', () => {
     expect(Object.keys(forecasts ?? {})).toHaveLength(2);
     expect(first?.weatherCode.value).toBe(WeatherCode.ClearSky);
     expect(first?.temperature.value).toEqual({
-      at10m: 18,
+      at2m: 18,
       at80m: 15,
       at120m: 13,
     });

@@ -110,8 +110,7 @@ export class WeatherService {
         set: daily.sunset.map((value) => this.toNullableDate(value)),
       },
       temperature: {
-        // The 2m API measurement intentionally occupies the generic 10m slot as a model simplification.
-        at10m: hourly.temperature_2m,
+        at2m: hourly.temperature_2m,
         at80m: hourly.temperature_80m,
         at120m: hourly.temperature_120m,
       },
@@ -126,7 +125,7 @@ export class WeatherService {
         at80m: hourly.wind_direction_80m,
         at120m: hourly.wind_direction_120m,
       },
-      // Wind gusts intentionally use the available 10m measurement for every selected assessment altitude.
+      // Open-Meteo only provides gusts at 10m; this value is independent of the selected assessment altitude.
       windGusts: hourly.wind_gusts_10m,
       cloudCover: hourly.cloud_cover,
       visibility: hourly.visibility.map((value) => (value === null ? null : value / 1000)),

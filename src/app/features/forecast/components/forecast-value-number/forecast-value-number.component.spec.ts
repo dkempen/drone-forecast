@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
+import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { Conclusion, Forecasts, ForecastType, Unit } from '../../models/forecast';
 import { ForecastService } from '../../services/forecast/forecast.service';
 import { ForecastValueNumberComponent } from './forecast-value-number.component';
@@ -26,6 +27,8 @@ describe('ForecastValueNumberComponent', () => {
   let forecasts: ReturnType<typeof signal<Forecasts | undefined>>;
 
   beforeEach(async () => {
+    localStorage.removeItem('settings');
+
     forecasts = signal<Forecasts | undefined>({
       precipitation: {
         value: 32.4,
@@ -95,5 +98,28 @@ describe('ForecastValueNumberComponent', () => {
 
     expect(component.forecast()?.value).toBe(60);
     expect(component.icon()).toBe('bi-cloud-rain-heavy');
+  });
+
+  it('labels wind gusts with their available 10m measurement height', () => {
+    TestBed.inject(SettingsService).updateAppSettings({ assessmentAltitude: 80 });
+
+    forecasts.set({
+      windGusts: {
+        value: 40,
+        conclusion: Conclusion.Fair,
+      },
+    } as Forecasts);
+
+    fixture.componentRef.setInput('card', {
+      component: ForecastValueNumberComponent,
+      type: ForecastType.WindGusts,
+      icon: 'bi-wind',
+      unit: Unit.KilometersPerHour,
+      property: 'windGusts',
+    });
+
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.measurement-altitude')?.textContent.trim()).toBe('10m');
   });
 });
