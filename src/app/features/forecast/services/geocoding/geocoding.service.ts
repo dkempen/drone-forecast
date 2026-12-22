@@ -4,10 +4,6 @@ import { injectQuery, toResource } from '@tanstack/angular-query';
 import { firstValueFrom, Observable, takeUntil } from 'rxjs';
 import { GeocodingResponse, geocodingResponseSchema } from './geocoding-response.schema';
 
-const EMPTY_GEOCODING_RESPONSE: GeocodingResponse = {
-  results: [],
-};
-
 export function abortNotifier(signal: AbortSignal): Observable<void> {
   return new Observable<void>((subscriber) => {
     const onAbort = (): void => {
@@ -41,7 +37,6 @@ export class GeocodingService {
         return {
           queryKey: ['geocoding', name, languageCode],
           enabled: name.length >= 2,
-          initialData: EMPTY_GEOCODING_RESPONSE,
           queryFn: async ({ signal }): Promise<GeocodingResponse> => {
             const response = await firstValueFrom(
               this.http

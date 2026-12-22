@@ -76,7 +76,7 @@ export class LocationComponent {
       )
       .map((favorite) => createOption(favorite, true));
 
-    const results = (this.search.hasValue() ? this.search.value() : [])
+    const results = (this.search.value() ?? [])
       .filter((result) => !favoriteIds.has(result.id))
       .map((result) => createOption(result, false));
 

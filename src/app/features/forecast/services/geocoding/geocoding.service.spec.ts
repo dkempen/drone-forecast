@@ -106,7 +106,7 @@ describe('GeocodingService', () => {
 
     await TestBed.tick();
 
-    expect(resource.value()).toEqual([]);
+    expect(resource.hasValue()).toBe(false);
     http.expectNone('https://geocoding-api.open-meteo.com/v1/search');
   });
 
