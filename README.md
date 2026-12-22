@@ -72,6 +72,8 @@ services:
 
 Once running, open `http://<host>:8080` in your browser, or access it through your reverse proxy.
 
+**HTTPS is required for browser geolocation on remote hosts.** Browsers only expose the geolocation API in secure contexts, such as HTTPS. HTTP is supported for localhost, but remote deployments should use a reverse proxy that provides HTTPS. Location search and manual location selection remain available when accessing the app over HTTP.
+
 ### Docker images
 
 Images are published to both [GitHub Container Registry][ghcr] and [Docker Hub][dockerhub].
