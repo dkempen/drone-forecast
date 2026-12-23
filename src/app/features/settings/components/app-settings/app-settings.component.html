@@ -5,7 +5,7 @@
 <div class="row">
   <label for="language" class="sm:col-4 col-form-label">{{ 'language.title' | transloco }}</label>
   <div class="col-auto">
-    <select id="language" class="form-control" [formField]="form.language">
+    <select id="language" class="form-control" [value]="currentLanguage()" (change)="updateLanguage($event)">
       @for (language of languages(); track $index) {
         <option [value]="language">
           {{ `language.${language}` | transloco: undefined : `${language}|static` }}
@@ -23,21 +23,38 @@
 <div class="row align-items-center">
   <label for="animations" class="sm:col-4 col-form-label">{{ 'settings.app.animations' | transloco }}</label>
   <div class="col-auto d-flex align-items-center align-self-stretch">
-    <input class="check m-0" type="checkbox" id="animations" [formField]="form.animations" />
+    <input
+      class="check m-0"
+      type="checkbox"
+      id="animations"
+      [checked]="animations()"
+      (change)="updateAnimations($event)"
+    />
   </div>
 </div>
 
 <div class="row align-items-center">
   <label for="showSeconds" class="sm:col-4 col-form-label">{{ 'settings.app.showSeconds' | transloco }}</label>
   <div class="col-auto d-flex align-items-center align-self-stretch">
-    <input class="check m-0" type="checkbox" id="showSeconds" [formField]="form.showSeconds" />
+    <input
+      class="check m-0"
+      type="checkbox"
+      id="showSeconds"
+      [checked]="showSeconds()"
+      (change)="updateShowSeconds($event)"
+    />
   </div>
 </div>
 
 <div class="row align-items-center">
   <label for="daysAhead" class="sm:col-4 col-form-label">{{ 'settings.app.forecastDays' | transloco }}</label>
   <div class="col-auto">
-    <select id="daysAhead" class="form-control form-control-sm" [formField]="form.forecastDays">
+    <select
+      id="daysAhead"
+      class="form-control form-control-sm"
+      [value]="forecastDays()"
+      (change)="updateForecastDays($event)"
+    >
       @for (day of forecastDaysOptions; track day) {
         <option [value]="day">{{ day }}</option>
       }
@@ -50,7 +67,12 @@
     {{ 'settings.app.assessmentAltitude' | transloco }}
   </label>
   <div class="col-auto">
-    <select id="assessmentAltitude" class="form-control form-control-sm" [formField]="form.assessmentAltitude">
+    <select
+      id="assessmentAltitude"
+      class="form-control form-control-sm"
+      [value]="assessmentAltitude()"
+      (change)="updateAssessmentAltitude($event)"
+    >
       @for (altitude of altitudeOptions; track altitude) {
         <option [value]="altitude">{{ altitude }} m</option>
       }
@@ -63,6 +85,12 @@
     {{ 'settings.app.showOtherAltitudeValues' | transloco }}
   </label>
   <div class="col-auto d-flex align-items-center align-self-stretch">
-    <input class="check m-0" type="checkbox" id="showOtherAltitudeValues" [formField]="form.showOtherAltitudeValues" />
+    <input
+      class="check m-0"
+      type="checkbox"
+      id="showOtherAltitudeValues"
+      [checked]="showOtherAltitudeValues()"
+      (change)="updateShowOtherAltitudeValues($event)"
+    />
   </div>
 </div>

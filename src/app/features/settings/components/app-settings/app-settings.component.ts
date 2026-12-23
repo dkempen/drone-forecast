@@ -1,5 +1,4 @@
-import { Component, effect, inject, linkedSignal, signal } from '@angular/core';
-import { FormField, form } from '@angular/forms/signals';
+import { Component, inject, signal } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Language } from '../../../../core/providers/i18n/i18n.provider';
 import { ASSESSMENT_ALTITUDES, AssessmentAltitude, FORECAST_DAYS, ForecastDays } from '../../models/app-settings';
@@ -7,7 +6,7 @@ import { SettingsService } from '../../services/settings/settings.service';
 
 @Component({
   selector: 'app-app-settings',
-  imports: [TranslocoPipe, FormField],
+  imports: [TranslocoPipe],
   templateUrl: './app-settings.component.html',
   styleUrl: './app-settings.component.scss',
 })
@@ -26,61 +25,33 @@ export class AppSettingsComponent {
   protected readonly forecastDaysOptions = FORECAST_DAYS;
   protected readonly altitudeOptions = ASSESSMENT_ALTITUDES;
 
-  protected readonly form = form(
-    linkedSignal<AppSettingsForm>(() => ({
-      language: this.currentLanguage(),
-      animations: this.animations(),
-      showSeconds: this.showSeconds(),
-      forecastDays: this.forecastDays().toString(),
-      assessmentAltitude: this.assessmentAltitude().toString(),
-      showOtherAltitudeValues: this.showOtherAltitudeValues(),
-    })),
-  );
-
-  constructor() {
-    effect(() =>
-      this.settingsService.updateAppSettings({
-        language: this.form.language().value() as Language,
-      }),
-    );
-
-    effect(() =>
-      this.settingsService.updateAppSettings({
-        animations: this.form.animations().value(),
-      }),
-    );
-
-    effect(() =>
-      this.settingsService.updateAppSettings({
-        showSeconds: this.form.showSeconds().value(),
-      }),
-    );
-
-    effect(() =>
-      this.settingsService.updateAppSettings({
-        forecastDays: Number(this.form.forecastDays().value()) as ForecastDays,
-      }),
-    );
-
-    effect(() =>
-      this.settingsService.updateAppSettings({
-        assessmentAltitude: Number(this.form.assessmentAltitude().value()) as AssessmentAltitude,
-      }),
-    );
-
-    effect(() =>
-      this.settingsService.updateAppSettings({
-        showOtherAltitudeValues: this.form.showOtherAltitudeValues().value(),
-      }),
-    );
+  protected updateLanguage(event: Event): void {
+    this.settingsService.updateAppSettings({ language: (event.target as HTMLSelectElement).value as Language });
   }
-}
 
-interface AppSettingsForm {
-  language: string;
-  animations: boolean;
-  showSeconds: boolean;
-  forecastDays: string;
-  assessmentAltitude: string;
-  showOtherAltitudeValues: boolean;
+  protected updateAnimations(event: Event): void {
+    this.settingsService.updateAppSettings({ animations: (event.target as HTMLInputElement).checked });
+  }
+
+  protected updateShowSeconds(event: Event): void {
+    this.settingsService.updateAppSettings({ showSeconds: (event.target as HTMLInputElement).checked });
+  }
+
+  protected updateForecastDays(event: Event): void {
+    this.settingsService.updateAppSettings({
+      forecastDays: Number((event.target as HTMLSelectElement).value) as ForecastDays,
+    });
+  }
+
+  protected updateAssessmentAltitude(event: Event): void {
+    this.settingsService.updateAppSettings({
+      assessmentAltitude: Number((event.target as HTMLSelectElement).value) as AssessmentAltitude,
+    });
+  }
+
+  protected updateShowOtherAltitudeValues(event: Event): void {
+    this.settingsService.updateAppSettings({
+      showOtherAltitudeValues: (event.target as HTMLInputElement).checked,
+    });
+  }
 }

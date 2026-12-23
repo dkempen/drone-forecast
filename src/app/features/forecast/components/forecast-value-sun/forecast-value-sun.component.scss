@@ -3,10 +3,7 @@
 @include bp.media-breakpoint-down(xl) {
   .sun-times:has(app-time-flow app-text-morph .text-morph__suffix) {
     font-size: 1.25rem !important;
-
-    app-time-flow ::ng-deep .text-morph__suffix {
-      font-size: 0.7em;
-    }
+    --text-morph-suffix-font-size: 0.7em;
 
     i {
       padding-right: 0.25rem !important;

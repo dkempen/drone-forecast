@@ -1,4 +1,4 @@
-import { inject, Injectable, linkedSignal } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
 
 import { ForecastValueDirectionComponent } from '../../components/forecast-value-direction/forecast-value-direction.component';
 import { ForecastValueHeightComponent } from '../../components/forecast-value-height/forecast-value-height.component';
@@ -141,7 +141,7 @@ export class CardService {
 
   public readonly cardSettings = this.limitService.cardSettings;
 
-  public readonly cards = linkedSignal(() => {
+  public readonly cards = computed(() => {
     const cardSettings = this.cardSettings();
 
     return cardSettings
