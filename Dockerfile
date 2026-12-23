@@ -1,7 +1,7 @@
 FROM --platform=$BUILDPLATFORM node:26-alpine AS build
 
 WORKDIR /app
-RUN npm i -g pnpm@12
+RUN npm i -g pnpm@12.30.1
 COPY pnpm-*.yaml .
 RUN pnpm fetch
 COPY package.json .
