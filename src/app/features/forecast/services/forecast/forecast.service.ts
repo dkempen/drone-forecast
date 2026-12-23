@@ -36,11 +36,29 @@ export class ForecastService {
       return null;
     }
 
+    const dailyIndexes = new Map<string, number>();
+
+    for (let index = 0; index < weather.sun.rise.length; index++) {
+      const dailyTimestamp = weather.sun.rise[index] ?? weather.sun.set[index];
+
+      if (dailyTimestamp === null) {
+        continue;
+      }
+
+      const dateKey = this.timeService.dateKey(dailyTimestamp);
+
+      if (!dailyIndexes.has(dateKey)) {
+        dailyIndexes.set(dateKey, index);
+      }
+    }
+
     const forecasts: HourlyForecasts = {};
 
     for (let index = 0; index < weather.time.length; index++) {
       const time = weather.time[index];
-      forecasts[time.toISOString()] = this.mapWeatherToForecasts(weather, index);
+      const dailyIndex = dailyIndexes.get(this.timeService.dateKey(time)) ?? -1;
+
+      forecasts[time.toISOString()] = this.mapWeatherToForecasts(weather, index, dailyIndex);
     }
 
     return forecasts;
@@ -71,6 +89,25 @@ export class ForecastService {
     );
   });
 
+  public getHourlyConclusionsByDay(hourly: HourlyConclusions, daysAhead: number): HourlyConclusions[] {
+    const groups = Array.from({ length: daysAhead }, () => ({}) as HourlyConclusions);
+    const dayIndexes = new Map<string, number>();
+
+    for (let day = 0; day < daysAhead; day++) {
+      dayIndexes.set(this.timeService.dateKey(this.timeService.getDateForDay(day)), day);
+    }
+
+    for (const [timestamp, conclusion] of Object.entries(hourly)) {
+      const day = dayIndexes.get(this.timeService.dateKey(new Date(timestamp)));
+
+      if (day !== undefined) {
+        groups[day][timestamp] = conclusion;
+      }
+    }
+
+    return groups;
+  }
+
   public getHourlyForDay<T extends HourlyForecasts | HourlyConclusions>(hourly: T, dayNumber: number): T {
     const targetDate = this.timeService.dateKey(this.timeService.getDateForDay(dayNumber));
 
@@ -81,9 +118,7 @@ export class ForecastService {
     ) as T;
   }
 
-  private mapWeatherToForecasts(weather: Weather, index: number): Forecasts {
-    const dailyIndex = this.getDailyIndex(weather, weather.time[index]);
-
+  private mapWeatherToForecasts(weather: Weather, index: number, dailyIndex: number): Forecasts {
     const sun: Sun = {
       isDay: weather.sun.isDay[index],
       rise: dailyIndex < 0 ? null : weather.sun.rise[dailyIndex],
@@ -126,17 +161,6 @@ export class ForecastService {
       value,
       conclusion: this.limitService.conclusionFor(key, value),
     };
-  }
-
-  private getDailyIndex(weather: Weather, target: Date): number {
-    const targetDate = this.timeService.dateKey(target);
-
-    return weather.sun.rise.findIndex((sunrise, index) => {
-      const sunset = weather.sun.set[index];
-      const dailyTimestamp = sunrise ?? sunset;
-
-      return dailyTimestamp !== null && this.timeService.dateKey(dailyTimestamp) === targetDate;
-    });
   }
 
   private getSummary(conclusions: Conclusion[]): Conclusion {

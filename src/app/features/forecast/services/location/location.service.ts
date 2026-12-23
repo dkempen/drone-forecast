@@ -148,7 +148,7 @@ export class LocationService {
         (error) => this.finishRequest(requestId, this.getErrorStatus(error)),
         {
           enableHighAccuracy: false,
-          maximumAge: 5 * 60 * 1000,
+          maximumAge: initialCheck ? Infinity : 0,
           timeout: LOCATION_TIMEOUT_MS,
         },
       );
@@ -191,7 +191,7 @@ export class LocationService {
         },
         {
           enableHighAccuracy: false,
-          maximumAge: 5 * 60 * 1000,
+          maximumAge: 0,
           timeout: 30_000,
         },
       );

@@ -227,6 +227,36 @@ describe('ForecastService', () => {
     });
   });
 
+  it('groups hourly conclusions into days in a single pass', () => {
+    const today = new Date();
+    today.setHours(12, 0, 0, 0);
+
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    const hourly: HourlyConclusions = {
+      [yesterday.toISOString()]: Conclusion.Fair,
+      [today.toISOString()]: Conclusion.Good,
+      [tomorrow.toISOString()]: Conclusion.Poor,
+    };
+
+    expect(service.getHourlyConclusionsByDay(hourly, 2)).toEqual([
+      {
+        [today.toISOString()]: Conclusion.Good,
+      },
+      {
+        [tomorrow.toISOString()]: Conclusion.Poor,
+      },
+    ]);
+  });
+
+  it('returns empty groups when no forecast days are requested', () => {
+    expect(service.getHourlyConclusionsByDay({}, 0)).toEqual([]);
+  });
+
   it('returns unknown when no conclusions are available', () => {
     expect(getSummary([])).toBe(Conclusion.Unknown);
     expect(getSummary([Conclusion.Unknown])).toBe(Conclusion.Unknown);

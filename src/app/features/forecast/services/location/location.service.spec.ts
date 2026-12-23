@@ -82,6 +82,25 @@ describe('LocationService', () => {
     expect(service.isCheckingInitialLocation()).toBe(true);
   });
 
+  it('accepts any cached browser position during automatic startup', async () => {
+    await setPermission('granted');
+
+    expect(getCurrentPosition.mock.calls[0][2]).toMatchObject({
+      enableHighAccuracy: false,
+      maximumAge: Infinity,
+    });
+  });
+
+  it('requests a fresh position through the background location watch', async () => {
+    await setPermission('granted');
+    succeedWithLocation();
+
+    expect(watchPosition.mock.calls[0][2]).toMatchObject({
+      enableHighAccuracy: false,
+      maximumAge: 0,
+    });
+  });
+
   it('does not request location when permission requires a prompt', async () => {
     await setPermission('prompt');
 
@@ -213,6 +232,7 @@ describe('LocationService', () => {
     service.useDeviceLocation();
 
     expect(getCurrentPosition).toHaveBeenCalledOnce();
+    expect(getCurrentPosition.mock.calls[0][2]).toMatchObject({ maximumAge: 0 });
     expect(service.currentLocation()).toBeNull();
   });
 
@@ -228,6 +248,7 @@ describe('LocationService', () => {
     service.requestDeviceLocation();
 
     expect(getCurrentPosition).toHaveBeenCalledOnce();
+    expect(getCurrentPosition.mock.calls[0][2]).toMatchObject({ maximumAge: 0 });
     expect(service.deviceLocationStatus()).toBe('loading');
   });
 

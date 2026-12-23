@@ -24,6 +24,20 @@ export class TimeService {
     () => this.weatherService?.weather.value()?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
   );
 
+  private readonly dateTimeFormatter = computed(
+    () =>
+      new Intl.DateTimeFormat(undefined, {
+        timeZone: this.timezone(),
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23',
+      }),
+  );
+
   public readonly hourNumber = linkedSignal(() => this.currentHour());
   public readonly dayNumber = signal(0);
   public readonly daysAhead = this.settings.select((x) => x.app.forecastDays);
@@ -65,21 +79,18 @@ export class TimeService {
     const parts = this.getCurrentParts();
     const date = new Date(Date.UTC(parts.year, parts.month - 1, parts.day + dayNumber));
 
-    return this.toInstant(
-      {
-        year: date.getUTCFullYear(),
-        month: date.getUTCMonth() + 1,
-        day: date.getUTCDate(),
-        hour,
-        minute: 0,
-        second: 0,
-      },
-      this.timezone(),
-    );
+    return this.toInstant({
+      year: date.getUTCFullYear(),
+      month: date.getUTCMonth() + 1,
+      day: date.getUTCDate(),
+      hour,
+      minute: 0,
+      second: 0,
+    });
   }
 
   public dateKey(date: Date): string {
-    const parts = this.getDateTimeParts(date, this.timezone());
+    const parts = this.getDateTimeParts(date);
 
     return `${parts.year}-${String(parts.month).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}`;
   }
@@ -95,21 +106,11 @@ export class TimeService {
   }
 
   private getCurrentParts(): DateTimeParts {
-    return this.getDateTimeParts(new Date(), this.timezone());
+    return this.getDateTimeParts(new Date());
   }
 
-  private getDateTimeParts(date: Date, timezone: string): DateTimeParts {
-    const parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: timezone,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hourCycle: 'h23',
-    }).formatToParts(date);
-
+  private getDateTimeParts(date: Date): DateTimeParts {
+    const parts = this.dateTimeFormatter().formatToParts(date);
     const get = (type: Intl.DateTimeFormatPartTypes): number => Number(parts.find((part) => part.type === type)?.value);
 
     return {
@@ -122,12 +123,12 @@ export class TimeService {
     };
   }
 
-  private toInstant(parts: DateTimeParts, timezone: string): Date {
+  private toInstant(parts: DateTimeParts): Date {
     const target = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
     let timestamp = target;
 
     for (let iteration = 0; iteration < 2; iteration++) {
-      const actual = this.getDateTimeParts(new Date(timestamp), timezone);
+      const actual = this.getDateTimeParts(new Date(timestamp));
       const represented = Date.UTC(
         actual.year,
         actual.month - 1,

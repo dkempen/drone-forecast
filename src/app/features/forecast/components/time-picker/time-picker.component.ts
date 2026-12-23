@@ -68,11 +68,15 @@ export class TimePickerComponent {
   };
 
   protected readonly gradients = computed(() => {
-    const days = this.days();
     const hourlyConclusions = this.hourlyConclusions();
 
-    return days.map((_, day) => {
-      const conclusions = hourlyConclusions ? this.forecastService.getHourlyForDay(hourlyConclusions, day) : {};
+    if (!hourlyConclusions) {
+      return this.days().map(() => 'var(--secondary-bg)');
+    }
+
+    const conclusionsByDay = this.forecastService.getHourlyConclusionsByDay(hourlyConclusions, this.days().length);
+
+    return conclusionsByDay.map((conclusions) => {
       const colors = Object.values(conclusions).map((conclusion) => this.conclusionColors[conclusion]);
 
       return this.generateGradient(colors);

@@ -32,13 +32,13 @@ type TimePickerApi = {
 describe('TimePickerComponent', () => {
   let component: TimePickerComponent;
   let fixture: ComponentFixture<TimePickerComponent>;
-  let getHourlyForDay: ReturnType<typeof vi.fn>;
+  let getHourlyConclusionsByDay: ReturnType<typeof vi.fn>;
   let hourlyConclusions: WritableSignal<HourlyConclusions | undefined>;
 
   const api = (): TimePickerApi => component as unknown as TimePickerApi;
 
   beforeEach(async () => {
-    getHourlyForDay = vi.fn(() => ({}));
+    getHourlyConclusionsByDay = vi.fn((): HourlyConclusions[] => []);
     hourlyConclusions = signal<HourlyConclusions | undefined>({});
 
     await TestBed.configureTestingModule({
@@ -48,7 +48,7 @@ describe('TimePickerComponent', () => {
           provide: ForecastService,
           useValue: {
             hourlyConclusions,
-            getHourlyForDay,
+            getHourlyConclusionsByDay,
           },
         },
       ],
@@ -71,32 +71,34 @@ describe('TimePickerComponent', () => {
 
     api().gradients();
 
-    expect(getHourlyForDay).toHaveBeenCalledTimes(currentDays.length);
+    expect(getHourlyConclusionsByDay).toHaveBeenCalledTimes(1);
 
     api().days.set(currentDays.map((date) => new Date(date.getTime() + 1)));
     api().gradients();
 
-    expect(getHourlyForDay).toHaveBeenCalledTimes(currentDays.length * 2);
+    expect(getHourlyConclusionsByDay).toHaveBeenCalledTimes(2);
   });
 
   it('uses the fallback gradient when hourly conclusions are unavailable', () => {
     hourlyConclusions.set(undefined);
+    getHourlyConclusionsByDay.mockReturnValue({});
 
     expect(api().gradients()).toEqual(
       api()
         .days()
         .map(() => 'var(--secondary-bg)'),
     );
-    expect(getHourlyForDay).not.toHaveBeenCalled();
   });
 
   it('uses conclusion colours in the gradient', () => {
     hourlyConclusions.set({});
-    getHourlyForDay.mockReturnValue({
-      first: Conclusion.Good,
-      second: Conclusion.Fair,
-      third: Conclusion.Poor,
-    });
+    getHourlyConclusionsByDay.mockReturnValue([
+      {
+        first: Conclusion.Good,
+        second: Conclusion.Fair,
+        third: Conclusion.Poor,
+      },
+    ]);
 
     const gradient = api().gradients()[0];
 
