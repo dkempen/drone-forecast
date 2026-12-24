@@ -6,7 +6,7 @@ import { AbbreviatePipe } from '../../../../shared/pipes/abbreviate/abbreviate.p
 import { CasePipe } from '../../../../shared/pipes/case/case.pipe';
 import { WeatherCode, weatherCodeDisplayNames } from '../../../forecast/models/weather';
 import { ForecastSettingConditions } from '../../models/forecast-settings';
-import { ForecastSettingBasedComponent } from '../forecast-setting-none/forecast-setting-none.component';
+import { ForecastSettingBaseComponent } from '../forecast-setting-base/forecast-setting-base.component';
 
 @Component({
   selector: 'app-forecast-setting-conditions',
@@ -22,7 +22,7 @@ import { ForecastSettingBasedComponent } from '../forecast-setting-none/forecast
   templateUrl: './forecast-setting-conditions.component.html',
   styleUrl: './forecast-setting-conditions.component.scss',
 })
-export class ForecastSettingConditionsComponent extends ForecastSettingBasedComponent<ForecastSettingConditions> {
+export class ForecastSettingConditionsComponent extends ForecastSettingBaseComponent<ForecastSettingConditions> {
   protected readonly conditionTypes = ['fair', 'poor'] as ConditionType[];
   protected readonly weatherCode = WeatherCode;
 

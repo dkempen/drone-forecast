@@ -38,7 +38,7 @@ describe('ForecastSettingLowerComponent', () => {
     expect(changes).toEqual([{ fairLower: 2.5 }]);
   });
 
-  it('emits null when the threshold is cleared', () => {
+  it('emits undefined when the threshold is cleared', () => {
     const changes: Partial<ForecastSettingLower>[] = [];
     fixture.componentInstance.valueChange.subscribe((value) => changes.push(value));
 
@@ -47,7 +47,7 @@ describe('ForecastSettingLowerComponent', () => {
     input.value = '';
     input.dispatchEvent(new Event('input', { bubbles: true }));
 
-    expect(changes).toEqual([{ poorLower: null }]);
+    expect(changes).toStrictEqual([{ poorLower: undefined }]);
   });
 
   it('keeps the poor and fair thresholds ordered', () => {

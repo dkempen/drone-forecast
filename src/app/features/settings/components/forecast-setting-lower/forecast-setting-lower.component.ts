@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ForecastSettingLower } from '../../models/forecast-settings';
-import { ForecastSettingBasedComponent } from '../forecast-setting-none/forecast-setting-none.component';
+import { ForecastSettingBaseComponent } from '../forecast-setting-base/forecast-setting-base.component';
 
 @Component({
   selector: 'app-forecast-setting-lower',
@@ -8,4 +8,4 @@ import { ForecastSettingBasedComponent } from '../forecast-setting-none/forecast
   templateUrl: './forecast-setting-lower.component.html',
   styleUrl: './forecast-setting-lower.component.scss',
 })
-export class LowerForecastSettingComponent extends ForecastSettingBasedComponent<ForecastSettingLower> {}
+export class LowerForecastSettingComponent extends ForecastSettingBaseComponent<ForecastSettingLower> {}

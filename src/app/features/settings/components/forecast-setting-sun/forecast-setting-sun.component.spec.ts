@@ -46,6 +46,6 @@ describe('ForecastSettingSunComponent', () => {
     select.value = '';
     select.dispatchEvent(new Event('change', { bubbles: true }));
 
-    expect(changes).toEqual([{ night: null }]);
+    expect(changes).toEqual([{ night: undefined }]);
   });
 });
