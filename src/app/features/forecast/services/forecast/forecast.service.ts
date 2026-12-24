@@ -108,16 +108,6 @@ export class ForecastService {
     return groups;
   }
 
-  public getHourlyForDay<T extends HourlyForecasts | HourlyConclusions>(hourly: T, dayNumber: number): T {
-    const targetDate = this.timeService.dateKey(this.timeService.getDateForDay(dayNumber));
-
-    return Object.fromEntries(
-      Object.entries(hourly).filter(
-        ([isoTimestamp]) => this.timeService.dateKey(new Date(isoTimestamp)) === targetDate,
-      ),
-    ) as T;
-  }
-
   private mapWeatherToForecasts(weather: Weather, index: number, dailyIndex: number): Forecasts {
     const sun: Sun = {
       isDay: weather.sun.isDay[index],

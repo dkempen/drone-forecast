@@ -202,31 +202,6 @@ describe('ForecastService', () => {
     expect(service.conclusion()).toBe(Conclusion.Unknown);
   });
 
-  it('returns only forecasts belonging to the requested day', () => {
-    const today = new Date();
-    today.setHours(12, 0, 0, 0);
-
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
-
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
-
-    const hourly: HourlyConclusions = {
-      [yesterday.toISOString()]: Conclusion.Fair,
-      [today.toISOString()]: Conclusion.Good,
-      [tomorrow.toISOString()]: Conclusion.Poor,
-    };
-
-    expect(service.getHourlyForDay(hourly, 0)).toEqual({
-      [today.toISOString()]: Conclusion.Good,
-    });
-
-    expect(service.getHourlyForDay(hourly, 1)).toEqual({
-      [tomorrow.toISOString()]: Conclusion.Poor,
-    });
-  });
-
   it('groups hourly conclusions into days in a single pass', () => {
     const today = new Date();
     today.setHours(12, 0, 0, 0);
