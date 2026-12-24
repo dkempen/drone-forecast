@@ -53,10 +53,6 @@ export class LocationService {
   }
 
   public selectLocation(location: ForecastLocation): void {
-    this.requestId++;
-    this.initialLocationCheck.set(false);
-    this.clearLocationWatch();
-
     this.settings.updateLocationSettings({
       selected: {
         ...location,
@@ -67,7 +63,10 @@ export class LocationService {
 
   public useDeviceLocation(): void {
     this.settings.updateLocationSettings({ selected: null });
-    this.requestDeviceLocation();
+
+    if (!this.deviceLocation()) {
+      this.requestDeviceLocation();
+    }
   }
 
   public requestDeviceLocation(): void {

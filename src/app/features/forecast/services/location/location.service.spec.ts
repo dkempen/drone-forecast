@@ -66,6 +66,16 @@ describe('LocationService', () => {
     } as GeolocationPosition);
   };
 
+  const selectManualLocation = (): void => {
+    service.selectLocation({
+      id: 1,
+      name: 'Amsterdam',
+      country: 'Netherlands',
+      latitude: 52.37,
+      longitude: 4.9,
+    });
+  };
+
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
@@ -147,22 +157,30 @@ describe('LocationService', () => {
     expect(service.deviceLocationStatus()).toBe('timeout');
   });
 
-  it('ignores watch errors after switching to a manual location', async () => {
+  it('continues watching and updating device coordinates after selecting a manual location', async () => {
     await setPermission('granted');
     succeedWithLocation();
 
-    service.selectLocation({
-      id: 1,
-      name: 'Amsterdam',
-      country: 'Netherlands',
-      latitude: 52.37,
-      longitude: 4.9,
-    });
+    selectManualLocation();
+
+    const update = watchPosition.mock.calls[0][0] as PositionCallback;
+    update({ coords: { latitude: 52.4, longitude: 4.95 } } as GeolocationPosition);
+
+    expect(clearWatch).not.toHaveBeenCalled();
+    expect(service.deviceCoordinates()).toEqual({ latitude: 52.4, longitude: 4.95 });
+    expect(service.currentLocation()).toEqual({ latitude: 52.37, longitude: 4.9 });
+  });
+
+  it('updates the location status when the watch reports an error after selecting a manual location', async () => {
+    await setPermission('granted');
+    succeedWithLocation();
+
+    selectManualLocation();
 
     const error = watchPosition.mock.calls[0][1] as PositionErrorCallback;
     error({ code: 1 } as GeolocationPositionError);
 
-    expect(service.deviceLocationStatus()).toBe('available');
+    expect(service.deviceLocationStatus()).toBe('denied');
   });
 
   it('does not persist device coordinates in settings', async () => {
@@ -185,70 +203,49 @@ describe('LocationService', () => {
     service.selectLocation(selected);
 
     expect(service.currentLocation()).toEqual({ latitude: 52.37, longitude: 4.9 });
-    expect(service.isCheckingInitialLocation()).toBe(false);
+    expect(service.isCheckingInitialLocation()).toBe(true);
   });
 
-  it('ignores a pending permission result after manual selection', async () => {
-    service.selectLocation({
-      id: 1,
-      name: 'Amsterdam',
-      country: 'Netherlands',
-      latitude: 52.37,
-      longitude: 4.9,
-    });
+  it('continues the pending permission check after selecting a manual location', async () => {
+    selectManualLocation();
 
     resolvePermission({ state: 'granted' } as PermissionStatus);
-    await Promise.resolve();
+    await vi.waitFor(() => expect(getCurrentPosition).toHaveBeenCalledOnce());
 
-    expect(getCurrentPosition).not.toHaveBeenCalled();
     expect(service.currentLocation()).toEqual({ latitude: 52.37, longitude: 4.9 });
+
+    succeedWithLocation(52.4, 4.95);
+
+    expect(service.deviceCoordinates()).toEqual({ latitude: 52.4, longitude: 4.95 });
+    expect(service.currentLocation()).toEqual({ latitude: 52.37, longitude: 4.9 });
+    expect(watchPosition).toHaveBeenCalledOnce();
   });
 
-  it('stops watching when selecting a manual location', async () => {
+  it('reuses the latest device coordinates when switching back from a manual location', async () => {
     await setPermission('granted');
     succeedWithLocation();
 
-    service.selectLocation({
-      id: 1,
-      name: 'Amsterdam',
-      country: 'Netherlands',
-      latitude: 52.37,
-      longitude: 4.9,
-    });
+    const update = watchPosition.mock.calls[0][0] as PositionCallback;
+    update({ coords: { latitude: 52.4, longitude: 4.95 } } as GeolocationPosition);
 
-    expect(clearWatch).toHaveBeenCalledWith(1);
-    expect(service.currentLocation()).toEqual({ latitude: 52.37, longitude: 4.9 });
-  });
-
-  it('clears stale device coordinates when switching back to device location', async () => {
-    await setPermission('granted');
-    succeedWithLocation();
-
-    service.selectLocation({
-      id: 1,
-      name: 'Rotterdam',
-      country: 'Netherlands',
-      latitude: 51.92,
-      longitude: 4.48,
-    });
-
+    selectManualLocation();
     service.useDeviceLocation();
 
-    expect(getCurrentPosition).toHaveBeenCalledTimes(2);
-    expect(getCurrentPosition.mock.calls[1][2]).toMatchObject({
-      maximumAge: 5 * 60 * 1000,
-    });
+    expect(getCurrentPosition).toHaveBeenCalledOnce();
+    expect(clearWatch).not.toHaveBeenCalled();
+    expect(service.deviceCoordinates()).toEqual({ latitude: 52.4, longitude: 4.95 });
+    expect(service.currentLocation()).toEqual({ latitude: 52.4, longitude: 4.95 });
+    expect(service.deviceLocationStatus()).toBe('available');
+  });
+
+  it('requests device coordinates when switching back and no device location is available', () => {
+    selectManualLocation();
+    service.useDeviceLocation();
+
+    expect(getCurrentPosition).toHaveBeenCalledOnce();
     expect(service.deviceCoordinates()).toBeNull();
     expect(service.currentLocation()).toBeNull();
     expect(service.deviceLocationStatus()).toBe('loading');
-
-    const error = getCurrentPosition.mock.calls[1][1] as PositionErrorCallback;
-    error({ code: 2 } as GeolocationPositionError);
-
-    expect(service.deviceCoordinates()).toBeNull();
-    expect(service.currentLocation()).toBeNull();
-    expect(service.deviceLocationStatus()).toBe('unavailable');
-    expect(service.hasLocation()).toBe(false);
   });
 
   it('opens and closes the location picker', () => {
@@ -390,5 +387,35 @@ describe('LocationService', () => {
     error({ code: 99 } as GeolocationPositionError);
 
     expect(service.deviceLocationStatus()).toBe('error');
+  });
+
+  it('clears an active watch and ignores its callbacks when requesting a fresh device location', async () => {
+    await setPermission('granted');
+    succeedWithLocation();
+
+    const previousUpdate = watchPosition.mock.calls[0][0] as PositionCallback;
+    const previousError = watchPosition.mock.calls[0][1] as PositionErrorCallback;
+
+    service.requestDeviceLocation();
+
+    expect(clearWatch).toHaveBeenCalledWith(1);
+    expect(getCurrentPosition).toHaveBeenCalledTimes(2);
+    expect(service.deviceLocationStatus()).toBe('loading');
+    expect(service.deviceCoordinates()).toBeNull();
+
+    previousUpdate({
+      coords: { latitude: 10, longitude: 20 },
+    } as GeolocationPosition);
+
+    previousError({ code: 1 } as GeolocationPositionError);
+
+    // The old watch must not restore coordinates or change the new request's status.
+    expect(service.deviceCoordinates()).toBeNull();
+    expect(service.deviceLocationStatus()).toBe('loading');
+
+    const currentError = getCurrentPosition.mock.calls[1][1] as PositionErrorCallback;
+    currentError({ code: 2 } as GeolocationPositionError);
+
+    expect(service.deviceLocationStatus()).toBe('unavailable');
   });
 });
