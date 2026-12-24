@@ -10,12 +10,20 @@ describe('TimeService', () => {
   let service: TimeService;
   let settingsService: SettingsService;
   let weatherTimezone: WritableSignal<string>;
+  let weatherTimes: WritableSignal<Date[]>;
+
+  const createHourlyTimes = (start: string, count: number): Date[] => {
+    const timestamp = new Date(start).getTime();
+
+    return Array.from({ length: count }, (_, index) => new Date(timestamp + index * 60 * 60 * 1000));
+  };
 
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 5, 15, 10, 30));
 
     weatherTimezone = signal(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    weatherTimes = signal(Array.from({ length: 7 * 24 }, (_, hour) => new Date(2026, 5, 15, hour)));
 
     TestBed.configureTestingModule({
       providers: [
@@ -23,7 +31,7 @@ describe('TimeService', () => {
           provide: WeatherService,
           useValue: {
             weather: {
-              value: computed(() => ({ timezone: weatherTimezone() })),
+              value: computed(() => ({ timezone: weatherTimezone(), time: weatherTimes() })),
             },
           },
         },
@@ -43,7 +51,7 @@ describe('TimeService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('initializes the selected time to the current hour', () => {
+  it('initializes the selected time to the current forecast hour', () => {
     expect(service.hourNumber()).toBe(10);
     expect(service.dayNumber()).toBe(0);
     expect(service.time()).toEqual(new Date(2026, 5, 15, 10));
@@ -72,6 +80,41 @@ describe('TimeService', () => {
     TestBed.tick();
 
     expect(service.dateKey(new Date('2026-01-01T17:00:00.000Z'))).toBe('2026-01-02');
+  });
+
+  it('uses the actual 23 forecast hours on the spring DST transition', () => {
+    vi.setSystemTime(new Date('2026-03-29T00:30:00.000Z'));
+    weatherTimezone.set('Europe/Amsterdam');
+    weatherTimes.set(createHourlyTimes('2026-03-28T23:00:00.000Z', 23));
+    TestBed.tick();
+
+    const times = service.selectedDayTimes();
+
+    expect(times).toHaveLength(23);
+    expect(times[1]).toEqual(new Date('2026-03-29T00:00:00.000Z'));
+    expect(times[2]).toEqual(new Date('2026-03-29T01:00:00.000Z'));
+    expect(service.currentTimeIndex()).toBe(1);
+  });
+
+  it('keeps both occurrences of the repeated autumn hour selectable', () => {
+    vi.setSystemTime(new Date('2026-10-25T01:30:00.000Z'));
+    weatherTimezone.set('Europe/Amsterdam');
+    weatherTimes.set(createHourlyTimes('2026-10-24T22:00:00.000Z', 25));
+    TestBed.tick();
+
+    const times = service.selectedDayTimes();
+
+    expect(times).toHaveLength(25);
+    expect(times[2]).toEqual(new Date('2026-10-25T00:00:00.000Z'));
+    expect(times[3]).toEqual(new Date('2026-10-25T01:00:00.000Z'));
+    expect(service.dateKey(times[2])).toBe(service.dateKey(times[3]));
+    expect(service.currentTimeIndex()).toBe(3);
+
+    service.hourNumber.set(2);
+    expect(service.time()).toEqual(times[2]);
+
+    service.hourNumber.set(3);
+    expect(service.time()).toEqual(times[3]);
   });
 
   it('updates whether the current time is selected', () => {

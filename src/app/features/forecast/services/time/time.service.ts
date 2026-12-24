@@ -1,6 +1,6 @@
 import { computed, effect, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { filter, switchMap, timer } from 'rxjs';
+import { switchMap, timer } from 'rxjs';
 import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { WeatherService } from '../weather/weather.service';
 
@@ -19,6 +19,7 @@ interface DateTimeParts {
 export class TimeService {
   private readonly weatherService = inject(WeatherService, { optional: true });
   private readonly settings = inject(SettingsService);
+  private readonly currentTimestamp = signal(Date.now());
 
   public readonly timezone = computed(
     () => this.weatherService?.weather.value()?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -40,23 +41,47 @@ export class TimeService {
       }),
   );
 
-  public readonly hourNumber = linkedSignal(() => this.currentHour());
+  public readonly selectedDayTimes = computed(() => {
+    this.currentTimestamp();
+
+    return this.getTimesForDay(this.dayNumber());
+  });
+
+  public readonly hourNumber = linkedSignal<Date[], number>({
+    source: () => this.selectedDayTimes(),
+    computation: (times, previous) =>
+      previous ? Math.min(previous.value, times.length - 1) : this.getCurrentTimeIndex(times, Date.now()),
+  });
+
   public readonly daysAhead = this.settings.select((x) => x.app.forecastDays);
   public readonly dayNumber = signal(0);
 
-  public readonly time = computed(() => this.getDateForDay(this.dayNumber(), this.hourNumber()));
-  public readonly currentTimeSelected = computed(
-    () => this.dayNumber() === 0 && this.hourNumber() === this.currentHour(),
-  );
+  public readonly time = computed(() => this.selectedDayTimes()[this.hourNumber()]);
+
+  public readonly currentTimeSelected = computed(() => {
+    if (this.dayNumber() !== 0) {
+      return false;
+    }
+
+    return this.hourNumber() === this.getCurrentTimeIndex(this.selectedDayTimes(), this.currentTimestamp());
+  });
 
   constructor() {
     toObservable(this.timezone)
       .pipe(
         switchMap(() => timer(this.millisecondsUntilNextHour(), 60 * 60 * 1000)),
         takeUntilDestroyed(),
-        filter(() => this.currentTimeSelected()),
       )
-      .subscribe(() => this.hourNumber.set(this.currentHour()));
+      .subscribe(() => {
+        const followCurrentTime = this.currentTimeSelected();
+        const timestamp = Date.now();
+
+        this.currentTimestamp.set(timestamp);
+
+        if (followCurrentTime) {
+          this.hourNumber.set(this.getCurrentTimeIndex(this.selectedDayTimes(), timestamp));
+        }
+      });
 
     effect(() => {
       if (this.dayNumber() >= this.daysAhead()) {
@@ -67,6 +92,10 @@ export class TimeService {
 
   public currentHour(): number {
     return this.getCurrentParts().hour;
+  }
+
+  public currentTimeIndex(): number {
+    return this.getCurrentTimeIndex(this.getTimesForDay(0), Date.now());
   }
 
   /**
@@ -107,9 +136,38 @@ export class TimeService {
   }
 
   private millisecondsUntilNextHour(): number {
-    const date = this.getDateForDay(0, this.currentHour() + 1);
+    const now = new Date();
+    const parts = this.getDateTimeParts(now);
 
-    return Math.max(1, date.getTime() - Date.now() + 1);
+    return Math.max(1, (60 - parts.minute) * 60_000 - parts.second * 1000 - now.getMilliseconds() + 1);
+  }
+
+  private getTimesForDay(dayNumber: number): Date[] {
+    const targetDate = this.dateKey(this.getDateForDay(dayNumber));
+    const forecastTimes = this.weatherService?.weather.value()?.time;
+    const times = forecastTimes
+      ?.filter((time) => this.dateKey(time) === targetDate)
+      .sort((first, second) => first.getTime() - second.getTime());
+
+    if (times?.length) {
+      return times;
+    }
+
+    return Array.from({ length: 24 }, (_, hour) => this.getDateForDay(dayNumber, hour));
+  }
+
+  private getCurrentTimeIndex(times: Date[], timestamp: number): number {
+    let index = 0;
+
+    for (let i = 0; i < times.length; i++) {
+      if (times[i].getTime() > timestamp) {
+        break;
+      }
+
+      index = i;
+    }
+
+    return index;
   }
 
   private getCurrentParts(): DateTimeParts {

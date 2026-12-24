@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, signal, type WritableSignal } from '@angular/core';
+import { Component, EventEmitter, Input, Output, computed, signal, type WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
@@ -20,11 +20,11 @@ type TimePickerApi = {
   days: WritableSignal<Date[]>;
   now: () => Date;
   gradients: () => string[];
-  sliderOptions: () => { translate: (hour: number) => string };
+  sliderOptions: () => { ceil: number; translate: (index: number) => string };
   unitHourShort: () => string;
   generateGradient: (colors: string[], solidFraction?: number) => string;
   getNextDays: (daysAhead: number) => Date[];
-  getDayPeriod: (hour: number, formatter: Intl.DateTimeFormat, unitHour: string) => string;
+  getDayPeriod: (index: number, formatter: Intl.DateTimeFormat, unitHour: string) => string;
   millisecondsUntilNextDay: () => number;
   onNowButtonClicked: () => void;
 };
@@ -34,12 +34,47 @@ describe('TimePickerComponent', () => {
   let fixture: ComponentFixture<TimePickerComponent>;
   let getHourlyConclusionsByDay: ReturnType<typeof vi.fn>;
   let hourlyConclusions: WritableSignal<HourlyConclusions | undefined>;
+  let selectedDayTimes: WritableSignal<Date[]>;
+  let timeZone: WritableSignal<string>;
 
   const api = (): TimePickerApi => component as unknown as TimePickerApi;
 
   beforeEach(async () => {
     getHourlyConclusionsByDay = vi.fn((): HourlyConclusions[] => []);
     hourlyConclusions = signal<HourlyConclusions | undefined>({});
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    selectedDayTimes = signal(
+      Array.from({ length: 24 }, (_, hour) => new Date(today.getTime() + hour * 60 * 60 * 1000)),
+    );
+    timeZone = signal(Intl.DateTimeFormat().resolvedOptions().timeZone);
+
+    const hourNumber = signal(new Date().getHours());
+    const dayNumber = signal(0);
+
+    const timeServiceMock = {
+      timezone: timeZone,
+      selectedDayTimes,
+      hourNumber,
+      dayNumber,
+      currentTimeSelected: computed(() => dayNumber() === 0 && hourNumber() === new Date().getHours()),
+      currentHour: () => new Date().getHours(),
+      getCalendarDateForDay: (day: number) => {
+        const date = new Date();
+        date.setHours(0, 0, 0, 0);
+        date.setDate(date.getDate() + day);
+
+        return date;
+      },
+      millisecondsUntilNextDay: () => {
+        const tomorrow = new Date();
+        tomorrow.setHours(24, 0, 0, 0);
+
+        return tomorrow.getTime() - Date.now();
+      },
+    } as unknown as TimeService;
 
     await TestBed.configureTestingModule({
       imports: [TimePickerComponent],
@@ -50,6 +85,10 @@ describe('TimePickerComponent', () => {
             hourlyConclusions,
             getHourlyConclusionsByDay,
           },
+        },
+        {
+          provide: TimeService,
+          useValue: timeServiceMock,
         },
       ],
     })
@@ -156,21 +195,15 @@ describe('TimePickerComponent', () => {
   });
 
   it('formats an hour using a twelve-hour locale', () => {
-    const date = new Date();
-    date.setHours(13, 0, 0, 0);
-
     const formatter = new Intl.DateTimeFormat('en-US', { hour: 'numeric' });
-    const expected = formatter.format(date);
+    const expected = formatter.format(selectedDayTimes()[13]);
 
     expect(api().getDayPeriod(13, formatter, api().unitHourShort())).toBe(expected);
   });
 
   it('uses the hour unit when the locale does not have a day period', () => {
-    const date = new Date();
-    date.setHours(13, 0, 0, 0);
-
     const formatter = new Intl.DateTimeFormat('nl-NL', { hour: 'numeric' });
-    const hasDayPeriod = formatter.formatToParts(date).some((part) => part.type === 'dayPeriod');
+    const hasDayPeriod = formatter.formatToParts(selectedDayTimes()[13]).some((part) => part.type === 'dayPeriod');
 
     expect(hasDayPeriod).toBe(false);
     expect(api().getDayPeriod(13, formatter, api().unitHourShort())).toBe(`13${api().unitHourShort()}`);
@@ -178,6 +211,19 @@ describe('TimePickerComponent', () => {
 
   it('uses the day-period formatter for slider labels', () => {
     expect(api().sliderOptions().translate(13)).not.toBe('');
+  });
+
+  it('uses all available hours and repeats the label for the repeated autumn hour', () => {
+    const firstHour = new Date('2026-10-24T22:00:00.000Z');
+    const times = Array.from({ length: 25 }, (_, index) => new Date(firstHour.getTime() + index * 60 * 60 * 1000));
+
+    timeZone.set('Europe/Amsterdam');
+    selectedDayTimes.set(times);
+
+    const options = api().sliderOptions();
+
+    expect(options.ceil).toBe(24);
+    expect(options.translate(2)).toBe(options.translate(3));
   });
 
   it.each([

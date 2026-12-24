@@ -53,11 +53,11 @@ export class TimePickerComponent {
   private readonly unitHourShort = translateSignal('time.hourShort');
 
   protected readonly sliderOptions = computed<Options>(() => ({
-    ceil: 23,
+    ceil: this.timeService.selectedDayTimes().length - 1,
     animate: false,
     hideLimitLabels: true,
     ariaLabel: this.unitHour(),
-    translate: (hour: number): string => this.getDayPeriod(hour, this.hourFormatter(), this.unitHourShort()),
+    translate: (index: number): string => this.getDayPeriod(index, this.hourFormatter(), this.unitHourShort()),
   }));
 
   private readonly conclusionColors: Record<Conclusion, string> = {
@@ -154,10 +154,17 @@ export class TimePickerComponent {
       .join(', ')})`;
   }
 
-  private getDayPeriod(hour: number, formatter: Intl.DateTimeFormat, unitHour: string): string {
-    const date = this.timeService.getDateForDay(0, hour);
-    const dayPeriod = formatter.formatToParts(date).find((part) => part.type === 'dayPeriod')?.value;
+  private getDayPeriod(index: number, formatter: Intl.DateTimeFormat, unitHour: string): string {
+    const date = this.timeService.selectedDayTimes()[index];
 
-    return dayPeriod ? formatter.format(date) : hour + unitHour;
+    if (!date) {
+      return '';
+    }
+
+    const parts = formatter.formatToParts(date);
+    const dayPeriod = parts.find((part) => part.type === 'dayPeriod')?.value;
+    const hour = Number(parts.find((part) => part.type === 'hour')?.value);
+
+    return dayPeriod ? formatter.format(date) : `${hour}${unitHour}`;
   }
 }
