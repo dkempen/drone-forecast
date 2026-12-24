@@ -121,6 +121,7 @@ export const settingsSchema = z.object({
   location: z.object({
     selected: locationSchema.nullable(),
     favorites: z.array(locationSchema),
+    useDevice: z.boolean().optional(),
   }),
 });
 
@@ -166,6 +167,7 @@ export const storedSettingsSchema = z.object({
     .object({
       selected: locationSchema.nullable().optional(),
       favorites: z.array(locationSchema).optional(),
+      useDevice: z.boolean().optional(),
     })
     .optional(),
 });

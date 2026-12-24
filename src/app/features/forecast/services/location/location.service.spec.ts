@@ -111,12 +111,45 @@ describe('LocationService', () => {
     });
   });
 
-  it('does not request location when permission requires a prompt', async () => {
+  it('does not request location when permission requires a prompt and device location was not enabled', async () => {
     await setPermission('prompt');
 
     expect(getCurrentPosition).not.toHaveBeenCalled();
     expect(service.deviceLocationStatus()).toBe('idle');
     expect(service.hasLocation()).toBe(false);
+  });
+
+  it('restores a previously enabled device location when Safari reports prompt after reload', async () => {
+    localStorage.setItem(
+      'settings',
+      JSON.stringify({
+        location: { useDevice: true },
+      }),
+    );
+
+    TestBed.resetTestingModule();
+
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: GEOLOCATION,
+          useValue: { getCurrentPosition, watchPosition, clearWatch },
+        },
+        {
+          provide: GEOLOCATION_PERMISSION,
+          useValue: {
+            query: vi.fn().mockResolvedValue({ state: 'prompt' } as PermissionStatus),
+          },
+        },
+      ],
+    });
+
+    service = TestBed.inject(LocationService);
+
+    await vi.waitFor(() => expect(getCurrentPosition).toHaveBeenCalledOnce());
+
+    expect(service.deviceLocationStatus()).toBe('loading');
+    expect(service.isCheckingInitialLocation()).toBe(true);
   });
 
   it('does not request location when permission is denied', async () => {
@@ -134,6 +167,14 @@ describe('LocationService', () => {
     expect(service.deviceLocationStatus()).toBe('available');
     expect(service.isCheckingInitialLocation()).toBe(false);
     expect(watchPosition).toHaveBeenCalledOnce();
+    expect(TestBed.inject(SettingsService).settings().location.useDevice).toBe(true);
+
+    TestBed.tick();
+
+    const persisted = JSON.parse(localStorage.getItem('settings') ?? '{}');
+
+    expect(persisted.location.useDevice).toBe(true);
+    expect(persisted.location.device).toBeUndefined();
   });
 
   it('updates device coordinates through the location watch', async () => {
@@ -169,6 +210,7 @@ describe('LocationService', () => {
     expect(clearWatch).not.toHaveBeenCalled();
     expect(service.deviceCoordinates()).toEqual({ latitude: 52.4, longitude: 4.95 });
     expect(service.currentLocation()).toEqual({ latitude: 52.37, longitude: 4.9 });
+    expect(TestBed.inject(SettingsService).settings().location.useDevice).toBe(false);
   });
 
   it('updates the location status when the watch reports an error after selecting a manual location', async () => {
@@ -236,6 +278,7 @@ describe('LocationService', () => {
     expect(service.deviceCoordinates()).toEqual({ latitude: 52.4, longitude: 4.95 });
     expect(service.currentLocation()).toEqual({ latitude: 52.4, longitude: 4.95 });
     expect(service.deviceLocationStatus()).toBe('available');
+    expect(TestBed.inject(SettingsService).settings().location.useDevice).toBe(true);
   });
 
   it('requests device coordinates when switching back and no device location is available', () => {
@@ -274,6 +317,7 @@ describe('LocationService', () => {
 
     expect(service.deviceLocationStatus()).toBe('denied');
     expect(service.isCheckingInitialLocation()).toBe(false);
+    expect(TestBed.inject(SettingsService).settings().location.useDevice).toBe(false);
   });
 
   it('reports an error when the permissions query rejects', async () => {

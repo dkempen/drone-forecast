@@ -27,6 +27,9 @@ export class LocationService {
   private readonly permissions = inject(GEOLOCATION_PERMISSION);
 
   private readonly selectedLocation = this.settings.select((settings) => settings.location.selected);
+  private readonly useDeviceLocationPreference = this.settings.select(
+    (settings) => settings.location.useDevice ?? false,
+  );
   private readonly deviceLocation = signal<UserLocation | null>(null);
   private readonly locationStatus = signal<DeviceLocationStatus>('idle');
   private readonly initialLocationCheck = signal(false);
@@ -58,13 +61,19 @@ export class LocationService {
         ...location,
         ...this.roundCoordinates(location.latitude, location.longitude),
       },
+      useDevice: false,
     });
   }
 
   public useDeviceLocation(): void {
-    this.settings.updateLocationSettings({ selected: null });
+    const hasDeviceLocation = !!this.deviceLocation();
 
-    if (!this.deviceLocation()) {
+    this.settings.updateLocationSettings({
+      selected: null,
+      useDevice: hasDeviceLocation,
+    });
+
+    if (!hasDeviceLocation) {
       this.requestDeviceLocation();
     }
   }
@@ -81,9 +90,11 @@ export class LocationService {
     this.locationPickerOpen.set(false);
   }
 
-  // Only reuse an existing grant on startup. Never trigger a permission prompt automatically.
+  // Only restore device location after a previous successful, user-initiated request.
+  // Safari can report "prompt" after reload even when the site is already allowed.
   private async checkInitialPermission(): Promise<void> {
     const requestId = ++this.requestId;
+    const restoreDeviceLocation = this.useDeviceLocationPreference();
 
     this.initialLocationCheck.set(true);
 
@@ -94,7 +105,12 @@ export class LocationService {
     }
 
     if (!this.permissions) {
-      this.initialLocationCheck.set(false);
+      if (restoreDeviceLocation) {
+        this.requestLocation(true);
+      } else {
+        this.initialLocationCheck.set(false);
+      }
+
       return;
     }
 
@@ -105,14 +121,24 @@ export class LocationService {
         return;
       }
 
-      if (state === 'granted') {
+      if (state === 'granted' || (state === 'prompt' && restoreDeviceLocation)) {
         this.requestLocation(true);
         return;
       }
 
-      this.locationStatus.set(state === 'denied' ? 'denied' : 'idle');
+      if (state === 'denied') {
+        this.settings.updateLocationSettings({ useDevice: false });
+        this.locationStatus.set('denied');
+      } else {
+        this.locationStatus.set('idle');
+      }
     } catch {
       if (requestId !== this.requestId) {
+        return;
+      }
+
+      if (restoreDeviceLocation) {
+        this.requestLocation(true);
         return;
       }
 
@@ -147,6 +173,7 @@ export class LocationService {
           }
 
           this.updateDeviceLocation(position);
+          this.settings.updateLocationSettings({ useDevice: true });
           this.finishRequest(requestId, 'available');
           this.watchLocation(requestId);
         },
@@ -165,6 +192,10 @@ export class LocationService {
   private finishRequest(requestId: number, status: DeviceLocationStatus): void {
     if (requestId !== this.requestId) {
       return;
+    }
+
+    if (status === 'denied') {
+      this.settings.updateLocationSettings({ useDevice: false });
     }
 
     this.locationStatus.set(status);

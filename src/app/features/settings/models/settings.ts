@@ -11,6 +11,7 @@ export interface Settings {
   location: {
     selected: ForecastLocation | null;
     favorites: ForecastLocation[];
+    useDevice?: boolean;
   };
 }
 

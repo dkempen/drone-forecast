@@ -355,6 +355,10 @@ export class SettingsService {
       location['favorites'] = settings.location.favorites;
     }
 
+    if (settings.location.useDevice) {
+      location['useDevice'] = true;
+    }
+
     if (Object.keys(location).length > 0) {
       stored['location'] = location;
     }
