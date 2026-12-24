@@ -8,6 +8,7 @@
     "streetsidesoftware.code-spell-checker", // Spell checking
     "yzhang.markdown-all-in-one", // Markdown editing
     "lokalise.i18n-ally", // Localization
-    "vitest.explorer" // Testing
+    "vitest.explorer", // Testing
+    "tamasfe.even-better-toml" // TOML files
   ]
 }

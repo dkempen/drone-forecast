@@ -24,7 +24,8 @@
               "src/styles.scss",
               "node_modules/bootstrap-icons/font/bootstrap-icons.min.css",
               "node_modules/@ng-select/ng-select/themes/default.theme.css"
-            ]
+            ],
+            "security": { "autoCsp": true }
           },
           "configurations": {
             "production": {
