@@ -82,22 +82,22 @@ describe('LocationService', () => {
     expect(service.isCheckingInitialLocation()).toBe(true);
   });
 
-  it('accepts any cached browser position during automatic startup', async () => {
+  it('uses a cached browser position up to five minutes old during startup', async () => {
     await setPermission('granted');
 
     expect(getCurrentPosition.mock.calls[0][2]).toMatchObject({
       enableHighAccuracy: false,
-      maximumAge: Infinity,
+      maximumAge: 5 * 60 * 1000,
     });
   });
 
-  it('requests a fresh position through the background location watch', async () => {
+  it('uses the same maximum age for the background location watch', async () => {
     await setPermission('granted');
     succeedWithLocation();
 
     expect(watchPosition.mock.calls[0][2]).toMatchObject({
       enableHighAccuracy: false,
-      maximumAge: 0,
+      maximumAge: 5 * 60 * 1000,
     });
   });
 
@@ -220,20 +220,35 @@ describe('LocationService', () => {
     expect(service.currentLocation()).toEqual({ latitude: 52.37, longitude: 4.9 });
   });
 
-  it('requests location again when switching back to device location', () => {
+  it('clears stale device coordinates when switching back to device location', async () => {
+    await setPermission('granted');
+    succeedWithLocation();
+
     service.selectLocation({
       id: 1,
-      name: 'Amsterdam',
+      name: 'Rotterdam',
       country: 'Netherlands',
-      latitude: 52.37,
-      longitude: 4.9,
+      latitude: 51.92,
+      longitude: 4.48,
     });
 
     service.useDeviceLocation();
 
-    expect(getCurrentPosition).toHaveBeenCalledOnce();
-    expect(getCurrentPosition.mock.calls[0][2]).toMatchObject({ maximumAge: 0 });
+    expect(getCurrentPosition).toHaveBeenCalledTimes(2);
+    expect(getCurrentPosition.mock.calls[1][2]).toMatchObject({
+      maximumAge: 5 * 60 * 1000,
+    });
+    expect(service.deviceCoordinates()).toBeNull();
     expect(service.currentLocation()).toBeNull();
+    expect(service.deviceLocationStatus()).toBe('loading');
+
+    const error = getCurrentPosition.mock.calls[1][1] as PositionErrorCallback;
+    error({ code: 2 } as GeolocationPositionError);
+
+    expect(service.deviceCoordinates()).toBeNull();
+    expect(service.currentLocation()).toBeNull();
+    expect(service.deviceLocationStatus()).toBe('unavailable');
+    expect(service.hasLocation()).toBe(false);
   });
 
   it('opens and closes the location picker', () => {
@@ -248,7 +263,9 @@ describe('LocationService', () => {
     service.requestDeviceLocation();
 
     expect(getCurrentPosition).toHaveBeenCalledOnce();
-    expect(getCurrentPosition.mock.calls[0][2]).toMatchObject({ maximumAge: 0 });
+    expect(getCurrentPosition.mock.calls[0][2]).toMatchObject({
+      maximumAge: 5 * 60 * 1000,
+    });
     expect(service.deviceLocationStatus()).toBe('loading');
   });
 

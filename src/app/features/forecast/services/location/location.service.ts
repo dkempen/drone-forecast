@@ -15,6 +15,7 @@ export const GEOLOCATION_PERMISSION = new InjectionToken<Pick<Permissions, 'quer
   factory: () => (typeof navigator === 'undefined' ? null : (navigator.permissions ?? null)),
 });
 
+const LOCATION_MAXIMUM_AGE_MS = 5 * 60 * 1000;
 const LOCATION_TIMEOUT_MS = 15_000;
 
 @Injectable({
@@ -70,7 +71,7 @@ export class LocationService {
   }
 
   public requestDeviceLocation(): void {
-    this.requestLocation(false);
+    this.requestLocation();
   }
 
   public openLocationPicker(): void {
@@ -122,11 +123,16 @@ export class LocationService {
     this.initialLocationCheck.set(false);
   }
 
-  private requestLocation(initialCheck: boolean): void {
+  private requestLocation(initialCheck = false): void {
     const requestId = ++this.requestId;
 
     this.initialLocationCheck.set(initialCheck);
     this.clearLocationWatch();
+
+    if (!initialCheck) {
+      this.deviceLocation.set(null);
+    }
+
     this.locationStatus.set('loading');
 
     if (!this.geolocation) {
@@ -148,7 +154,7 @@ export class LocationService {
         (error) => this.finishRequest(requestId, this.getErrorStatus(error)),
         {
           enableHighAccuracy: false,
-          maximumAge: initialCheck ? Infinity : 0,
+          maximumAge: LOCATION_MAXIMUM_AGE_MS,
           timeout: LOCATION_TIMEOUT_MS,
         },
       );
@@ -157,23 +163,18 @@ export class LocationService {
     }
   }
 
-  // Ignore callbacks from requests superseded by a retry or manual selection.
   private finishRequest(requestId: number, status: DeviceLocationStatus): void {
     if (requestId !== this.requestId) {
       return;
     }
 
-    this.locationStatus.set(this.deviceLocation() ? 'available' : status);
+    this.locationStatus.set(status);
     this.initialLocationCheck.set(false);
   }
 
   private watchLocation(requestId: number): void {
-    if (!this.geolocation) {
-      return;
-    }
-
     try {
-      this.watchId = this.geolocation.watchPosition(
+      this.watchId = this.geolocation!.watchPosition(
         (position) => {
           if (requestId !== this.requestId) {
             return;
@@ -183,16 +184,14 @@ export class LocationService {
           this.locationStatus.set('available');
         },
         (error) => {
-          if (requestId !== this.requestId) {
-            return;
+          if (requestId === this.requestId) {
+            this.locationStatus.set(this.getErrorStatus(error));
           }
-
-          this.locationStatus.set(this.getErrorStatus(error));
         },
         {
           enableHighAccuracy: false,
-          maximumAge: 0,
-          timeout: 30_000,
+          maximumAge: LOCATION_MAXIMUM_AGE_MS,
+          timeout: LOCATION_TIMEOUT_MS,
         },
       );
     } catch {
