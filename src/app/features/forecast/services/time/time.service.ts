@@ -26,8 +26,10 @@ export class TimeService {
 
   private readonly dateTimeFormatter = computed(
     () =>
-      new Intl.DateTimeFormat(undefined, {
+      new Intl.DateTimeFormat('en-CA', {
         timeZone: this.timezone(),
+        calendar: 'gregory',
+        numberingSystem: 'latn',
         year: 'numeric',
         month: '2-digit',
         day: '2-digit',
@@ -39,8 +41,9 @@ export class TimeService {
   );
 
   public readonly hourNumber = linkedSignal(() => this.currentHour());
-  public readonly dayNumber = signal(0);
   public readonly daysAhead = this.settings.select((x) => x.app.forecastDays);
+  public readonly dayNumber = signal(0);
+
   public readonly time = computed(() => this.getDateForDay(this.dayNumber(), this.hourNumber()));
   public readonly currentTimeSelected = computed(
     () => this.dayNumber() === 0 && this.hourNumber() === this.currentHour(),
@@ -55,7 +58,11 @@ export class TimeService {
       )
       .subscribe(() => this.hourNumber.set(this.currentHour()));
 
-    effect(() => (this.dayNumber() >= this.daysAhead() ? this.dayNumber.set(0) : null));
+    effect(() => {
+      if (this.dayNumber() >= this.daysAhead()) {
+        this.dayNumber.set(0);
+      }
+    });
   }
 
   public currentHour(): number {

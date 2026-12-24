@@ -67,6 +67,13 @@ describe('TimeService', () => {
     expect(service.getDateForDay(0)).toEqual(new Date('2026-12-22T11:00:00.000Z'));
   });
 
+  it('uses Gregorian date parts and Latin digits for date keys', () => {
+    weatherTimezone.set('Asia/Bangkok');
+    TestBed.tick();
+
+    expect(service.dateKey(new Date('2026-01-01T17:00:00.000Z'))).toBe('2026-01-02');
+  });
+
   it('updates whether the current time is selected', () => {
     service.hourNumber.set(9);
     TestBed.tick();
