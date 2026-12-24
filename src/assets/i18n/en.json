@@ -55,8 +55,10 @@
     "forecastJustUpdated": "Just updated",
     "forecastUnavailable": "Forecast unavailable",
     "refreshForecast": "Refresh forecast",
+    "forecastLoading": "Loading forecast…",
     "forecastStatus": {
       "live": "Data retrieved successfully",
+      "loading": "Loading forecast",
       "error": "Data unavailable or retrieval failed"
     }
   },

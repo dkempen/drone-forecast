@@ -16,7 +16,9 @@ export class ForecastDataStatusComponent {
   protected readonly weather = this.weatherService.weather;
   protected readonly hasLocation = this.weatherService.hasLocation;
 
+  protected readonly isLoading = computed(() => this.weather.isPending());
   protected readonly isLive = computed(() => this.weather.data() !== undefined && !this.weather.isError());
+  protected readonly status = computed(() => (this.isLoading() ? 'loading' : this.isLive() ? 'live' : 'error'));
 
   protected readonly now = toSignal(timer(60_000 - (Date.now() % 60_000), 60_000).pipe(map(() => Date.now())), {
     initialValue: Date.now(),

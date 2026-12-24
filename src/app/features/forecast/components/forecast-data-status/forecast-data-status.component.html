@@ -14,14 +14,19 @@
 
     <span
       class="forecast-status rounded-circle d-inline-block"
-      [class.status-live]="isLive()"
-      [class.status-error]="!isLive()"
-      [attr.title]="'time.forecastStatus.' + (isLive() ? 'live' : 'error') | transloco"
+      [class.status-live]="status() === 'live'"
+      [class.status-loading]="status() === 'loading'"
+      [class.status-error]="status() === 'error'"
+      [attr.title]="'time.forecastStatus.' + status() | transloco"
       aria-hidden="true"
     ></span>
 
     <small id="forecast-age" class="forecast-age fs-xs fg-3 d-flex flex-column text-end">
-      @if (forecastAgeMinutes() !== null && forecastAgeMinutes()! < 2) {
+      @if (isLoading()) {
+        <span>{{ 'time.forecastLoading' | transloco }}</span>
+      } @else if (weather.data() === undefined && weather.isError()) {
+        <span>{{ 'time.forecastUnavailable' | transloco }}</span>
+      } @else if (forecastAgeMinutes() !== null && forecastAgeMinutes()! < 2) {
         <span>{{ 'time.forecastJustUpdated' | transloco }}</span>
       } @else if (forecastAge(); as age) {
         <span>{{ 'time.forecastUpdated' | transloco: { age } }}</span>
@@ -38,6 +43,6 @@
   </button>
 
   <span id="forecast-status-label" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
-    {{ 'time.forecastStatus.' + (isLive() ? 'live' : 'error') | transloco }}
+    {{ 'time.forecastStatus.' + status() | transloco }}
   </span>
 }

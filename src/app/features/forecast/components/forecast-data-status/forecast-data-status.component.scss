@@ -7,6 +7,10 @@
   background-color: var(--success-bg);
 }
 
+.status-loading {
+  background-color: var(--secondary-bg);
+}
+
 .status-error {
   background-color: var(--danger-bg);
 }

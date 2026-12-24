@@ -55,8 +55,10 @@
     "forecastJustUpdated": "Zojuist bijgewerkt",
     "forecastUnavailable": "Voorspelling niet beschikbaar",
     "refreshForecast": "Voorspelling vernieuwen",
+    "forecastLoading": "Voorspelling laden…",
     "forecastStatus": {
       "live": "Gegevens succesvol opgehaald",
+      "loading": "Voorspelling laden",
       "error": "Gegevens niet beschikbaar of ophalen mislukt"
     }
   },

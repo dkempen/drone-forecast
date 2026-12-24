@@ -8,6 +8,8 @@ import { ForecastDataStatusComponent } from './forecast-data-status.component';
 describe('ForecastDataStatusComponent', () => {
   let fixture: ComponentFixture<ForecastDataStatusComponent>;
   let fetching: ReturnType<typeof signal<boolean>>;
+  let pending: ReturnType<typeof signal<boolean>>;
+  let data: ReturnType<typeof signal<unknown>>;
   let hasError: ReturnType<typeof signal<boolean>>;
   let hasLocation: ReturnType<typeof signal<boolean>>;
   let lastUpdated: ReturnType<typeof signal<Date | null>>;
@@ -26,6 +28,8 @@ describe('ForecastDataStatusComponent', () => {
     vi.setSystemTime(new Date('2026-01-01T12:00:00Z'));
 
     fetching = signal(false);
+    pending = signal(false);
+    data = signal<unknown>({});
     hasError = signal(false);
     hasLocation = signal(true);
     lastUpdated = signal<Date | null>(new Date());
@@ -38,7 +42,8 @@ describe('ForecastDataStatusComponent', () => {
           provide: WeatherService,
           useValue: {
             weather: {
-              data: () => ({}),
+              data: data.asReadonly(),
+              isPending: () => pending(),
               isError: () => hasError(),
               isFetching: () => fetching(),
             },
@@ -85,6 +90,33 @@ describe('ForecastDataStatusComponent', () => {
     expect(button).not.toBeNull();
     expect(button.querySelector('.status-live')).not.toBeNull();
     expect(button.disabled).toBe(false);
+  });
+
+  it('shows a loading status while the initial forecast request is pending', () => {
+    data.set(undefined);
+    pending.set(true);
+    fetching.set(true);
+    fixture.detectChanges();
+
+    const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    const status = fixture.nativeElement.querySelector('#forecast-status-label') as HTMLElement;
+
+    expect(button.querySelector('.status-loading')).not.toBeNull();
+    expect(button.querySelector('.status-error')).toBeNull();
+    expect(button.disabled).toBe(true);
+    expect(forecastAgeText()).toBe('Loading forecast…');
+    expect(status.textContent?.trim()).toBe('Loading forecast');
+  });
+
+  it('shows an error status when the initial forecast request fails', () => {
+    data.set(undefined);
+    hasError.set(true);
+    fixture.detectChanges();
+
+    const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+
+    expect(button.querySelector('.status-error')).not.toBeNull();
+    expect(forecastAgeText()).toBe('Forecast unavailable');
   });
 
   it('shows an error status when a refresh fails despite cached data', () => {
