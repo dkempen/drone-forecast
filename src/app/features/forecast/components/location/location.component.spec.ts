@@ -75,6 +75,16 @@ describe('LocationComponent', () => {
     return button;
   };
 
+  const triggerButton = (): HTMLButtonElement => {
+    const button = fixture.nativeElement.querySelector('.location-trigger') as HTMLButtonElement | null;
+
+    if (!button) {
+      throw new Error('Location trigger button was not found.');
+    }
+
+    return button;
+  };
+
   const searchInput = (): HTMLInputElement => {
     const input = fixture.nativeElement.querySelector('.location-search') as HTMLInputElement | null;
 
@@ -86,13 +96,7 @@ describe('LocationComponent', () => {
   };
 
   const openPicker = async (): Promise<void> => {
-    const trigger = fixture.nativeElement.querySelector('.location-trigger') as HTMLButtonElement | null;
-
-    if (!trigger) {
-      throw new Error('Location trigger was not found.');
-    }
-
-    trigger.click();
+    triggerButton().click();
     fixture.detectChanges();
     await fixture.whenStable();
   };
@@ -106,6 +110,12 @@ describe('LocationComponent', () => {
 
   const waitForSearch = async (): Promise<void> => {
     await new Promise<void>((resolve) => setTimeout(resolve, 350));
+    fixture.detectChanges();
+  };
+
+  const waitForRender = async (): Promise<void> => {
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
   };
 
@@ -192,12 +202,25 @@ describe('LocationComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('exposes the collapsed picker trigger state', () => {
-    const trigger = fixture.nativeElement.querySelector('.location-trigger') as HTMLButtonElement;
+  it('exposes a focusable button when the picker is closed', () => {
+    const button = triggerButton();
 
-    expect(trigger.getAttribute('aria-expanded')).toBe('false');
-    expect(trigger.getAttribute('aria-controls')).toBe('location-options');
+    expect(button.tagName).toBe('BUTTON');
+    expect(button.type).toBe('button');
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(button.getAttribute('aria-controls')).toBe('location-options');
+    expect(button.querySelector('.location-trigger-label')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.location-search')).toBeNull();
     expect(fixture.nativeElement.querySelector('#location-options')).toBeNull();
+  });
+
+  it('opens the search input and focuses it on the first trigger click', async () => {
+    triggerButton().click();
+    await waitForRender();
+
+    expect(openLocationPicker).toHaveBeenCalledOnce();
+    expect(locationPickerOpen()).toBe(true);
+    expect(document.activeElement).toBe(searchInput());
   });
 
   it('exposes the expanded picker region and its heading', async () => {
@@ -214,7 +237,9 @@ describe('LocationComponent', () => {
     expect(heading.textContent?.trim()).toBe('Location');
   });
 
-  it('shows attribution links for the location data sources', async () => {
+  it('shows attribution links when location options are available', async () => {
+    favorites.set([amsterdam]);
+
     await openPicker();
 
     const attribution = fixture.nativeElement.querySelector('.location-attribution') as HTMLElement | null;
@@ -222,6 +247,7 @@ describe('LocationComponent', () => {
     expect(attribution).not.toBeNull();
     expect(attribution?.textContent).toContain('GeoNames');
     expect(attribution?.textContent).toContain('Open-Meteo');
+    expect(attribution?.classList.contains('text-nowrap')).toBe(true);
 
     const links = Array.from(attribution?.querySelectorAll('a') ?? []) as HTMLAnchorElement[];
 
@@ -230,6 +256,14 @@ describe('LocationComponent', () => {
       'https://open-meteo.com/en/docs/geocoding-api',
     ]);
     expect(links.every((link) => link.target === '_blank' && link.rel === 'noopener noreferrer')).toBe(true);
+  });
+
+  it('hides attribution when no location options are available', async () => {
+    await openPicker();
+
+    expect(fixture.nativeElement.querySelector('#location-options')).not.toBeNull();
+    expect(locationButtons()).toHaveLength(0);
+    expect(fixture.nativeElement.querySelector('.location-attribution')).toBeNull();
   });
 
   it('combines favorites and search results without duplicates', async () => {
@@ -245,11 +279,14 @@ describe('LocationComponent', () => {
     const amsterdamRow = amsterdamButton.closest('.location-row') as HTMLElement;
 
     expect(amsterdamButton.classList).toContain('fw-semibold');
+    expect(amsterdamButton.getAttribute('aria-current')).toBe('true');
     expect(amsterdamRow.querySelector('.location-details')?.textContent?.trim()).toBe('North Holland, Netherlands');
     expect(amsterdamRow.querySelector('.location-favorite')?.getAttribute('aria-pressed')).toBe('true');
 
-    const rotterdamRow = locationButton('Rotterdam').closest('.location-row') as HTMLElement;
+    const rotterdamButton = locationButton('Rotterdam');
+    const rotterdamRow = rotterdamButton.closest('.location-row') as HTMLElement;
 
+    expect(rotterdamButton.hasAttribute('aria-current')).toBe(false);
     expect(rotterdamRow.querySelector('.location-details')?.textContent?.trim()).toBe('South Holland, Netherlands');
     expect(rotterdamRow.querySelector('.location-favorite')?.getAttribute('aria-pressed')).toBe('false');
   });
@@ -334,11 +371,11 @@ describe('LocationComponent', () => {
     enterSearch('Amsterdam');
 
     searchInput().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    fixture.detectChanges();
-    await fixture.whenStable();
+    await waitForRender();
 
     expect(locationPickerOpen()).toBe(false);
     expect(fixture.nativeElement.querySelector('.location-search')).toBeNull();
+    expect(document.activeElement).toBe(triggerButton());
 
     await openPicker();
 
@@ -383,16 +420,14 @@ describe('LocationComponent', () => {
 
     await openPicker();
     locationButton('Amsterdam').click();
-
-    fixture.detectChanges();
-    await fixture.whenStable();
+    await waitForRender();
 
     expect(selectLocation).toHaveBeenCalledWith(amsterdam);
     expect(selectedLocation()).toEqual(amsterdam);
     expect(closeLocationPicker).toHaveBeenCalledOnce();
     expect(locationPickerOpen()).toBe(false);
-    expect(fixture.nativeElement.querySelector('.location-trigger-label')?.textContent?.trim()).toBe('Amsterdam');
-    expect(fixture.nativeElement.querySelector('.location-search')).toBeNull();
+    expect(triggerButton().querySelector('.location-trigger-label')?.textContent?.trim()).toBe('Amsterdam');
+    expect(document.activeElement).toBe(triggerButton());
   });
 
   it('uses the device location and closes the picker', async () => {
@@ -407,12 +442,12 @@ describe('LocationComponent', () => {
     }
 
     deviceLocationButton.click();
-    fixture.detectChanges();
-    await fixture.whenStable();
+    await waitForRender();
 
     expect(useDeviceLocation).toHaveBeenCalledOnce();
     expect(closeLocationPicker).toHaveBeenCalledOnce();
     expect(locationPickerOpen()).toBe(false);
+    expect(document.activeElement).toBe(triggerButton());
   });
 
   it('does not close when focus moves within the location picker', async () => {
@@ -428,8 +463,6 @@ describe('LocationComponent', () => {
 
     deviceLocationButton.focus();
 
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
-
     expect(locationPickerOpen()).toBe(true);
   });
 
@@ -441,9 +474,7 @@ describe('LocationComponent', () => {
 
     try {
       outside.focus();
-
-      await new Promise<void>((resolve) => setTimeout(resolve, 0));
-      fixture.detectChanges();
+      await waitForRender();
 
       expect(locationPickerOpen()).toBe(false);
       expect(fixture.nativeElement.querySelector('.location-search')).toBeNull();
@@ -453,33 +484,74 @@ describe('LocationComponent', () => {
     }
   });
 
+  it('closes on the first outside click, even when the target cannot receive focus', async () => {
+    await openPicker();
+
+    const outside = document.createElement('div');
+    document.body.appendChild(outside);
+
+    try {
+      outside.click();
+      await waitForRender();
+
+      expect(locationPickerOpen()).toBe(false);
+      expect(fixture.nativeElement.querySelector('#location-options')).toBeNull();
+    } finally {
+      outside.remove();
+    }
+  });
+
+  it('does not close when clicking inside the picker', async () => {
+    await openPicker();
+
+    searchInput().click();
+    fixture.detectChanges();
+
+    expect(locationPickerOpen()).toBe(true);
+  });
+
   it('restores focus to the location trigger when Escape closes the picker', async () => {
     await openPicker();
 
     searchInput().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    fixture.detectChanges();
-    await fixture.whenStable();
+    await waitForRender();
 
-    const trigger = fixture.nativeElement.querySelector('.location-trigger') as HTMLButtonElement;
-
-    expect(trigger).not.toBeNull();
     expect(locationPickerOpen()).toBe(false);
-    expect(document.activeElement).toBe(trigger);
+    expect(document.activeElement).toBe(triggerButton());
   });
 
-  it('keeps the picker open when interacting with the attribution footer', async () => {
+  it('closes on Escape when a location option has focus', async () => {
+    results.set([amsterdam]);
+
     await openPicker();
 
-    const footer = fixture.nativeElement.querySelector('.location-attribution') as HTMLElement;
+    const option = locationButton('Amsterdam');
+    option.focus();
+    option.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await waitForRender();
 
-    footer.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    expect(locationPickerOpen()).toBe(false);
+    expect(document.activeElement).toBe(triggerButton());
+  });
 
-    expect(locationPickerOpen()).toBe(true);
-    expect(document.activeElement).toBe(searchInput());
+  it('closes on Escape when a favorite button has focus', async () => {
+    results.set([amsterdam]);
 
-    footer.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    await openPicker();
 
-    expect(locationPickerOpen()).toBe(true);
+    const favoriteButton = fixture.nativeElement.querySelector('.location-favorite') as HTMLButtonElement;
+    favoriteButton.focus();
+    favoriteButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await waitForRender();
+
+    expect(locationPickerOpen()).toBe(false);
+    expect(document.activeElement).toBe(triggerButton());
+  });
+
+  it('does not close when Escape is pressed while the picker is already closed', () => {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    expect(locationPickerOpen()).toBe(false);
+    expect(closeLocationPicker).not.toHaveBeenCalled();
   });
 });

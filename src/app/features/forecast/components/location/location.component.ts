@@ -1,8 +1,8 @@
 import {
   afterNextRender,
+  ChangeDetectorRef,
   Component,
   computed,
-  effect,
   ElementRef,
   inject,
   Injector,
@@ -22,6 +22,11 @@ import { LocationService } from '../../services/location/location.service';
   imports: [TranslocoPipe],
   templateUrl: './location.component.html',
   styleUrl: './location.component.scss',
+  host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(document:focusin)': 'onDocumentFocusIn($event)',
+    '(document:keydown.escape)': 'onDocumentEscape($event)',
+  },
 })
 export class LocationComponent {
   private readonly geocodingService = inject(GeocodingService);
@@ -29,6 +34,7 @@ export class LocationComponent {
   private readonly settings = inject(SettingsService);
   private readonly transloco = inject(TranslocoService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly injector = inject(Injector);
 
   protected readonly geoNamesUrl = 'https://www.geonames.org/';
@@ -105,30 +111,44 @@ export class LocationComponent {
       .subscribe((query) => this.debouncedQuery.set(query));
 
     this.transloco.langChanges$.pipe(takeUntilDestroyed()).subscribe((language) => this.searchLanguage.set(language));
-
-    effect(() => {
-      if (this.isOpen()) {
-        queueMicrotask(() => this.searchInput()?.nativeElement.focus());
-      }
-    });
   }
 
-  protected openSearch(): void {
+  protected openSearch(event: Event): void {
+    event.stopPropagation();
+
     this.query.set('');
     this.debouncedQuery.set('');
     this.locationService.openLocationPicker();
-  }
 
-  protected onPickerFocusout(): void {
-    setTimeout(() => {
-      if (!this.host.nativeElement.contains(this.host.nativeElement.ownerDocument.activeElement)) {
-        this.closeSearch();
-      }
-    });
+    // Keep focus inside the user's click so mobile Safari can open its keyboard.
+    this.changeDetector.detectChanges();
+    this.searchInput()?.nativeElement.focus();
   }
 
   protected onQueryInput(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
+  }
+
+  protected onDocumentFocusIn(event: FocusEvent): void {
+    if (this.isOpen() && event.target instanceof Node && !this.host.nativeElement.contains(event.target)) {
+      this.closeSearch();
+    }
+  }
+
+  protected onDocumentClick(event: MouseEvent): void {
+    if (this.isOpen() && event.target instanceof Node && !this.host.nativeElement.contains(event.target)) {
+      this.closeSearch();
+    }
+  }
+
+  protected onDocumentEscape(event: Event): void {
+    if (!this.isOpen() || !(event.target instanceof Node) || !this.host.nativeElement.contains(event.target)) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    this.closeSearch(true);
   }
 
   protected selectLocation(location: ForecastLocation): void {

@@ -1,4 +1,4 @@
-<div #picker class="position-relative mx-auto location-picker" (focusout)="onPickerFocusout()">
+<div #picker class="position-relative mx-auto location-picker">
   @let selected = selectedLocation();
 
   @if (!isOpen()) {
@@ -8,7 +8,7 @@
       type="button"
       aria-controls="location-options"
       aria-expanded="false"
-      (click)="openSearch()"
+      (click)="openSearch($event)"
     >
       <i
         class="bi flex-shrink-0"
@@ -18,11 +18,7 @@
       ></i>
 
       <span class="text-truncate location-trigger-label">
-        @if (selected) {
-          {{ selected.name }}
-        } @else {
-          {{ 'location.currentLocation' | transloco }}
-        }
+        {{ selected?.name ?? ('location.currentLocation' | transloco) }}
       </span>
 
       <i class="bi bi-chevron-down flex-shrink-0" aria-hidden="true"></i>
@@ -39,7 +35,6 @@
       [value]="query()"
       [placeholder]="'location.searchPlaceholder' | transloco"
       (input)="onQueryInput($event)"
-      (keydown.escape)="closeSearch(true)"
     />
   }
 
@@ -76,6 +71,7 @@
               class="btn-text btn-sm location-option text-start d-flex align-items-center px-4 py-1 gap-0"
               type="button"
               [class.fw-semibold]="option.isSelected"
+              [attr.aria-current]="option.isSelected ? 'true' : null"
               (click)="selectLocation(location)"
             >
               <span class="d-flex flex-column min-w-0 flex-grow-1">
@@ -91,7 +87,7 @@
               </span>
 
               @if (distance; as distanceLabel) {
-                <span class="fg-2 fs-sm text-nowrap ms-auto">{{ distanceLabel }} km</span>
+                <span class="fg-2 fs-sm text-nowrap ms-auto flex-shrink-0">{{ distanceLabel }} km</span>
               }
             </button>
 
@@ -135,12 +131,14 @@
         </p>
       }
 
-      <p class="fg-3 text-center fs-xs px-3 py-2 mb-0 location-attribution" (mousedown)="$event.preventDefault()">
-        {{ 'location.attribution' | transloco }}
-        <a class="theme-secondary" [href]="geoNamesUrl" target="_blank" rel="noopener noreferrer">GeoNames</a>
-        {{ 'location.attributionVia' | transloco }}
-        <a class="theme-secondary" [href]="geocodingApiUrl" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
-      </p>
+      @if (locationOptions().length > 0) {
+        <p class="fg-3 text-center fs-xs text-nowrap px-1 py-2 mb-0 location-attribution">
+          {{ 'location.attribution' | transloco }}
+          <a class="theme-secondary" [href]="geoNamesUrl" target="_blank" rel="noopener noreferrer">GeoNames</a>
+          {{ 'location.attributionVia' | transloco }}
+          <a class="theme-secondary" [href]="geocodingApiUrl" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+        </p>
+      }
     </section>
   }
 </div>
