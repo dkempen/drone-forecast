@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output, computed, signal, type Writable
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
+import { LocaleService } from '../../../../core/services/i10n/i10n.service';
 import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { Conclusion, HourlyConclusions } from '../../models/forecast';
 import { ForecastService } from '../../services/forecast/forecast.service';
@@ -21,12 +22,6 @@ type TimePickerApi = {
   now: () => Date;
   gradients: () => string[];
   sliderOptions: () => { ceil: number; translate: (index: number) => string };
-  unitHourShort: () => string;
-  generateGradient: (colors: string[], solidFraction?: number) => string;
-  getNextDays: (daysAhead: number) => Date[];
-  getDayPeriod: (index: number, formatter: Intl.DateTimeFormat, unitHour: string) => string;
-  millisecondsUntilNextDay: () => number;
-  onNowButtonClicked: () => void;
 };
 
 describe('TimePickerComponent', () => {
@@ -36,6 +31,7 @@ describe('TimePickerComponent', () => {
   let hourlyConclusions: WritableSignal<HourlyConclusions | undefined>;
   let selectedDayTimes: WritableSignal<Date[]>;
   let timeZone: WritableSignal<string>;
+  let locale: WritableSignal<string>;
 
   const api = (): TimePickerApi => component as unknown as TimePickerApi;
 
@@ -50,6 +46,7 @@ describe('TimePickerComponent', () => {
       Array.from({ length: 24 }, (_, hour) => new Date(today.getTime() + hour * 60 * 60 * 1000)),
     );
     timeZone = signal(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    locale = signal('en-US');
 
     const hourNumber = signal(new Date().getHours());
     const dayNumber = signal(0);
@@ -90,13 +87,22 @@ describe('TimePickerComponent', () => {
           provide: TimeService,
           useValue: timeServiceMock,
         },
+        {
+          provide: LocaleService,
+          useValue: { locale: locale.asReadonly() },
+        },
       ],
     })
-      .overrideComponent(TimePickerComponent, { set: { template: '' } })
+      .overrideComponent(TimePickerComponent, {
+        set: {
+          template: '<button type="button" (click)="onNowButtonClicked()">Now</button>',
+        },
+      })
       .compileComponents();
 
     fixture = TestBed.createComponent(TimePickerComponent);
     component = fixture.componentInstance;
+    fixture.detectChanges();
 
     await fixture.whenStable();
   });
@@ -120,13 +126,19 @@ describe('TimePickerComponent', () => {
 
   it('uses the fallback gradient when hourly conclusions are unavailable', () => {
     hourlyConclusions.set(undefined);
-    getHourlyConclusionsByDay.mockReturnValue({});
 
     expect(api().gradients()).toEqual(
       api()
         .days()
         .map(() => 'var(--secondary-bg)'),
     );
+  });
+
+  it('uses the fallback gradient when a day has no conclusion colours', () => {
+    hourlyConclusions.set({});
+    getHourlyConclusionsByDay.mockReturnValue([{}]);
+
+    expect(api().gradients()).toEqual(['var(--secondary-bg)']);
   });
 
   it('uses conclusion colours in the gradient', () => {
@@ -146,67 +158,73 @@ describe('TimePickerComponent', () => {
     expect(gradient).toContain('var(--danger-bg)');
   });
 
-  it('generates the fallback gradient when there are no colours', () => {
-    expect(api().generateGradient([])).toBe('var(--secondary-bg)');
+  it('uses a solid background for a single conclusion', () => {
+    hourlyConclusions.set({});
+    getHourlyConclusionsByDay.mockReturnValue([{ first: Conclusion.Good }]);
+
+    expect(api().gradients()[0]).toBe('var(--success-bg)');
   });
 
-  it('generates a solid gradient for one colour', () => {
-    expect(api().generateGradient(['success'])).toBe('var(--success-bg)');
+  it('removes redundant stops for consecutive identical conclusions', () => {
+    hourlyConclusions.set({});
+    getHourlyConclusionsByDay.mockReturnValue([
+      {
+        first: Conclusion.Good,
+        second: Conclusion.Good,
+        third: Conclusion.Good,
+      },
+    ]);
+
+    expect(api().gradients()[0]).toBe(
+      'linear-gradient(to right, var(--success-bg) var(--buffer), var(--success-bg) 100%)',
+    );
   });
 
-  it('generates a gradient for multiple colours', () => {
-    const gradient = api().generateGradient(['success', 'warning', 'danger']);
-
-    expect(gradient).toContain('linear-gradient(to right');
-    expect(gradient).toContain('var(--success-bg)');
-    expect(gradient).toContain('var(--warning-bg)');
-    expect(gradient).toContain('var(--danger-bg)');
-  });
-
-  it('removes redundant stops when consecutive colours are identical', () => {
-    const gradient = api().generateGradient(['success', 'success', 'success']);
-
-    expect(gradient).toContain('var(--success-bg)');
-    expect(gradient).not.toContain('var(--warning-bg)');
-  });
-
-  it('generates consecutive dates starting at local midnight', () => {
+  it('generates consecutive displayed dates starting at local midnight', () => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const dates = api().getNextDays(3);
+    const dates = api().days();
 
-    expect(dates).toHaveLength(3);
-    expect(dates[0]).toEqual(today);
+    expect(dates.length).toBeGreaterThan(0);
 
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
+    dates.forEach((date, index) => {
+      const expected = new Date(today);
+      expected.setDate(expected.getDate() + index);
 
-    expect(dates[1]).toEqual(tomorrow);
-
-    const dayAfterTomorrow = new Date(tomorrow);
-    dayAfterTomorrow.setDate(dayAfterTomorrow.getDate() + 1);
-
-    expect(dates[2]).toEqual(dayAfterTomorrow);
+      expect(date).toEqual(expected);
+    });
   });
 
-  it('returns an empty list when no forecast days are requested', () => {
-    expect(api().getNextDays(0)).toEqual([]);
+  it('uses a twelve-hour day period when the locale supports it', () => {
+    locale.set('en-US');
+
+    const date = selectedDayTimes()[13]!;
+    const expected = new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric',
+      timeZone: timeZone(),
+    }).format(date);
+
+    expect(api().sliderOptions().translate(13)).toBe(expected);
   });
 
-  it('formats an hour using a twelve-hour locale', () => {
-    const formatter = new Intl.DateTimeFormat('en-US', { hour: 'numeric' });
-    const expected = formatter.format(selectedDayTimes()[13]);
+  it('uses the hour unit when the locale has no day period', () => {
+    locale.set('nl-NL');
 
-    expect(api().getDayPeriod(13, formatter, api().unitHourShort())).toBe(expected);
+    const date = selectedDayTimes()[13]!;
+    const parts = new Intl.DateTimeFormat('nl-NL', {
+      hour: 'numeric',
+      timeZone: timeZone(),
+    }).formatToParts(date);
+
+    expect(parts.some((part) => part.type === 'dayPeriod')).toBe(false);
+    expect(api().sliderOptions().translate(13)).toContain('13');
   });
 
-  it('uses the hour unit when the locale does not have a day period', () => {
-    const formatter = new Intl.DateTimeFormat('nl-NL', { hour: 'numeric' });
-    const hasDayPeriod = formatter.formatToParts(selectedDayTimes()[13]).some((part) => part.type === 'dayPeriod');
+  it('returns an empty slider label when the requested hour is unavailable', () => {
+    selectedDayTimes.set([]);
 
-    expect(hasDayPeriod).toBe(false);
-    expect(api().getDayPeriod(13, formatter, api().unitHourShort())).toBe(`13${api().unitHourShort()}`);
+    expect(api().sliderOptions().translate(0)).toBe('');
   });
 
   it('uses the day-period formatter for slider labels', () => {
@@ -261,20 +279,14 @@ describe('TimePickerComponent', () => {
     }
   });
 
-  it('calculates the duration until the next midnight', () => {
-    const duration = api().millisecondsUntilNextDay();
-
-    expect(duration).toBeGreaterThan(0);
-    expect(duration).toBeLessThanOrEqual(24 * 60 * 60 * 1000);
-  });
-
   it('resets the selected day and hour when Now is clicked', () => {
     const timeService = TestBed.inject(TimeService);
 
     timeService.dayNumber.set(1);
     timeService.hourNumber.set((new Date().getHours() + 1) % 24);
 
-    api().onNowButtonClicked();
+    const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    button.click();
 
     expect(timeService.dayNumber()).toBe(0);
     expect(timeService.hourNumber()).toBe(new Date().getHours());

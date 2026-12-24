@@ -14,13 +14,6 @@ describe('FontSizeScaleDirective', () => {
   let animation: Animation;
   let originalMatchMedia: PropertyDescriptor | undefined;
 
-  const privateMethods = () =>
-    directive as unknown as {
-      animation: Animation | undefined;
-      readCurrentScale: (transform: string) => number;
-      readDuration: () => number;
-    };
-
   beforeEach(() => {
     parent = document.createElement('div');
     element = document.createElement('span');
@@ -85,7 +78,7 @@ describe('FontSizeScaleDirective', () => {
 
   const triggerSizeChange = async (fontSize: string): Promise<void> => {
     element.style.fontSize = fontSize;
-    parent.classList.add('size-changed');
+    parent.classList.toggle('size-changed');
 
     await new Promise((resolve) => setTimeout(resolve, 0));
   };
@@ -98,6 +91,49 @@ describe('FontSizeScaleDirective', () => {
       [{ transform: 'scale(0.8)' }, { transform: 'scale(1)' }],
       expect.objectContaining({
         duration: 200,
+      }),
+    );
+  });
+
+  it('uses the current scale when animating a resized element', async () => {
+    element.style.transform = 'matrix(0.5, 0, 0, 0.5, 0, 0)';
+
+    await triggerSizeChange('20px');
+
+    expect(animate).toHaveBeenCalledWith(
+      [{ transform: 'scale(0.4)' }, { transform: 'scale(1)' }],
+      expect.objectContaining({
+        duration: 200,
+      }),
+    );
+  });
+
+  it('uses the default scale for an unrecognised transform', async () => {
+    element.style.transform = 'translate(10px, 10px)';
+
+    await triggerSizeChange('20px');
+
+    expect(animate).toHaveBeenCalledWith(
+      [{ transform: 'scale(0.8)' }, { transform: 'scale(1)' }],
+      expect.objectContaining({
+        duration: 200,
+      }),
+    );
+  });
+
+  it.each([
+    { value: '1.5s', expected: 1500 },
+    { value: '300ms', expected: 300 },
+    { value: 'invalid', expected: 250 },
+  ])('uses the configured animation duration $value', async ({ value, expected }) => {
+    document.documentElement.style.setProperty('--animation-duration', value);
+
+    await triggerSizeChange('20px');
+
+    expect(animate).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.objectContaining({
+        duration: expected,
       }),
     );
   });
@@ -126,48 +162,21 @@ describe('FontSizeScaleDirective', () => {
     expect(animate).not.toHaveBeenCalled();
   });
 
-  it('uses the default scale when the transform is none', () => {
-    expect(privateMethods().readCurrentScale('none')).toBe(1);
-  });
-
-  it('reads the current scale from a matrix transform', () => {
-    expect(privateMethods().readCurrentScale('matrix(0.5, 0, 0, 0.5, 0, 0)')).toBe(0.5);
-  });
-
-  it('uses the default scale for an unrecognised transform', () => {
-    expect(privateMethods().readCurrentScale('translate(10px, 10px)')).toBe(1);
-  });
-
-  it('converts animation durations expressed in seconds', () => {
-    document.documentElement.style.setProperty('--animation-duration', '1.5s');
-
-    expect(privateMethods().readDuration()).toBe(1500);
-  });
-
-  it('converts animation durations expressed in milliseconds', () => {
-    document.documentElement.style.setProperty('--animation-duration', '300ms');
-
-    expect(privateMethods().readDuration()).toBe(300);
-  });
-
-  it('uses the default duration for an invalid animation duration', () => {
-    document.documentElement.style.setProperty('--animation-duration', 'invalid');
-
-    expect(privateMethods().readDuration()).toBe(250);
-  });
-
-  it('clears the active animation when it finishes', async () => {
+  it('does not cancel a completed animation when a later size change starts', async () => {
     await triggerSizeChange('20px');
 
     expect(animate).toHaveBeenCalledOnce();
 
-    const onfinish = (animation as unknown as { onfinish: (() => void) | null }).onfinish;
+    const onfinish = animation.onfinish as (() => void) | null;
 
     expect(onfinish).toBeTypeOf('function');
 
     onfinish?.();
 
-    expect(privateMethods().animation).toBeUndefined();
+    await triggerSizeChange('24px');
+
+    expect(animate).toHaveBeenCalledTimes(2);
+    expect(animation.cancel).not.toHaveBeenCalled();
   });
 
   it('cancels an active animation when destroyed', async () => {

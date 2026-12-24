@@ -53,6 +53,18 @@ describe('WeatherService', () => {
     },
   });
 
+  const loadWeather = async (response: WeatherResponse = createResponse()): Promise<Weather> => {
+    location.set({ latitude: 52.37, longitude: 4.9 });
+
+    await TestBed.tick();
+
+    http.expectOne((candidate) => candidate.url === 'https://api.open-meteo.com/v1/forecast').flush(response);
+
+    await vi.waitFor(() => expect(service.weather.data()).toBeDefined());
+
+    return service.weather.data()!;
+  };
+
   beforeEach(() => {
     localStorage.removeItem('settings');
 
@@ -85,14 +97,8 @@ describe('WeatherService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('maps API timestamps and weather measurements to the application model', () => {
-    const mapToWeather = (
-      service as unknown as {
-        mapToWeather: (response: WeatherResponse) => Weather;
-      }
-    ).mapToWeather.bind(service);
-
-    const weather = mapToWeather(createResponse());
+  it('maps API timestamps and weather measurements to the application model', async () => {
+    const weather = await loadWeather();
 
     expect(weather.time).toEqual([new Date(firstTimestamp * 1000), new Date(secondTimestamp * 1000)]);
 
@@ -119,60 +125,36 @@ describe('WeatherService', () => {
     expect(weather.cloudCover).toEqual([10, 80]);
   });
 
-  it('converts day/night values and ignores unknown weather codes', () => {
-    const mapToWeather = (
-      service as unknown as {
-        mapToWeather: (response: WeatherResponse) => Weather;
-      }
-    ).mapToWeather.bind(service);
-
-    const weather = mapToWeather(createResponse());
+  it('converts day/night values and ignores unknown weather codes', async () => {
+    const weather = await loadWeather();
 
     expect(weather.weatherCode).toEqual([WeatherCode.ClearSky, null]);
     expect(weather.sun.isDay).toEqual([true, false]);
   });
 
-  it('converts visibility from metres to kilometres and preserves missing values', () => {
-    const mapToWeather = (
-      service as unknown as {
-        mapToWeather: (response: WeatherResponse) => Weather;
-      }
-    ).mapToWeather.bind(service);
-
-    const weather = mapToWeather(createResponse());
+  it('converts visibility from metres to kilometres and preserves missing values', async () => {
+    const weather = await loadWeather();
 
     expect(weather.visibility).toEqual([2.5, null]);
   });
 
-  it('converts nullable sunrise and sunset timestamps to dates', () => {
-    const mapToWeather = (
-      service as unknown as {
-        mapToWeather: (response: WeatherResponse) => Weather;
-      }
-    ).mapToWeather.bind(service);
-
+  it('converts nullable sunrise and sunset timestamps to dates', async () => {
     const response = createResponse();
     response.daily.sunrise = [null];
     response.daily.sunset = [sunsetTimestamp];
 
-    const weather = mapToWeather(response);
+    const weather = await loadWeather(response);
 
     expect(weather.sun.rise).toEqual([null]);
     expect(weather.sun.set).toEqual([new Date(sunsetTimestamp * 1000)]);
   });
 
-  it('preserves null weather codes and day/night values', () => {
-    const mapToWeather = (
-      service as unknown as {
-        mapToWeather: (response: WeatherResponse) => Weather;
-      }
-    ).mapToWeather.bind(service);
-
+  it('preserves null weather codes and day/night values', async () => {
     const response = createResponse();
     response.hourly.weather_code = [null, 999];
     response.hourly.is_day = [null, 1];
 
-    const weather = mapToWeather(response);
+    const weather = await loadWeather(response);
 
     expect(weather.weatherCode).toEqual([null, null]);
     expect(weather.sun.isDay).toEqual([null, true]);
