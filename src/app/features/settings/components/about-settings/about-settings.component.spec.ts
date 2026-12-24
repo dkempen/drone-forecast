@@ -56,14 +56,19 @@ describe('AboutSettingsComponent', () => {
     expect(links.some((link) => link.textContent?.includes('CC BY-NC'))).toBe(false);
   });
 
-  it('discloses how device coordinates and forecast cache data are used', () => {
+  it('discloses location settings, device coordinates and cached data', () => {
     const privacy = fixture.nativeElement.querySelector('#settings-about-privacy-title')?.parentElement;
+    const description = privacy?.textContent ?? '';
 
-    expect(privacy?.textContent).toContain('rounded to two decimal places');
-    expect(privacy?.textContent).toContain('Open-Meteo');
-    expect(privacy?.textContent).toContain('seven days');
-    expect(privacy?.textContent).toContain("remain in your browser's memory on your device");
-    expect(privacy?.textContent).toContain('never stored elsewhere');
+    expect(description).toContain('Manually selected locations and favorites');
+    expect(description).toContain('browser storage on this device');
+    expect(description).toContain('rounded to two decimal places');
+    expect(description).toContain('Open-Meteo');
+    expect(description).toContain("your browser's memory");
+    expect(description).toContain('Location search terms and results');
+    expect(description).toContain('forecast data');
+    expect(description).toContain('up to seven days');
+    expect(description).toContain('offline');
   });
 
   it('renders the flight-safety disclaimer section', () => {
