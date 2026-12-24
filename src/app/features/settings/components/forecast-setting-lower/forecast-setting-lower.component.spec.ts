@@ -50,10 +50,22 @@ describe('ForecastSettingLowerComponent', () => {
     expect(changes).toEqual([{ poorLower: null }]);
   });
 
-  it('retains the zero minimum for non-temperature thresholds', () => {
-    const input = fixture.nativeElement.querySelector('#fair-lower-visibility') as HTMLInputElement;
+  it('keeps the poor and fair thresholds ordered', () => {
+    const changes: Partial<ForecastSettingLower>[] = [];
+    fixture.componentInstance.valueChange.subscribe((value) => changes.push(value));
 
-    expect(input.getAttribute('min')).toBe('0');
+    const fairLower = fixture.nativeElement.querySelector('#fair-lower-visibility') as HTMLInputElement;
+    const poorLower = fixture.nativeElement.querySelector('#poor-lower-visibility') as HTMLInputElement;
+
+    expect(poorLower.getAttribute('min')).toBe('0');
+    expect(poorLower.getAttribute('max')).toBe('3');
+    expect(fairLower.getAttribute('min')).toBe('1');
+
+    fairLower.value = '0';
+    fairLower.dispatchEvent(new Event('input', { bubbles: true }));
+
+    expect(changes).toEqual([]);
+    expect(fairLower.value).toBe('3');
   });
 
   it('disables threshold inputs when the setting is hidden', () => {

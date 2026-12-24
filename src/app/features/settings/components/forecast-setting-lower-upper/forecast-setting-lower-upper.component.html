@@ -6,7 +6,8 @@
     [disabled]="!setting().show"
     [value]="setting().fairLower ?? ''"
     (input)="update('fairLower', $event)"
-    [attr.min]="min"
+    [attr.min]="minFor('fairLower')"
+    [attr.max]="maxFor('fairLower')"
     [attr.aria-labelledby]="'forecast-label-' + setting().forecast + ' fair-heading fair-lower-heading'"
   />
 </td>
@@ -19,7 +20,8 @@
     [disabled]="!setting().show"
     [value]="setting().fairUpper ?? ''"
     (input)="update('fairUpper', $event)"
-    [attr.min]="min"
+    [attr.min]="minFor('fairUpper')"
+    [attr.max]="maxFor('fairUpper')"
     [attr.aria-labelledby]="'forecast-label-' + setting().forecast + ' fair-heading fair-upper-heading'"
   />
 </td>
@@ -32,7 +34,8 @@
     [disabled]="!setting().show"
     [value]="setting().poorLower ?? ''"
     (input)="update('poorLower', $event)"
-    [attr.min]="min"
+    [attr.min]="minFor('poorLower')"
+    [attr.max]="maxFor('poorLower')"
     [attr.aria-labelledby]="'forecast-label-' + setting().forecast + ' poor-heading poor-lower-heading'"
   />
 </td>
@@ -45,7 +48,8 @@
     [disabled]="!setting().show"
     [value]="setting().poorUpper ?? ''"
     (input)="update('poorUpper', $event)"
-    [attr.min]="min"
+    [attr.min]="minFor('poorUpper')"
+    [attr.max]="maxFor('poorUpper')"
     [attr.aria-labelledby]="'forecast-label-' + setting().forecast + ' poor-heading poor-upper-heading'"
   />
 </td>

@@ -38,10 +38,22 @@ describe('ForecastSettingUpperComponent', () => {
     expect(changes).toEqual([{ poorUpper: 45 }]);
   });
 
-  it('retains the zero minimum for non-temperature thresholds', () => {
-    const input = fixture.nativeElement.querySelector('#fair-upper-windSpeed') as HTMLInputElement;
+  it('keeps the poor and fair thresholds ordered', () => {
+    const changes: Partial<ForecastSettingUpper>[] = [];
+    fixture.componentInstance.valueChange.subscribe((value) => changes.push(value));
 
-    expect(input.getAttribute('min')).toBe('0');
+    const fairUpper = fixture.nativeElement.querySelector('#fair-upper-windSpeed') as HTMLInputElement;
+    const poorUpper = fixture.nativeElement.querySelector('#poor-upper-windSpeed') as HTMLInputElement;
+
+    expect(fairUpper.getAttribute('min')).toBe('0');
+    expect(fairUpper.getAttribute('max')).toBe('42');
+    expect(poorUpper.getAttribute('min')).toBe('38');
+
+    fairUpper.value = '43';
+    fairUpper.dispatchEvent(new Event('input', { bubbles: true }));
+
+    expect(changes).toEqual([]);
+    expect(fairUpper.value).toBe('38');
   });
 
   it('disables threshold inputs when the setting is hidden', () => {
