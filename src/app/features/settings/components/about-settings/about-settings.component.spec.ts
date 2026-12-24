@@ -56,6 +56,16 @@ describe('AboutSettingsComponent', () => {
     expect(links.some((link) => link.textContent?.includes('CC BY-NC'))).toBe(false);
   });
 
+  it('discloses how device coordinates and forecast cache data are used', () => {
+    const privacy = fixture.nativeElement.querySelector('#settings-about-privacy-title')?.parentElement;
+
+    expect(privacy?.textContent).toContain('rounded to two decimal places');
+    expect(privacy?.textContent).toContain('Open-Meteo');
+    expect(privacy?.textContent).toContain('seven days');
+    expect(privacy?.textContent).toContain("remain in your browser's memory on your device");
+    expect(privacy?.textContent).toContain('never stored elsewhere');
+  });
+
   it('renders the flight-safety disclaimer section', () => {
     expect(fixture.nativeElement.querySelector('#settings-about-safety-title')).not.toBeNull();
   });

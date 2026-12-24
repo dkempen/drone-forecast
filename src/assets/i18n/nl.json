@@ -136,6 +136,8 @@
       "geoNamesLicense": "CC BY 4.0 licentie",
       "geocodingApi": "Open-Meteo Geocoding API",
       "geocodingApiTerms": "Alleen niet-commercieel gebruik",
+      "privacyTitle": "Privacy van locatiegegevens",
+      "privacyDescription": "Alle coördinaten worden afgerond op twee decimalen voordat ze naar Open-Meteo worden verzonden om weersverwachtingen op te halen. Bij gebruik van je apparaatlocatie blijven de oorspronkelijke coördinaten in het geheugen van je browser op je apparaat en worden ze nergens opgeslagen. Weersverwachtingen voor opgevraagde locaties worden maximaal zeven dagen op dit apparaat in de cache bewaard, zodat ze ook offline beschikbaar blijven.",
       "flightSafetyTitle": "Vliegveiligheid",
       "flightSafetyDisclaimer": "Weersverwachtingen en beoordelingen zijn schattingen en kunnen onjuist of onvolledig zijn. De resultaten zijn afhankelijk van de beschikbare voorspellingsgegevens, de geselecteerde locatie, ingestelde limieten en beoordelingshoogte. Controleer altijd de actuele omstandigheden en volg de geldende luchtvaartregels en instructies van de dronefabrikant. Drone Forecast bepaalt niet of een vlucht veilig is of wettelijk is toegestaan."
     },

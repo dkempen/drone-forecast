@@ -136,6 +136,8 @@
       "geoNamesLicense": "CC BY 4.0 license",
       "geocodingApi": "Open-Meteo Geocoding API",
       "geocodingApiTerms": "Non-commercial use only",
+      "privacyTitle": "Location privacy",
+      "privacyDescription": "All coordinates are rounded to two decimal places before being sent to Open-Meteo to retrieve forecasts. When using your device location, the original coordinates remain in your browser's memory on your device and are never stored elsewhere. Forecast data for requested locations is cached on this device for up to seven days, so it remains available offline.",
       "flightSafetyTitle": "Flight safety",
       "flightSafetyDisclaimer": "Weather forecasts and assessments are estimates and may be inaccurate or incomplete. Results depend on available forecast data, selected location, configured limits and assessment altitude. Always check actual conditions and follow local aviation rules and your drone manufacturer's instructions. Drone Forecast does not determine whether a flight is safe or legally permitted."
     },
