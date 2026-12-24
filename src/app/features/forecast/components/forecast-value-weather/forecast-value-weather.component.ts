@@ -23,7 +23,7 @@ export class ForecastValueWeatherComponent extends ForecastValueBaseComponent<We
       return null;
     }
 
-    return name[0].toLowerCase() + name.slice(1);
+    return name.charAt(0).toLowerCase() + name.slice(1);
   }
 
   protected getFontSizeClass(code: string): string {

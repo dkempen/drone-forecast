@@ -49,7 +49,13 @@ export abstract class ForecastSettingBaseComponent<TCardSettings extends Forecas
     const setting = this.setting() as unknown as Record<string, unknown>;
 
     while (index >= 0 && index < thresholdOrder.length) {
-      const value = setting[thresholdOrder[index]];
+      const key = thresholdOrder[index];
+
+      if (key === undefined) {
+        return undefined;
+      }
+
+      const value = setting[key];
 
       if (typeof value === 'number') {
         return value;

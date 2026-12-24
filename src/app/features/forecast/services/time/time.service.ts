@@ -50,13 +50,17 @@ export class TimeService {
   public readonly hourNumber = linkedSignal<Date[], number>({
     source: () => this.selectedDayTimes(),
     computation: (times, previous) =>
-      previous ? Math.min(previous.value, times.length - 1) : this.getCurrentTimeIndex(times, Date.now()),
+      previous ? Math.min(previous.value, Math.max(0, times.length - 1)) : this.getCurrentTimeIndex(times, Date.now()),
   });
 
   public readonly daysAhead = this.settings.select((x) => x.app.forecastDays);
   public readonly dayNumber = signal(0);
 
-  public readonly time = computed(() => this.selectedDayTimes()[this.hourNumber()]);
+  public readonly time = computed(() => {
+    const times = this.selectedDayTimes();
+
+    return times[this.hourNumber()] ?? times[0] ?? this.getDateForDay(this.dayNumber());
+  });
 
   public readonly currentTimeSelected = computed(() => {
     if (this.dayNumber() !== 0) {
@@ -160,7 +164,9 @@ export class TimeService {
     let index = 0;
 
     for (let i = 0; i < times.length; i++) {
-      if (times[i].getTime() > timestamp) {
+      const time = times[i];
+
+      if (time === undefined || time.getTime() > timestamp) {
         break;
       }
 

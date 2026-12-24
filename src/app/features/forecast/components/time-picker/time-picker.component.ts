@@ -114,8 +114,15 @@ export class TimePickerComponent {
       return 'var(--secondary-bg)';
     }
 
+    const firstColor = colors[0];
+    const lastColor = colors.at(-1);
+
+    if (firstColor === undefined || lastColor === undefined) {
+      return 'var(--secondary-bg)';
+    }
+
     if (colors.length === 1) {
-      return `var(--${colors[0]}-bg)`;
+      return `var(--${firstColor}-bg)`;
     }
 
     type GradientStop = { color: string; position: string };
@@ -124,23 +131,30 @@ export class TimePickerComponent {
     const usableRange = 'calc(100% - var(--buffer) * 2)';
 
     for (let i = 0; i < colors.length; i++) {
-      const position = `calc(var(--buffer) + (${usableRange} / ${colors.length - 1}) * ${i})`;
+      const color = colors[i];
 
-      if (i < colors.length - 1) {
+      if (color === undefined) {
+        continue;
+      }
+
+      const position = `calc(var(--buffer) + (${usableRange} / ${colors.length - 1}) * ${i})`;
+      const nextColor = colors[i + 1];
+
+      if (nextColor !== undefined) {
         const solidEnd = `calc(var(--buffer) + (${usableRange} / ${colors.length - 1}) * (${i} + ${solidFraction}))`;
         const transitionEnd = `calc(var(--buffer) + (${usableRange} / ${colors.length - 1}) * ${i + 1})`;
 
-        stops.push({ color: colors[i], position });
-        stops.push({ color: colors[i], position: solidEnd });
-        stops.push({ color: colors[i + 1], position: transitionEnd });
+        stops.push({ color, position });
+        stops.push({ color, position: solidEnd });
+        stops.push({ color: nextColor, position: transitionEnd });
       } else {
-        stops.push({ color: colors[i], position });
-        stops.push({ color: colors[i], position: 'calc(100% - var(--buffer))' });
+        stops.push({ color, position });
+        stops.push({ color, position: 'calc(100% - var(--buffer))' });
       }
     }
 
-    stops.unshift({ color: colors[0], position: 'var(--buffer)' });
-    stops.push({ color: colors[colors.length - 1], position: '100%' });
+    stops.unshift({ color: firstColor, position: 'var(--buffer)' });
+    stops.push({ color: lastColor, position: '100%' });
 
     const optimizedStops = stops.filter((stop, i, arr) => {
       const prev = arr[i - 1]?.color;

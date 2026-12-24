@@ -127,14 +127,16 @@ export class TextMorphComponent implements AfterViewInit, OnDestroy {
       .trim();
 
     const match = value?.match(/^(\d*\.?\d+)(ms|s)$/);
+    const durationValue = match?.[1];
+    const unit = match?.[2];
 
-    if (!match) {
+    if (durationValue === undefined || unit === undefined) {
       return 0;
     }
 
-    const duration = Number(match[1]);
+    const duration = Number(durationValue);
 
-    return match[2] === 's' ? duration * 1000 : duration;
+    return unit === 's' ? duration * 1000 : duration;
   }
 
   private formatValue(): string {

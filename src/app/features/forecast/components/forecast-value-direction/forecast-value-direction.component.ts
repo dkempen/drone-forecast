@@ -47,7 +47,7 @@ export class ForecastValueDirectionComponent extends ForecastValueBaseComponent<
     const sectorSize = 360 / directions.length;
     const index = Math.floor((direction + sectorSize / 2) / sectorSize) % directions.length;
 
-    return directions[index];
+    return directions[index] ?? '';
   });
 
   protected readonly angle = signal(0);

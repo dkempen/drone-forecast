@@ -1,15 +1,5 @@
 @if (visible()) {
   @let data = forecast();
-  @let firstValue = getAltitudeValue(altitudes()[0]);
-  @let secondValue = getAltitudeValue(altitudes()[1]);
-  @let firstStatus = getAltitudeConclusion(altitudes()[0]);
-  @let secondStatus = getAltitudeConclusion(altitudes()[1]);
-  @let joinValues =
-    data !== null &&
-    firstValue !== null &&
-    secondValue !== null &&
-    firstStatus !== data.conclusion &&
-    secondStatus !== data.conclusion;
 
   <div class="altitude-values">
     @for (altitude of altitudes(); track altitude; let index = $index) {
@@ -20,8 +10,8 @@
         <span
           class="altitude-value"
           [class.altitude-value--same-status]="status === data?.conclusion"
-          [class.altitude-value--joined-first]="joinValues && index === 0"
-          [class.altitude-value--joined-last]="joinValues && index === 1"
+          [class.altitude-value--joined-first]="joinAltitudeValues() && index === 0"
+          [class.altitude-value--joined-last]="joinAltitudeValues() && index === 1"
           [class.theme-success]="status === conclusionType.Good"
           [class.theme-warning]="status === conclusionType.Fair"
           [class.theme-danger]="status === conclusionType.Poor"

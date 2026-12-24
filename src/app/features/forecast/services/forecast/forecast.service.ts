@@ -39,7 +39,7 @@ export class ForecastService {
     const dailyIndexes = new Map<string, number>();
 
     for (let index = 0; index < weather.sun.rise.length; index++) {
-      const dailyTimestamp = weather.sun.rise[index] ?? weather.sun.set[index];
+      const dailyTimestamp = weather.sun.rise[index]! ?? weather.sun.set[index]!;
 
       if (dailyTimestamp === null) {
         continue;
@@ -55,7 +55,7 @@ export class ForecastService {
     const forecasts: HourlyForecasts = {};
 
     for (let index = 0; index < weather.time.length; index++) {
-      const time = weather.time[index];
+      const time = weather.time[index]!;
       const dailyIndex = dailyIndexes.get(this.timeService.dateKey(time)) ?? -1;
 
       forecasts[time.toISOString()] = this.mapWeatherToForecasts(weather, index, dailyIndex);
@@ -101,7 +101,7 @@ export class ForecastService {
       const day = dayIndexes.get(this.timeService.dateKey(new Date(timestamp)));
 
       if (day !== undefined) {
-        groups[day][timestamp] = conclusion;
+        groups[day]![timestamp] = conclusion;
       }
     }
 
@@ -110,39 +110,39 @@ export class ForecastService {
 
   private mapWeatherToForecasts(weather: Weather, index: number, dailyIndex: number): Forecasts {
     const sun: Sun = {
-      isDay: weather.sun.isDay[index],
-      rise: dailyIndex < 0 ? null : weather.sun.rise[dailyIndex],
-      set: dailyIndex < 0 ? null : weather.sun.set[dailyIndex],
+      isDay: weather.sun.isDay[index]!,
+      rise: dailyIndex < 0 ? null : weather.sun.rise[dailyIndex]!,
+      set: dailyIndex < 0 ? null : weather.sun.set[dailyIndex]!,
     };
 
     const temperature: Temperature = {
-      at2m: weather.temperature.at2m[index],
-      at80m: weather.temperature.at80m[index],
-      at120m: weather.temperature.at120m[index],
+      at2m: weather.temperature.at2m[index]!,
+      at80m: weather.temperature.at80m[index]!,
+      at120m: weather.temperature.at120m[index]!,
     };
 
     const windSpeed: Height = {
-      at10m: weather.windSpeed.at10m[index],
-      at80m: weather.windSpeed.at80m[index],
-      at120m: weather.windSpeed.at120m[index],
+      at10m: weather.windSpeed.at10m[index]!,
+      at80m: weather.windSpeed.at80m[index]!,
+      at120m: weather.windSpeed.at120m[index]!,
     };
 
     const windDirection: Height = {
-      at10m: weather.windDirection.at10m[index],
-      at80m: weather.windDirection.at80m[index],
-      at120m: weather.windDirection.at120m[index],
+      at10m: weather.windDirection.at10m[index]!,
+      at80m: weather.windDirection.at80m[index]!,
+      at120m: weather.windDirection.at120m[index]!,
     };
 
     return {
-      weatherCode: this.createForecast('weatherCode', weather.weatherCode[index]),
+      weatherCode: this.createForecast('weatherCode', weather.weatherCode[index]!),
       sun: this.createForecast('sun', sun),
       temperature: this.createForecast('temperature', temperature),
-      precipitation: this.createForecast('precipitation', weather.precipitation[index]),
+      precipitation: this.createForecast('precipitation', weather.precipitation[index]!),
       windSpeed: this.createForecast('windSpeed', windSpeed),
-      windGusts: this.createForecast('windGusts', weather.windGusts[index]),
+      windGusts: this.createForecast('windGusts', weather.windGusts[index]!),
       windDirection: this.createForecast('windDirection', windDirection),
-      cloudCover: this.createForecast('cloudCover', weather.cloudCover[index]),
-      visibility: this.createForecast('visibility', weather.visibility[index]),
+      cloudCover: this.createForecast('cloudCover', weather.cloudCover[index]!),
+      visibility: this.createForecast('visibility', weather.visibility[index]!),
     };
   }
 

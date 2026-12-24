@@ -30,6 +30,32 @@ export class ForecastAltitudeValuesComponent {
   );
   protected readonly visible = computed(() => this.forecast() !== null && this.showOtherAltitudeValues());
 
+  protected readonly joinAltitudeValues = computed(() => {
+    const forecast = this.forecast();
+
+    if (!forecast) {
+      return false;
+    }
+
+    const [firstAltitude, secondAltitude] = this.altitudes();
+
+    if (firstAltitude === undefined || secondAltitude === undefined) {
+      return false;
+    }
+
+    const firstValue = this.getAltitudeValue(firstAltitude);
+    const secondValue = this.getAltitudeValue(secondAltitude);
+    const firstStatus = this.getAltitudeConclusion(firstAltitude);
+    const secondStatus = this.getAltitudeConclusion(secondAltitude);
+
+    return (
+      firstValue !== null &&
+      secondValue !== null &&
+      firstStatus !== forecast.conclusion &&
+      secondStatus !== forecast.conclusion
+    );
+  });
+
   protected getAltitudeLabel(altitude: AssessmentAltitude): string {
     return `${this.card().property === 'temperature' && altitude === 10 ? 2 : altitude}m`;
   }

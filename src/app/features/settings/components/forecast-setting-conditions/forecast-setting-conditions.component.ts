@@ -52,7 +52,12 @@ export class ForecastSettingConditionsComponent extends ForecastSettingBaseCompo
 
   protected getWeatherType(value: WeatherCode): string {
     const weatherType = this.weatherCode[value];
-    return weatherType[0].toLowerCase() + weatherType.slice(1);
+
+    if (typeof weatherType !== 'string') {
+      return '';
+    }
+
+    return weatherType.charAt(0).toLowerCase() + weatherType.slice(1);
   }
 }
 

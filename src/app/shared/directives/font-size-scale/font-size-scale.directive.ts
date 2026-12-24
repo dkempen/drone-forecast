@@ -89,8 +89,9 @@ export class FontSizeScaleDirective implements AfterViewInit, OnDestroy {
     if (transform === 'none') return 1;
 
     const match = /^matrix\(\s*([-+.\deE]+)/.exec(transform);
+    const scale = match?.[1];
 
-    return match ? Number(match[1]) : 1;
+    return scale === undefined ? 1 : Number(scale);
   }
 
   private readDuration(): number {
@@ -101,11 +102,13 @@ export class FontSizeScaleDirective implements AfterViewInit, OnDestroy {
     const value = view.getComputedStyle(this.document.documentElement).getPropertyValue('--animation-duration').trim();
 
     const match = /^(\d+(?:\.\d+)?)(ms|s)$/.exec(value);
+    const durationValue = match?.[1];
+    const unit = match?.[2];
 
-    if (!match) return 250;
+    if (durationValue === undefined || unit === undefined) return 250;
 
-    const duration = Number(match[1]);
+    const duration = Number(durationValue);
 
-    return match[2] === 's' ? duration * 1000 : duration;
+    return unit === 's' ? duration * 1000 : duration;
   }
 }
