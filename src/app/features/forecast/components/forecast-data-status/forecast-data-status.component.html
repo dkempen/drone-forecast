@@ -2,10 +2,10 @@
   <button
     type="button"
     class="btn-xs btn-text theme-secondary forecast-refresh px-1 py-0"
-    [disabled]="weather.isLoading()"
+    [disabled]="weather.isFetching()"
     aria-labelledby="forecast-refresh-label forecast-age"
     [attr.title]="'time.refreshForecast' | transloco"
-    [attr.aria-busy]="weather.isLoading()"
+    [attr.aria-busy]="weather.isFetching()"
     (click)="refreshForecast()"
   >
     <span id="forecast-refresh-label" class="visually-hidden">
@@ -14,13 +14,13 @@
 
     <span
       class="forecast-status rounded-circle d-inline-block"
-      [class.status-live]="weather.hasValue() && weather.status() !== 'error'"
-      [class.status-error]="!weather.hasValue() || weather.status() === 'error'"
+      [class.status-live]="weather.data() !== undefined && !weather.isError()"
+      [class.status-error]="weather.data() === undefined || weather.isError()"
       [attr.title]="
-        'time.forecastStatus.' + (weather.hasValue() && weather.status() !== 'error' ? 'live' : 'error') | transloco
+        'time.forecastStatus.' + (weather.data() !== undefined && !weather.isError() ? 'live' : 'error') | transloco
       "
       [attr.aria-label]="
-        'time.forecastStatus.' + (weather.hasValue() && weather.status() !== 'error' ? 'live' : 'error') | transloco
+        'time.forecastStatus.' + (weather.data() !== undefined && !weather.isError() ? 'live' : 'error') | transloco
       "
       role="img"
     ></span>
@@ -37,7 +37,7 @@
 
     <i
       class="bi bi-arrow-clockwise forecast-refresh-icon fs-md d-inline-flex align-items-center justify-content-center"
-      [class.spinner-rotate]="weather.isLoading()"
+      [class.spinner-rotate]="weather.isFetching()"
       aria-hidden="true"
     ></i>
   </button>

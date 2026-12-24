@@ -16,7 +16,8 @@ type ForecastDataStatusApi = {
 
 describe('ForecastDataStatusComponent', () => {
   let fixture: ComponentFixture<ForecastDataStatusComponent>;
-  let loading: ReturnType<typeof signal<boolean>>;
+  let fetching: ReturnType<typeof signal<boolean>>;
+  let hasError: ReturnType<typeof signal<boolean>>;
   let hasLocation: ReturnType<typeof signal<boolean>>;
   let lastUpdated: ReturnType<typeof signal<Date | null>>;
   let refresh: ReturnType<typeof vi.fn>;
@@ -31,7 +32,8 @@ describe('ForecastDataStatusComponent', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-01-01T12:00:00Z'));
 
-    loading = signal(false);
+    fetching = signal(false);
+    hasError = signal(false);
     hasLocation = signal(true);
     lastUpdated = signal<Date | null>(new Date());
     refresh = vi.fn();
@@ -43,9 +45,9 @@ describe('ForecastDataStatusComponent', () => {
           provide: WeatherService,
           useValue: {
             weather: {
-              isLoading: () => loading(),
-              hasValue: () => true,
-              status: () => 'success',
+              data: () => ({}),
+              isError: () => hasError(),
+              isFetching: () => fetching(),
             },
             hasLocation: hasLocation.asReadonly(),
             lastUpdated: lastUpdated.asReadonly(),
@@ -86,6 +88,15 @@ describe('ForecastDataStatusComponent', () => {
     expect(button.disabled).toBe(false);
   });
 
+  it('shows an error status when a refresh fails despite cached data', () => {
+    hasError.set(true);
+    fixture.detectChanges();
+
+    const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+
+    expect(button.querySelector('.status-error')).not.toBeNull();
+  });
+
   it('refreshes the forecast when the control is clicked', () => {
     const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
 
@@ -94,8 +105,8 @@ describe('ForecastDataStatusComponent', () => {
     expect(refresh).toHaveBeenCalledOnce();
   });
 
-  it('disables the refresh control while weather data is loading', () => {
-    loading.set(true);
+  it('disables the refresh control while weather data is fetching', () => {
+    fetching.set(true);
     fixture.detectChanges();
 
     const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;

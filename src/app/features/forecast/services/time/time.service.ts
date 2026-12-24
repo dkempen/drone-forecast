@@ -22,7 +22,7 @@ export class TimeService {
   private readonly currentTimestamp = signal(Date.now());
 
   public readonly timezone = computed(
-    () => this.weatherService?.weather.value()?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+    () => this.weatherService?.weather.data()?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
   );
 
   private readonly dateTimeFormatter = computed(
@@ -144,7 +144,7 @@ export class TimeService {
 
   private getTimesForDay(dayNumber: number): Date[] {
     const targetDate = this.dateKey(this.getDateForDay(dayNumber));
-    const forecastTimes = this.weatherService?.weather.value()?.time;
+    const forecastTimes = this.weatherService?.weather.data()?.time;
     const times = forecastTimes
       ?.filter((time) => this.dateKey(time) === targetDate)
       .sort((first, second) => first.getTime() - second.getTime());

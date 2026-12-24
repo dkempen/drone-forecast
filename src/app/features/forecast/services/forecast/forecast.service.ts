@@ -19,7 +19,7 @@ import { WeatherService } from '../weather/weather.service';
   providedIn: 'root',
 })
 export class ForecastService {
-  private readonly weather = inject(WeatherService).weather.value;
+  private readonly weather = inject(WeatherService).weather.data;
   private readonly timeService = inject(TimeService);
   private readonly time = this.timeService.time;
   private readonly limitService = inject(LimitService);

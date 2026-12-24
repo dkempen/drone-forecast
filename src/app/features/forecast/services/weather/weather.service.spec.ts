@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { QueryClient } from '@tanstack/angular-query';
 import { vi } from 'vitest';
 
 import { Weather, WeatherCode } from '../../models/weather';
@@ -67,6 +68,8 @@ describe('WeatherService', () => {
         },
       ],
     });
+
+    TestBed.inject(QueryClient).setQueryDefaults(['weather'], { retry: false });
 
     service = TestBed.inject(WeatherService);
     http = TestBed.inject(HttpTestingController);
@@ -177,10 +180,42 @@ describe('WeatherService', () => {
 
   it('does not request weather until a location is available', async () => {
     expect(service.hasLocation()).toBe(false);
+    expect(service.weather.data()).toBeUndefined();
+    expect(service.lastUpdated()).toBeNull();
 
     await TestBed.tick();
 
     http.expectNone('https://api.open-meteo.com/v1/forecast');
+  });
+
+  it('keeps cached weather available when a background refresh fails', async () => {
+    location.set({ latitude: 52.37, longitude: 4.9 });
+
+    await TestBed.tick();
+
+    const request = http.expectOne((candidate) => candidate.url === 'https://api.open-meteo.com/v1/forecast');
+
+    request.flush(createResponse());
+
+    await vi.waitFor(() => expect(service.weather.data()).toBeDefined());
+
+    const cachedWeather = service.weather.data();
+
+    service.refresh();
+
+    await TestBed.tick();
+
+    const refreshRequest = http.expectOne((candidate) => candidate.url === 'https://api.open-meteo.com/v1/forecast');
+
+    refreshRequest.flush('Refresh failed', {
+      status: 500,
+      statusText: 'Server Error',
+    });
+
+    await vi.waitFor(() => expect(service.weather.isError()).toBe(true));
+
+    expect(service.weather.data()).toBe(cachedWeather);
+    expect(service.lastUpdated()).toBeInstanceOf(Date);
   });
 
   it('loads weather for the selected location and refreshes on demand', async () => {
@@ -196,7 +231,7 @@ describe('WeatherService', () => {
 
     request.flush(createResponse());
 
-    await vi.waitFor(() => expect(service.weather.hasValue()).toBe(true));
+    await vi.waitFor(() => expect(service.weather.data()).toBeDefined());
 
     expect(service.hasLocation()).toBe(true);
     expect(service.lastUpdated()).toBeInstanceOf(Date);
@@ -209,6 +244,6 @@ describe('WeatherService', () => {
 
     refreshRequest.flush(createResponse());
 
-    await vi.waitFor(() => expect(service.weather.hasValue()).toBe(true));
+    await vi.waitFor(() => expect(service.weather.data()).toBeDefined());
   });
 });

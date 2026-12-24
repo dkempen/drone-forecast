@@ -31,7 +31,7 @@ describe('TimeService', () => {
           provide: WeatherService,
           useValue: {
             weather: {
-              value: computed(() => ({ timezone: weatherTimezone(), time: weatherTimes() })),
+              data: computed(() => ({ timezone: weatherTimezone(), time: weatherTimes() })),
             },
           },
         },

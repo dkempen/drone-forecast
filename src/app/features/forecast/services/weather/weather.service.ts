@@ -1,8 +1,8 @@
 // spell-checker: disable
 import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable } from '@angular/core';
-import { injectQuery, toResource } from '@tanstack/angular-query';
-import { firstValueFrom, fromEvent, of, takeUntil } from 'rxjs';
+import { injectQuery } from '@tanstack/angular-query';
+import { firstValueFrom, fromEvent, takeUntil } from 'rxjs';
 import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { Weather, WeatherCode } from '../../models/weather';
 import { LocationService } from '../location/location.service';
@@ -25,7 +25,7 @@ export class WeatherService {
 
   private readonly days = this.settings.select((x) => x.app.forecastDays);
 
-  private readonly query = injectQuery(() => {
+  public readonly weather = injectQuery(() => {
     const location = this.location();
     const forecastDays = this.days();
 
@@ -74,7 +74,7 @@ export class WeatherService {
                 models: 'best_match',
               },
             })
-            .pipe(takeUntil(signal.aborted ? of(null) : fromEvent(signal, 'abort'))),
+            .pipe(takeUntil(fromEvent(signal, 'abort'))),
         );
 
         return weatherResponseSchema.parse(response);
@@ -83,17 +83,15 @@ export class WeatherService {
     };
   });
 
-  public readonly weather = toResource(this.query);
-
   public readonly hasLocation = computed(() => this.location() !== null);
 
   public readonly lastUpdated = computed(() => {
-    const timestamp = this.query.dataUpdatedAt();
+    const timestamp = this.weather.dataUpdatedAt();
     return timestamp ? new Date(timestamp) : null;
   });
 
   public refresh(): void {
-    void this.query.refetch();
+    void this.weather.refetch();
   }
 
   private mapToWeather(forecast: WeatherResponse): Weather {

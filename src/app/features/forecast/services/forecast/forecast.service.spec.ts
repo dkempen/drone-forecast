@@ -78,7 +78,7 @@ describe('ForecastService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: WeatherService, useValue: { weather: { value: weather } } },
+        { provide: WeatherService, useValue: { weather: { data: weather } } },
         {
           provide: TimeService,
           useValue: {
