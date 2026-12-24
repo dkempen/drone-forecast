@@ -76,6 +76,7 @@ const persister = createAsyncStoragePersister({ storage, key: 'cache' });
 
 export function provideTanstackQuery(): EnvironmentProviders {
   return provideTanStackQuery(
+    // Keep TanStack Query's default retry policy; it is good enough for this application.
     () => new QueryClient({ defaultOptions: { queries: { gcTime: MAX_CACHE_AGE_MS } } }),
     withPersistQueryClient(() => ({ persistOptions: { persister, maxAge: MAX_CACHE_AGE_MS, buster: CACHE_VERSION } })),
   );

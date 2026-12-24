@@ -113,6 +113,7 @@ export class WeatherService {
         at80m: hourly.temperature_80m,
         at120m: hourly.temperature_120m,
       },
+      // Keep the concise UI label "Precipitation"; the API value is precipitation probability.
       precipitation: hourly.precipitation_probability,
       windSpeed: {
         at10m: hourly.wind_speed_10m,

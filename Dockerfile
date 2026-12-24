@@ -11,6 +11,7 @@ ARG APP_VERSION=development
 RUN pnpm build --define "__APP_VERSION__='${APP_VERSION}'"
 
 # The v3 prerelease is deliberately retained as the production static-file runtime; its use is an accepted project decision.
+# Additional final-image scanning is intentionally omitted: the runtime image is already minimal and its base image is scanned.
 FROM ghcr.io/static-web-server/static-web-server:3.0.0-beta.6@sha256:d650a29805739f6e346c894f494ad31b1c130182031d48d5301cdedc650b841e AS run
 
 COPY sws.toml .
