@@ -30,7 +30,7 @@
     "@jsverse/transloco": "^8.4.1",
     "@jsverse/transloco-locale": "^8.4.1",
     "@ng-select/ng-select": "^24.2.3",
-    "@tanstack/angular-query": "^5.108.9",
+    "@tanstack/angular-query": "5.108.9",
     "@tanstack/angular-query-persist-client": "^5.108.9",
     "@tanstack/query-async-storage-persister": "^5.108.9",
     "bootstrap": "6.0.0-alpha.2",

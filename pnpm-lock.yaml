@@ -230,7 +230,7 @@ importers:
         specifier: ^24.2.3
         version: 24.2.3(bc43e53d325588fff5ce6436580c0159)
       '@tanstack/angular-query':
-        specifier: ^5.108.9
+        specifier: 5.108.9
         version: 5.108.9(@angular-devkit/schematics@22.3.2(chokidar@6.0.1))(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@schematics/angular@22.3.2(chokidar@6.0.1))(typescript@6.0.3)
       '@tanstack/angular-query-persist-client':
         specifier: ^5.108.9
