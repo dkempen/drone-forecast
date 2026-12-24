@@ -5,6 +5,7 @@
     </label>
 
     <ng-select
+      [class.ng-select-disabled]="!setting().show"
       [labelForId]="id(type)"
       [items]="availableWeatherCodes(type)"
       [multiple]="true"

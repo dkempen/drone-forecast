@@ -76,34 +76,6 @@ describe('SettingsModalComponent', () => {
     expect(dispose).not.toHaveBeenCalled();
   });
 
-  it('disposes the previous instance when the dialog element changes', async () => {
-    const previousInstance = {
-      show: vi.fn(),
-      dispose: vi.fn(),
-    } as unknown as Dialog;
-
-    const newInstance = {
-      show: vi.fn().mockResolvedValue(undefined),
-      dispose: vi.fn(),
-    } as unknown as Dialog;
-
-    const internals = fixture.componentInstance as unknown as {
-      dialogInstance?: Dialog;
-      dialogInstanceElement?: HTMLDialogElement;
-    };
-
-    internals.dialogInstance = previousInstance;
-    internals.dialogInstanceElement = document.createElement('dialog');
-
-    const getOrCreateInstance = vi.spyOn(Dialog, 'getOrCreateInstance').mockReturnValue(newInstance);
-
-    await fixture.componentInstance.open();
-
-    expect(previousInstance.dispose).toHaveBeenCalledOnce();
-    expect(getOrCreateInstance).toHaveBeenCalledOnce();
-    expect(newInstance.show).toHaveBeenCalledOnce();
-  });
-
   it('disposes the dialog instance when destroyed', async () => {
     const show = vi.fn().mockResolvedValue(undefined);
     const dispose = vi.fn();

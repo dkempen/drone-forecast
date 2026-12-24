@@ -7,6 +7,13 @@ import { ForecastService } from '../../services/forecast/forecast.service';
 import { LocationService } from '../../services/location/location.service';
 import { LocationOnboardingComponent } from '../location-onboarding/location-onboarding.component';
 
+const CONCLUSION_ICONS: Record<Conclusion, string | null> = {
+  [Conclusion.Unknown]: null,
+  [Conclusion.Good]: 'bi-hand-thumbs-up',
+  [Conclusion.Fair]: 'bi-exclamation-triangle',
+  [Conclusion.Poor]: 'bi-x-octagon',
+};
+
 @Component({
   selector: 'app-summary-card',
   imports: [TranslocoPipe, TextMorphComponent, IconTransitionComponent, LocationOnboardingComponent],
@@ -21,16 +28,5 @@ export class SummaryCardComponent {
   protected readonly isCheckingInitialLocation = this.locationService.isCheckingInitialLocation;
   protected readonly type = Conclusion;
 
-  protected readonly icon = computed(() => {
-    switch (this.conclusion()) {
-      case Conclusion.Good:
-        return 'bi-hand-thumbs-up';
-      case Conclusion.Fair:
-        return 'bi-exclamation-triangle';
-      case Conclusion.Poor:
-        return 'bi-x-octagon';
-      default:
-        return null;
-    }
-  });
+  protected readonly icon = computed(() => CONCLUSION_ICONS[this.conclusion()]);
 }

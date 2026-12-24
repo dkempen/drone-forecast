@@ -22,6 +22,10 @@
   </div>
 </div>
 
+<p class="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
+  {{ reorderAnnouncement() }}
+</p>
+
 <div class="table-responsive">
   <table class="table table-sm table-borderless w-100">
     <caption class="visually-hidden">
@@ -141,10 +145,6 @@
     </tbody>
   </table>
 </div>
-
-<p class="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
-  {{ reorderAnnouncement() }}
-</p>
 
 <span id="forecast-reorder-instructions" class="visually-hidden">
   {{ 'settings.forecasts.reorderInstructions' | transloco }}

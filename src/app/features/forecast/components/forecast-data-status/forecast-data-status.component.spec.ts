@@ -5,15 +5,6 @@ import { vi } from 'vitest';
 import { WeatherService } from '../../services/weather/weather.service';
 import { ForecastDataStatusComponent } from './forecast-data-status.component';
 
-type ForecastDataStatusApi = {
-  now: () => number;
-  forecastAgeMinutes: () => number | null;
-  forecastAge: () => string | null;
-  unitDayShort: () => string;
-  unitHourShort: () => string;
-  unitMinuteShort: () => string;
-};
-
 describe('ForecastDataStatusComponent', () => {
   let fixture: ComponentFixture<ForecastDataStatusComponent>;
   let fetching: ReturnType<typeof signal<boolean>>;
@@ -22,10 +13,12 @@ describe('ForecastDataStatusComponent', () => {
   let lastUpdated: ReturnType<typeof signal<Date | null>>;
   let refresh: ReturnType<typeof vi.fn>;
 
-  const api = (): ForecastDataStatusApi => fixture.componentInstance as unknown as ForecastDataStatusApi;
+  const forecastAgeText = (): string =>
+    (fixture.nativeElement.querySelector('#forecast-age')?.textContent ?? '').replace(/\s+/g, ' ').trim();
 
   const setForecastAge = (minutes: number): void => {
-    lastUpdated.set(new Date(api().now() - minutes * 60_000));
+    lastUpdated.set(new Date(Date.now() - minutes * 60_000));
+    fixture.detectChanges();
   };
 
   beforeEach(async () => {
@@ -62,15 +55,20 @@ describe('ForecastDataStatusComponent', () => {
   });
 
   afterEach(() => {
+    fixture.destroy();
     vi.useRealTimers();
   });
 
-  it('updates the clock when the timer fires', () => {
-    const initialNow = api().now();
+  it('updates the displayed forecast age when the clock advances', () => {
+    setForecastAge(1);
+
+    expect(forecastAgeText()).toBe('Just updated');
 
     vi.advanceTimersByTime(60_000);
+    TestBed.tick();
+    fixture.detectChanges();
 
-    expect(api().now()).toBeGreaterThan(initialNow);
+    expect(forecastAgeText()).toBe('Updated 2m ago');
   });
 
   it('hides the refresh control when no location is available', () => {
@@ -78,6 +76,7 @@ describe('ForecastDataStatusComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('button')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#forecast-status-label')).toBeNull();
   });
 
   it('shows the live status and refresh control when a location is available', () => {
@@ -106,12 +105,12 @@ describe('ForecastDataStatusComponent', () => {
     expect(status.getAttribute('aria-live')).toBe('polite');
     expect(status.getAttribute('aria-atomic')).toBe('true');
 
-    const initialStatus = status.textContent;
+    expect(status.textContent?.trim()).toBe('Data retrieved successfully');
 
     hasError.set(true);
     fixture.detectChanges();
 
-    expect(status.textContent).not.toBe(initialStatus);
+    expect(status.textContent?.trim()).toBe('Data unavailable or retrieval failed');
   });
 
   it('refreshes the forecast when the control is clicked', () => {
@@ -132,34 +131,28 @@ describe('ForecastDataStatusComponent', () => {
     expect(button.getAttribute('aria-busy')).toBe('true');
   });
 
-  it('calculates the forecast age in whole minutes', () => {
-    setForecastAge(2);
-
-    expect(api().forecastAgeMinutes()).toBe(2);
-  });
-
-  it('returns no forecast age when no update timestamp is available', () => {
-    lastUpdated.set(null);
-
-    expect(api().forecastAgeMinutes()).toBeNull();
-    expect(api().forecastAge()).toBeNull();
-  });
-
-  it('formats the forecast age in minutes', () => {
+  it('displays the forecast age in whole minutes', () => {
     setForecastAge(25);
 
-    expect(api().forecastAge()).toBe(`25${api().unitMinuteShort()}`);
+    expect(forecastAgeText()).toBe('Updated 25m ago');
   });
 
-  it('formats the forecast age in hours', () => {
+  it('displays the forecast age in hours', () => {
     setForecastAge(125);
 
-    expect(api().forecastAge()).toBe(`2${api().unitHourShort()}`);
+    expect(forecastAgeText()).toBe('Updated 2h ago');
   });
 
-  it('formats the forecast age in days', () => {
+  it('displays the forecast age in days', () => {
     setForecastAge(2 * 24 * 60 + 125);
 
-    expect(api().forecastAge()).toBe(`2${api().unitDayShort()}`);
+    expect(forecastAgeText()).toBe('Updated 2d ago');
+  });
+
+  it('displays an unavailable message when no update timestamp exists', () => {
+    lastUpdated.set(null);
+    fixture.detectChanges();
+
+    expect(forecastAgeText()).toBe('Forecast unavailable');
   });
 });

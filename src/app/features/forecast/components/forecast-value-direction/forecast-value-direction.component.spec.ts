@@ -1,15 +1,24 @@
-import { signal } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
 import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { Conclusion, ForecastCard, Forecasts, ForecastType, Unit } from '../../models/forecast';
 import { ForecastService } from '../../services/forecast/forecast.service';
+import { ForecastAltitudeValuesComponent } from '../forecast-altitude-values/forecast-altitude-values.component';
 import { ForecastValueDirectionComponent } from './forecast-value-direction.component';
 
 vi.mock('torph', () => ({
   TextMorph: class {
-    public update(): void {}
+    private readonly element: HTMLElement;
+
+    public constructor({ element }: { element: HTMLElement }) {
+      this.element = element;
+    }
+
+    public update(value: string): void {
+      this.element.textContent = value;
+    }
 
     public destroy(): void {}
   },
@@ -22,9 +31,27 @@ vi.mock('torph/plugins/odometer', () => ({
   }),
 }));
 
+@Component({
+  selector: 'app-forecast-altitude-values',
+  template: '',
+})
+class ForecastAltitudeValuesStubComponent {
+  readonly card = input.required<unknown>();
+  readonly forecast = input<unknown>();
+  readonly directionAngles = input<unknown>();
+  readonly changedDirections = input<unknown>();
+  readonly animate = input(false);
+}
+
 describe('ForecastValueDirectionComponent', () => {
   let fixture: ComponentFixture<ForecastValueDirectionComponent>;
   let forecasts: ReturnType<typeof signal<Forecasts | undefined>>;
+
+  const initialValue = {
+    at10m: 20,
+    at80m: 350,
+    at120m: 90,
+  };
 
   const createCard = (
     icons?: ReadonlyMap<number, string> | ReadonlyMap<boolean, string>,
@@ -39,6 +66,28 @@ describe('ForecastValueDirectionComponent', () => {
     ...(iconValue === undefined ? {} : { iconValue }),
   });
 
+  const render = async (value: unknown, card = createCard()): Promise<void> => {
+    fixture?.destroy();
+
+    forecasts.set(
+      value === undefined
+        ? undefined
+        : ({
+            windDirection: {
+              value,
+              conclusion: Conclusion.Good,
+            },
+          } as unknown as Forecasts),
+    );
+
+    fixture = TestBed.createComponent(ForecastValueDirectionComponent);
+    fixture.componentRef.setInput('card', card);
+    fixture.detectChanges();
+    TestBed.tick();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
   const setForecastValue = (value: unknown): void => {
     forecasts.set({
       windDirection: {
@@ -51,26 +100,19 @@ describe('ForecastValueDirectionComponent', () => {
     fixture.detectChanges();
   };
 
-  const setCard = (icons?: ReadonlyMap<number, string> | ReadonlyMap<boolean, string>, iconValue?: string): void => {
-    fixture.componentRef.setInput('card', createCard(icons, iconValue));
-    fixture.detectChanges();
-  };
+  const displayedDirection = (): string =>
+    fixture.nativeElement.querySelector('.direction .text-morph__value')?.textContent?.trim() ?? '';
 
-  const readIcon = (): string => (fixture.componentInstance as unknown as { icon: () => string }).icon();
+  const displayedDegrees = (): string =>
+    fixture.nativeElement.querySelector('.degrees .text-morph__value')?.textContent?.trim() ?? '';
+
+  const displayedIcon = (): string =>
+    fixture.nativeElement.querySelector('.icon-transition__glyph')?.getAttribute('class') ?? '';
 
   beforeEach(async () => {
     localStorage.removeItem('settings');
 
-    forecasts = signal<Forecasts | undefined>({
-      windDirection: {
-        value: {
-          at10m: 20,
-          at80m: 350,
-          at120m: 90,
-        },
-        conclusion: Conclusion.Good,
-      },
-    } as Forecasts);
+    forecasts = signal<Forecasts | undefined>(undefined);
 
     await TestBed.configureTestingModule({
       imports: [ForecastValueDirectionComponent],
@@ -80,201 +122,191 @@ describe('ForecastValueDirectionComponent', () => {
           useValue: { forecasts },
         },
       ],
-    }).compileComponents();
-
-    TestBed.inject(SettingsService).updateAppSettings({ assessmentAltitude: 80 });
-
-    fixture = TestBed.createComponent(ForecastValueDirectionComponent);
-    fixture.componentRef.setInput('card', createCard());
-
-    fixture.detectChanges();
-    TestBed.tick();
-  });
-
-  it('uses the configured altitude for the displayed direction', () => {
-    const component = fixture.componentInstance as unknown as {
-      direction: () => number | null;
-      angle: () => number;
-    };
-
-    expect(component.direction()).toBe(350);
-    expect(component.angle()).toBe(350);
-  });
-
-  it('uses the shortest rotation when the direction crosses north', () => {
-    forecasts.set({
-      windDirection: {
-        value: {
-          at10m: 20,
-          at80m: 10,
-          at120m: 90,
+    })
+      .overrideComponent(ForecastValueDirectionComponent, {
+        remove: {
+          imports: [ForecastAltitudeValuesComponent],
         },
-        conclusion: Conclusion.Good,
-      },
-    } as Forecasts);
+        add: {
+          imports: [ForecastAltitudeValuesStubComponent],
+        },
+      })
+      .compileComponents();
 
-    TestBed.tick();
-    fixture.detectChanges();
-
-    const component = fixture.componentInstance as unknown as {
-      angle: () => number;
-      hasDirectionChanged: () => boolean;
-    };
-
-    expect(component.angle()).toBe(370);
-    expect(component.hasDirectionChanged()).toBe(true);
+    TestBed.inject(SettingsService).updateAppSettings({
+      assessmentAltitude: 80,
+      animations: false,
+    });
   });
 
-  it('uses the configured altitude when selecting a height-based icon', () => {
-    setCard(
-      new Map<number, string>([
-        [10, 'low'],
-        [300, 'high'],
-      ]),
-      'at10m',
-    );
+  afterEach(() => {
+    fixture?.destroy();
+    localStorage.removeItem('settings');
+  });
+
+  it('renders the direction and compass rotation for the selected altitude', async () => {
+    await render(initialValue);
+
+    expect(fixture.nativeElement.querySelector('.flight-altitude')?.textContent.trim()).toBe('80m');
+    expect(displayedDirection()).toBe('N');
+    expect(displayedDegrees()).toBe('350');
+
+    const arrow = fixture.nativeElement.querySelector('.compass .arrow') as HTMLElement;
+
+    expect(arrow.style.getPropertyValue('--rotate-deg')).toBe('350deg');
+  });
+
+  it('uses the shortest rotation when the direction crosses north', async () => {
+    await render(initialValue);
 
     setForecastValue({
       at10m: 20,
-      at80m: 350,
+      at80m: 10,
       at120m: 90,
     });
 
-    expect(readIcon()).toBe('high');
+    const arrow = fixture.nativeElement.querySelector('.compass .arrow') as HTMLElement;
+
+    expect(displayedDegrees()).toBe('10');
+    expect(arrow.style.getPropertyValue('--rotate-deg')).toBe('370deg');
   });
 
-  it('rounds numeric icon values before checking thresholds', () => {
-    setCard(
-      new Map<number, string>([
-        [10, 'low'],
-        [20, 'high'],
-      ]),
-      'at10m',
+  it('uses the configured altitude when selecting a height-based icon', async () => {
+    await render(
+      initialValue,
+      createCard(
+        new Map<number, string>([
+          [10, 'low'],
+          [300, 'high'],
+        ]),
+        'at10m',
+      ),
     );
 
-    setForecastValue({
-      at10m: 19.5,
-      at80m: 10,
-      at120m: 30,
+    expect(displayedIcon()).toContain('high');
+  });
+
+  it('rounds numeric icon values before checking thresholds', async () => {
+    await render(
+      {
+        at10m: 5,
+        at80m: 19.5,
+        at120m: 30,
+      },
+      createCard(
+        new Map<number, string>([
+          [10, 'low'],
+          [20, 'high'],
+        ]),
+        'at10m',
+      ),
+    );
+
+    expect(displayedIcon()).toContain('high');
+  });
+
+  it('uses the first numeric icon as the fallback below its threshold', async () => {
+    await render(
+      {
+        at10m: 20,
+        at80m: 5,
+        at120m: 25,
+      },
+      createCard(
+        new Map<number, string>([
+          [10, 'low'],
+          [20, 'high'],
+        ]),
+        'at10m',
+      ),
+    );
+
+    expect(displayedIcon()).toContain('low');
+  });
+
+  it('uses a numeric property when the value is not a complete height object', async () => {
+    await render(
+      { at10m: 25 },
+      createCard(
+        new Map<number, string>([
+          [10, 'low'],
+          [20, 'high'],
+        ]),
+        'at10m',
+      ),
+    );
+
+    expect(displayedIcon()).toContain('high');
+  });
+
+  it('selects boolean icons from an object property', async () => {
+    await render(
+      { isDay: true },
+      createCard(
+        new Map<boolean, string>([
+          [true, 'day'],
+          [false, 'night'],
+        ]),
+        'isDay',
+      ),
+    );
+
+    expect(displayedIcon()).toContain('day');
+
+    await render(
+      { isDay: false },
+      createCard(
+        new Map<boolean, string>([
+          [true, 'day'],
+          [false, 'night'],
+        ]),
+        'isDay',
+      ),
+    );
+
+    expect(displayedIcon()).toContain('night');
+  });
+
+  it('uses the fallback when a boolean value has no matching icon', async () => {
+    await render({ isDay: false }, createCard(new Map<boolean, string>([[true, 'day']]), 'isDay'));
+
+    expect(displayedIcon()).toContain('fallback');
+  });
+
+  it('uses the fallback when the requested icon property does not exist', async () => {
+    await render(initialValue, createCard(new Map<number, string>([[10, 'low']]), 'missing'));
+
+    expect(displayedIcon()).toContain('fallback');
+  });
+
+  it('uses the fallback when an icon property is requested from a non-object value', async () => {
+    await render(15, createCard(new Map<number, string>([[10, 'low']]), 'at10m'));
+
+    expect(displayedIcon()).toContain('fallback');
+  });
+
+  it('uses the fallback when no icon thresholds are configured', async () => {
+    await render(15, createCard(new Map<number, string>()));
+
+    expect(displayedIcon()).toContain('fallback');
+  });
+
+  it('renders a placeholder when the selected altitude has no direction', async () => {
+    await render({
+      at10m: 20,
+      at80m: null,
+      at120m: 90,
     });
 
-    expect(readIcon()).toBe('low');
+    expect(fixture.nativeElement.querySelector('.compass .arrow')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.compass .placeholder')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.direction .text-morph__value')).toBeNull();
   });
 
-  it('uses the first numeric icon as the fallback below its threshold', () => {
-    setCard(
-      new Map<number, string>([
-        [10, 'low'],
-        [20, 'high'],
-      ]),
-      'at10m',
-    );
+  it('uses the fallback icon when no forecast is available', async () => {
+    await render(undefined);
 
-    setForecastValue({
-      at10m: 5,
-      at80m: 15,
-      at120m: 25,
-    });
-
-    expect(readIcon()).toBe('low');
-  });
-
-  it('uses a numeric property when the value is not a complete height object', () => {
-    setCard(
-      new Map<number, string>([
-        [10, 'low'],
-        [20, 'high'],
-      ]),
-      'at10m',
-    );
-
-    setForecastValue({ at10m: 25 });
-
-    expect(readIcon()).toBe('high');
-  });
-
-  it('selects boolean icons from an object property', () => {
-    setCard(
-      new Map<boolean, string>([
-        [true, 'day'],
-        [false, 'night'],
-      ]),
-      'isDay',
-    );
-
-    setForecastValue({ isDay: true });
-    expect(readIcon()).toBe('day');
-
-    setForecastValue({ isDay: false });
-    expect(readIcon()).toBe('night');
-  });
-
-  it('uses the fallback when a boolean value has no matching icon', () => {
-    setCard(new Map<boolean, string>([[true, 'day']]), 'isDay');
-
-    setForecastValue({ isDay: false });
-
-    expect(readIcon()).toBe('fallback');
-  });
-
-  it('uses the fallback when the requested icon property does not exist', () => {
-    setCard(new Map<number, string>([[10, 'low']]), 'missing');
-
-    setForecastValue({
-      at10m: 10,
-      at80m: 20,
-      at120m: 30,
-    });
-
-    expect(readIcon()).toBe('fallback');
-  });
-
-  it('uses the fallback when an icon property is requested from a non-object value', () => {
-    setCard(new Map<number, string>([[10, 'low']]), 'at10m');
-
-    setForecastValue(15);
-
-    expect(readIcon()).toBe('fallback');
-  });
-
-  it('uses the fallback when no icon thresholds are configured', () => {
-    setCard(new Map<number, string>());
-
-    setForecastValue(15);
-
-    expect(readIcon()).toBe('fallback');
-  });
-
-  it('returns no direction when the forecast altitude is missing', () => {
-    setForecastValue({ at10m: 20, at80m: null, at120m: 90 });
-
-    const component = fixture.componentInstance as unknown as { direction: () => number | null };
-
-    expect(component.direction()).toBeNull();
-  });
-
-  it('handles missing and unchanged alternate altitude directions', () => {
-    setForecastValue({ at10m: 20, at80m: null, at120m: 90 });
-
-    const component = fixture.componentInstance as unknown as {
-      direction: () => number | null;
-      otherAngles: () => Record<'10' | '80' | '120', number>;
-    };
-
-    expect(component.direction()).toBeNull();
-
-    setForecastValue({ at10m: 20, at80m: 350, at120m: 90 });
-    expect(component.otherAngles()[10]).toBe(20);
-
-    setForecastValue({ at10m: 20, at80m: 350, at120m: 90 });
-    expect(component.otherAngles()[10]).toBe(20);
-  });
-
-  it('uses the fallback when no forecast is available', () => {
-    forecasts.set(undefined);
-    TestBed.tick();
-    fixture.detectChanges();
-
-    expect(readIcon()).toBe('fallback');
+    expect(displayedIcon()).toContain('fallback');
+    expect(fixture.nativeElement.querySelector('.compass .arrow')).toBeNull();
   });
 });

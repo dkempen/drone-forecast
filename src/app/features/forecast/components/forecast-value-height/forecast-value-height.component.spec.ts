@@ -1,48 +1,94 @@
 import { Component, input, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 
-import { TextMorphComponent } from '../../../../shared/components/text-morph/text-morph.component';
 import { SettingsService } from '../../../settings/services/settings/settings.service';
-import { AltitudeValues, Conclusion, Forecasts, ForecastType, Unit } from '../../models/forecast';
+import { Conclusion, ForecastCard, Forecasts, ForecastType, Unit } from '../../models/forecast';
 import { ForecastService } from '../../services/forecast/forecast.service';
 import { ForecastAltitudeValuesComponent } from '../forecast-altitude-values/forecast-altitude-values.component';
 import { ForecastValueHeightComponent } from './forecast-value-height.component';
 
-@Component({
-  selector: 'app-text-morph',
-  template: '',
-})
-class TextMorphStubComponent {
-  readonly value = input.required<string | number>();
-  readonly suffix = input('');
-}
+vi.mock('torph', () => ({
+  TextMorph: class {
+    private readonly element: HTMLElement;
+
+    public constructor({ element }: { element: HTMLElement }) {
+      this.element = element;
+    }
+
+    public update(value: string): void {
+      this.element.textContent = value;
+    }
+
+    public destroy(): void {}
+  },
+}));
+
+vi.mock('torph/plugins/odometer', () => ({
+  odometer: () => ({
+    name: 'odometer',
+    runs: undefined,
+  }),
+}));
 
 @Component({
   selector: 'app-forecast-altitude-values',
   template: '',
 })
 class ForecastAltitudeValuesStubComponent {
-  readonly card = input.required();
-  readonly forecast = input.required();
+  readonly card = input.required<unknown>();
+  readonly forecast = input<unknown>();
 }
 
 describe('ForecastValueHeightComponent', () => {
   let fixture: ComponentFixture<ForecastValueHeightComponent>;
   let forecasts: ReturnType<typeof signal<Forecasts | undefined>>;
 
+  const createCard = (
+    type: ForecastType,
+    property: ForecastCard['property'],
+    icon: string,
+    unit: Unit,
+    icons: ReadonlyMap<number, string>,
+  ): ForecastCard => ({
+    component: ForecastValueHeightComponent,
+    type,
+    icon,
+    icons,
+    iconValue: 'assessmentAltitude',
+    unit,
+    property,
+  });
+
+  const render = async (value: object, card: ForecastCard): Promise<void> => {
+    forecasts.set({
+      [card.property]: {
+        value,
+        conclusion: Conclusion.Good,
+      },
+    } as unknown as Forecasts);
+
+    fixture = TestBed.createComponent(ForecastValueHeightComponent);
+    fixture.componentRef.setInput('card', card);
+    fixture.detectChanges();
+    TestBed.tick();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
+  const displayedValue = (): string =>
+    fixture.nativeElement.querySelector('.text-morph__value')?.textContent?.trim() ?? '';
+
+  const displayedSuffix = (): string =>
+    fixture.nativeElement.querySelector('.text-morph__suffix')?.textContent?.trim() ?? '';
+
+  const displayedIcon = (): string =>
+    fixture.nativeElement.querySelector('.icon-transition__glyph')?.getAttribute('class') ?? '';
+
   beforeEach(async () => {
     localStorage.removeItem('settings');
 
-    forecasts = signal<Forecasts | undefined>({
-      windSpeed: {
-        value: {
-          at10m: 5,
-          at80m: 19.6,
-          at120m: 30,
-        },
-        conclusion: Conclusion.Good,
-      },
-    } as Forecasts);
+    forecasts = signal<Forecasts | undefined>(undefined);
 
     await TestBed.configureTestingModule({
       imports: [ForecastValueHeightComponent],
@@ -55,88 +101,97 @@ describe('ForecastValueHeightComponent', () => {
     })
       .overrideComponent(ForecastValueHeightComponent, {
         remove: {
-          imports: [TextMorphComponent, ForecastAltitudeValuesComponent],
+          imports: [ForecastAltitudeValuesComponent],
         },
         add: {
-          imports: [TextMorphStubComponent, ForecastAltitudeValuesStubComponent],
+          imports: [ForecastAltitudeValuesStubComponent],
         },
       })
       .compileComponents();
 
-    TestBed.inject(SettingsService).updateAppSettings({ assessmentAltitude: 80 });
-
-    fixture = TestBed.createComponent(ForecastValueHeightComponent);
-
-    fixture.componentRef.setInput('card', {
-      component: ForecastValueHeightComponent,
-      type: ForecastType.WindSpeed,
-      icon: 'bi-wind',
-      icons: new Map<number, string>([
-        [0, 'bi-wind'],
-        [20, 'bi-wind-strong'],
-      ]),
-      iconValue: 'assessmentAltitude',
-      unit: Unit.KilometersPerHour,
-      property: 'windSpeed',
+    TestBed.inject(SettingsService).updateAppSettings({
+      assessmentAltitude: 80,
+      animations: false,
     });
-
-    fixture.detectChanges();
   });
 
-  it('uses the selected assessment altitude when choosing the icon', () => {
-    const component = fixture.componentInstance as unknown as {
-      icon: () => string;
-      forecast: () => { value: AltitudeValues } | null;
-    };
-
-    expect(component.forecast()?.value).toEqual({
-      at10m: 5,
-      at80m: 19.6,
-      at120m: 30,
-    });
-    expect(component.icon()).toBe('bi-wind-strong');
+  afterEach(() => {
+    fixture?.destroy();
+    localStorage.removeItem('settings');
   });
 
-  it('uses and labels the actual 2m temperature measurement at the 10m assessment option', () => {
-    forecasts.set({
-      temperature: {
-        value: {
-          at2m: 8,
-          at80m: 18,
-          at120m: 21,
-        },
-        conclusion: Conclusion.Good,
+  it('renders the selected assessment altitude, rounded value and matching icon', async () => {
+    await render(
+      {
+        at10m: 5,
+        at80m: 19.6,
+        at120m: 30,
       },
-    } as Forecasts);
+      createCard(
+        ForecastType.WindSpeed,
+        'windSpeed',
+        'bi-wind',
+        Unit.KilometersPerHour,
+        new Map<number, string>([
+          [0, 'bi-wind'],
+          [20, 'bi-wind-strong'],
+        ]),
+      ),
+    );
 
+    expect(fixture.nativeElement.querySelector('.flight-altitude')?.textContent.trim()).toBe('80m');
+    expect(displayedValue()).toBe('20');
+    expect(displayedSuffix()).toBe('km/h');
+    expect(displayedIcon()).toContain('bi-wind-strong');
+  });
+
+  it('uses the actual 2m temperature measurement for the 10m assessment option', async () => {
     TestBed.inject(SettingsService).updateAppSettings({ assessmentAltitude: 10 });
 
-    fixture.componentRef.setInput('card', {
-      component: ForecastValueHeightComponent,
-      type: ForecastType.Temperature,
-      icon: 'bi-thermometer-half',
-      icons: new Map<number, string>([
-        [0, 'bi-thermometer-snow'],
-        [5, 'bi-thermometer-half'],
-      ]),
-      iconValue: 'assessmentAltitude',
-      unit: Unit.DegreesCelsius,
-      property: 'temperature',
-    });
+    await render(
+      {
+        at2m: 8,
+        at80m: 18,
+        at120m: 21,
+      },
+      createCard(
+        ForecastType.Temperature,
+        'temperature',
+        'bi-thermometer-half',
+        Unit.DegreesCelsius,
+        new Map<number, string>([
+          [0, 'bi-thermometer-snow'],
+          [5, 'bi-thermometer-half'],
+        ]),
+      ),
+    );
 
-    fixture.detectChanges();
+    expect(displayedValue()).toBe('8');
+    expect(displayedSuffix()).toBe('°C');
+    expect(fixture.nativeElement.querySelector('.flight-altitude')).toBeNull();
+    expect(displayedIcon()).toContain('bi-thermometer-half');
+  });
 
-    const component = fixture.componentInstance as unknown as {
-      forecast: () => { value: AltitudeValues } | null;
-      getAltitudeValue: (value: AltitudeValues, altitude: 10) => number | null;
-      getAssessmentAltitudeLabel: () => string;
-      icon: () => string;
-    };
+  it('displays an unavailable message when the selected altitude has no measurement', async () => {
+    await render(
+      {
+        at10m: 5,
+        at80m: null,
+        at120m: 30,
+      },
+      createCard(
+        ForecastType.WindSpeed,
+        'windSpeed',
+        'bi-wind',
+        Unit.KilometersPerHour,
+        new Map<number, string>([
+          [0, 'bi-wind'],
+          [20, 'bi-wind-strong'],
+        ]),
+      ),
+    );
 
-    const value = component.forecast()?.value;
-
-    expect(value && component.getAltitudeValue(value, 10)).toBe(8);
-    expect(component.icon()).toBe('bi-thermometer-half');
-    expect(component.getAssessmentAltitudeLabel()).toBe('2m');
+    expect(fixture.nativeElement.querySelector('.text-morph__value')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Not available');
   });
 });

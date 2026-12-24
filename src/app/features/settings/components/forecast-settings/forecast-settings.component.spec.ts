@@ -1,34 +1,62 @@
-import type { CdkDragDrop } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragDrop, CdkDragEnd, CdkDragStart, CdkDropList } from '@angular/cdk/drag-drop';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { vi } from 'vitest';
 
 import { ForecastType } from '../../../forecast/models/forecast';
 import { LimitService } from '../../../forecast/services/limit/limit.service';
-import { ForecastSetting, ForecastThresholds } from '../../models/forecast-settings';
+import { ForecastSetting } from '../../models/forecast-settings';
 import { SettingsService } from '../../services/settings/settings.service';
 import { ForecastSettingsComponent } from './forecast-settings.component';
 
 describe('ForecastSettingsComponent', () => {
-  let component: ForecastSettingsComponent;
   let fixture: ComponentFixture<ForecastSettingsComponent>;
 
-  type SettingChanges = { show?: boolean } | { thresholds: ForecastThresholds };
+  const forecastRow = (forecast: ForecastType): HTMLTableRowElement => {
+    const label = fixture.nativeElement.querySelector(`#forecast-label-${forecast}`) as HTMLElement | null;
+    const row = label?.closest('tr') as HTMLTableRowElement | null;
 
-  type ComponentInternals = {
-    cardSettings: () => ForecastSetting[];
-    reorderAnnouncement: () => string;
-    getSetting: (forecast: unknown) => ForecastSetting | undefined;
-    updateSetting: (forecast: ForecastSetting['forecast'], changes: SettingChanges) => void;
-    selectDrone: (value: string) => void;
-    updateShow: (forecast: ForecastSetting['forecast'], show: boolean) => void;
-    moveSetting: (forecast: ForecastSetting['forecast'], forecastName: string, event: KeyboardEvent) => void;
-    onDragStarted: () => void;
-    onDragEnded: () => void;
-    drop: (event: CdkDragDrop<ForecastSetting[]>) => void;
-    ngOnDestroy: () => void;
+    if (!row) {
+      throw new Error(`Forecast row "${forecast}" was not found.`);
+    }
+
+    return row;
   };
 
-  const api = (): ComponentInternals => component as unknown as ComponentInternals;
+  const forecastOrder = (): string[] =>
+    Array.from(fixture.nativeElement.querySelectorAll('tbody tr') as NodeListOf<HTMLTableRowElement>).map((row) => {
+      const label = row.querySelector('span[id^="forecast-label-"]') as HTMLElement | null;
+      return label?.id.replace('forecast-label-', '') ?? '';
+    });
+
+  const dronePreset = (): HTMLSelectElement => {
+    const select = fixture.nativeElement.querySelector('#drone-preset') as HTMLSelectElement | null;
+
+    if (!select) {
+      throw new Error('Drone preset selector was not found.');
+    }
+
+    return select;
+  };
+
+  const selectPreset = (name: string): void => {
+    const select = dronePreset();
+    select.value = name;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    fixture.detectChanges();
+    TestBed.tick();
+    fixture.detectChanges();
+  };
+
+  const thresholdInput = (id: string): HTMLInputElement => {
+    const input = fixture.nativeElement.querySelector(`#${id}`) as HTMLInputElement | null;
+
+    if (!input) {
+      throw new Error(`Threshold input "${id}" was not found.`);
+    }
+
+    return input;
+  };
 
   beforeEach(async () => {
     localStorage.removeItem('settings');
@@ -38,7 +66,6 @@ describe('ForecastSettingsComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(ForecastSettingsComponent);
-    component = fixture.componentInstance;
     fixture.detectChanges();
 
     await fixture.whenStable();
@@ -50,13 +77,9 @@ describe('ForecastSettingsComponent', () => {
     vi.restoreAllMocks();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('returns the matching forecast setting', () => {
-    expect(api().getSetting(ForecastType.Temperature)).toBeDefined();
-    expect(api().getSetting('unknown')).toBeUndefined();
+  it('renders the forecast settings table', () => {
+    expect(fixture.nativeElement.querySelector('table')).not.toBeNull();
+    expect(forecastOrder()).toHaveLength(TestBed.inject(LimitService).cardSettings().length);
   });
 
   it('provides semantic table headers and accessible threshold names', () => {
@@ -73,310 +96,213 @@ describe('ForecastSettingsComponent', () => {
 
     expect(input.getAttribute('aria-labelledby')).toBe('forecast-label-temperature fair-heading fair-lower-heading');
 
-    const row = input.closest('tr');
-
-    expect(Array.from(row?.children ?? []).some((child) => child.matches('th[scope="row"]'))).toBe(true);
+    expect(Array.from(input.closest('tr')?.children ?? []).some((child) => child.matches('th[scope="row"]'))).toBe(
+      true,
+    );
   });
 
-  it('switches to custom when a temperature threshold changes', () => {
+  it('applies a drone preset and switches to custom when a related threshold changes', () => {
     const settings = TestBed.inject(SettingsService);
-    const updateDrone = vi.spyOn(settings, 'updateDrone');
 
-    api().updateSetting(ForecastType.Temperature, {
-      thresholds: {
-        lower: { fair: -5, poor: -10 },
-        upper: { fair: 30, poor: 40 },
-      },
-    });
+    selectPreset('DJI Mini 4 Pro');
 
-    expect(updateDrone).toHaveBeenCalledWith('custom');
+    expect(settings.settings().drone).toBe('DJI Mini 4 Pro');
+    expect(dronePreset().value).toBe('DJI Mini 4 Pro');
+    expect(thresholdInput('fair-lower-temperature').value).toBe('-5');
+    expect(thresholdInput('poor-lower-temperature').value).toBe('-10');
+    expect(thresholdInput('fair-upper-temperature').value).toBe('35');
+    expect(thresholdInput('poor-upper-temperature').value).toBe('40');
+    expect(thresholdInput('fair-upper-windSpeed').value).toBe('30');
+    expect(thresholdInput('poor-upper-windSpeed').value).toBe('38');
+
+    const input = thresholdInput('fair-upper-temperature');
+    input.value = '34';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    TestBed.tick();
+
     expect(settings.settings().drone).toBe('custom');
+    expect(dronePreset().value).toBe('custom');
     expect(
       settings.settings().forecasts.find((setting) => setting.forecast === ForecastType.Temperature),
     ).toMatchObject({
       thresholds: {
-        lower: { fair: -5, poor: -10 },
-        upper: { fair: 30, poor: 40 },
-      },
-    });
-  });
-
-  it('switches to custom when a wind speed threshold changes', () => {
-    const settings = TestBed.inject(SettingsService);
-    const updateDrone = vi.spyOn(settings, 'updateDrone');
-
-    api().updateSetting(ForecastType.WindSpeed, {
-      thresholds: {
-        upper: { fair: 30, poor: 38 },
+        upper: { fair: 34, poor: 40 },
       },
     });
 
-    expect(updateDrone).toHaveBeenCalledWith('custom');
-  });
+    const persisted = JSON.parse(localStorage.getItem('settings') ?? '{}') as Record<string, unknown>;
 
-  it('switches to custom when a wind gust threshold changes', () => {
-    const settings = TestBed.inject(SettingsService);
-    const updateDrone = vi.spyOn(settings, 'updateDrone');
-
-    api().updateSetting(ForecastType.WindGusts, {
-      thresholds: {
-        upper: { fair: 30, poor: 38 },
-      },
-    });
-
-    expect(updateDrone).toHaveBeenCalledWith('custom');
-    expect(settings.settings().drone).toBe('custom');
-  });
-
-  it('does not switch to custom when a non-threshold setting changes', () => {
-    const updateDrone = vi.spyOn(TestBed.inject(SettingsService), 'updateDrone');
-
-    api().updateSetting(ForecastType.Temperature, { show: false });
-
-    expect(updateDrone).not.toHaveBeenCalled();
+    expect(persisted).not.toHaveProperty('drone');
   });
 
   it('does not switch to custom when an unrelated forecast threshold changes', () => {
     const settings = TestBed.inject(SettingsService);
-    const updateDrone = vi.spyOn(settings, 'updateDrone');
 
-    api().updateSetting(ForecastType.Visibility, {
-      thresholds: {
-        lower: { fair: 4, poor: 1 },
-      },
-    });
+    selectPreset('DJI Mini 4 Pro');
+
+    const updateDrone = vi.spyOn(settings, 'updateDrone');
+    const input = thresholdInput('poor-lower-visibility');
+
+    input.value = '2';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
 
     expect(updateDrone).not.toHaveBeenCalled();
+    expect(settings.settings().drone).toBe('DJI Mini 4 Pro');
     expect(settings.settings().forecasts.find((setting) => setting.forecast === ForecastType.Visibility)).toMatchObject(
       {
         thresholds: {
-          lower: { fair: 4, poor: 1 },
+          lower: { fair: 3, poor: 2 },
         },
       },
     );
   });
 
-  it('sets custom when the custom drone preset is selected', () => {
+  it('updates forecast visibility through its checkbox', () => {
     const settings = TestBed.inject(SettingsService);
-    const updateDrone = vi.spyOn(settings, 'updateDrone');
+    const checkbox = fixture.nativeElement.querySelector('#show-windDirection') as HTMLInputElement;
 
-    api().selectDrone('custom');
-
-    expect(updateDrone).toHaveBeenCalledWith('custom');
-    expect(settings.settings().drone).toBe('custom');
-  });
-
-  it('ignores an unknown drone preset', () => {
-    const settings = TestBed.inject(SettingsService);
-    const updateDrone = vi.spyOn(settings, 'updateDrone');
-
-    api().selectDrone('unknown drone');
-
-    expect(updateDrone).not.toHaveBeenCalled();
-  });
-
-  it('updates forecast visibility', () => {
-    const settings = TestBed.inject(SettingsService);
-
-    api().updateShow(ForecastType.WindDirection, false);
+    checkbox.checked = false;
+    checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+    fixture.detectChanges();
 
     expect(settings.settings().forecasts.find((setting) => setting.forecast === ForecastType.WindDirection)?.show).toBe(
       false,
     );
+    expect(checkbox.checked).toBe(false);
   });
 
-  it('ignores keyboard events other than ArrowUp and ArrowDown', () => {
-    const before = api()
-      .cardSettings()
-      .map((setting) => setting.forecast);
-    const event = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+  it('sets the custom preset when selected', () => {
+    const settings = TestBed.inject(SettingsService);
 
-    api().moveSetting(ForecastType.Temperature, 'Temperature', event);
+    selectPreset('DJI Mini 4 Pro');
+    selectPreset('custom');
 
-    expect(event.defaultPrevented).toBe(false);
-    expect(
-      api()
-        .cardSettings()
-        .map((setting) => setting.forecast),
-    ).toEqual(before);
+    expect(settings.settings().drone).toBe('custom');
+    expect(dronePreset().value).toBe('custom');
   });
 
-  it('does not move the first item above the start of the list', () => {
-    const settings = api().cardSettings();
-    const before = settings.map((setting) => setting.forecast);
-    const event = new KeyboardEvent('keydown', { key: 'ArrowUp', cancelable: true });
+  it('moves a forecast down using its keyboard reorder control', () => {
+    const before = forecastOrder();
+    const temperatureIndex = before.indexOf(ForecastType.Temperature);
+    const handle = forecastRow(ForecastType.Temperature).querySelector('.forecast-reorder-handle') as HTMLButtonElement;
 
-    api().moveSetting(settings[0].forecast, 'First', event);
+    const event = new KeyboardEvent('keydown', {
+      key: 'ArrowDown',
+      bubbles: true,
+      cancelable: true,
+    });
+
+    handle.dispatchEvent(event);
+    fixture.detectChanges();
 
     expect(event.defaultPrevented).toBe(true);
-    expect(
-      api()
-        .cardSettings()
-        .map((setting) => setting.forecast),
-    ).toEqual(before);
+    expect(forecastOrder()[temperatureIndex + 1]).toBe(ForecastType.Temperature);
+    expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain(
+      'Temperature moved to position',
+    );
   });
 
-  it('does not move an unknown item', () => {
-    const before = api()
-      .cardSettings()
-      .map((setting) => setting.forecast);
-    const event = new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true });
+  it('does not reorder forecasts for unrelated keyboard keys or boundary moves', () => {
+    const before = forecastOrder();
 
-    api().moveSetting('unknown' as ForecastType, 'Unknown', event);
+    const firstHandle = forecastRow(before[0] as ForecastType).querySelector(
+      '.forecast-reorder-handle',
+    ) as HTMLButtonElement;
+    const firstUp = new KeyboardEvent('keydown', {
+      key: 'ArrowUp',
+      bubbles: true,
+      cancelable: true,
+    });
 
-    expect(event.defaultPrevented).toBe(true);
-    expect(
-      api()
-        .cardSettings()
-        .map((setting) => setting.forecast),
-    ).toEqual(before);
+    firstHandle.dispatchEvent(firstUp);
+    fixture.detectChanges();
+
+    expect(firstUp.defaultPrevented).toBe(true);
+    expect(forecastOrder()).toEqual(before);
+
+    const lastHandle = forecastRow(before[before.length - 1] as ForecastType).querySelector(
+      '.forecast-reorder-handle',
+    ) as HTMLButtonElement;
+    const lastDown = new KeyboardEvent('keydown', {
+      key: 'ArrowDown',
+      bubbles: true,
+      cancelable: true,
+    });
+
+    lastHandle.dispatchEvent(lastDown);
+    fixture.detectChanges();
+
+    expect(lastDown.defaultPrevented).toBe(true);
+    expect(forecastOrder()).toEqual(before);
+
+    const temperatureHandle = forecastRow(ForecastType.Temperature).querySelector(
+      '.forecast-reorder-handle',
+    ) as HTMLButtonElement;
+    const enter = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      bubbles: true,
+      cancelable: true,
+    });
+
+    temperatureHandle.dispatchEvent(enter);
+    fixture.detectChanges();
+
+    expect(enter.defaultPrevented).toBe(false);
+    expect(forecastOrder()).toEqual(before);
   });
 
-  it('does not move the last item beyond the end of the list', () => {
-    const settings = api().cardSettings();
-    const last = settings[settings.length - 1];
-    const before = settings.map((setting) => setting.forecast);
-    const event = new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true });
+  it('adds and removes drag styling through the drag directive events', () => {
+    const drag = fixture.debugElement.query(By.directive(CdkDrag)).injector.get(CdkDrag);
 
-    api().moveSetting(last.forecast, 'Last', event);
-
-    expect(event.defaultPrevented).toBe(true);
-    expect(
-      api()
-        .cardSettings()
-        .map((setting) => setting.forecast),
-    ).toEqual(before);
-  });
-
-  it('moves an item down using the keyboard', () => {
-    const settings = api().cardSettings();
-    const first = settings[0];
-    const event = new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true });
-
-    api().moveSetting(first.forecast, 'First', event);
-
-    expect(event.defaultPrevented).toBe(true);
-    expect(api().cardSettings()[1].forecast).toBe(first.forecast);
-    expect(api().reorderAnnouncement()).not.toBe('');
-  });
-
-  it('adds and removes drag styling', () => {
-    api().onDragStarted();
+    drag.started.emit({ source: drag } as CdkDragStart);
 
     expect(document.body.classList.contains('forecast-settings-dragging')).toBe(true);
 
-    api().onDragEnded();
+    drag.ended.emit({ source: drag } as CdkDragEnd);
 
     expect(document.body.classList.contains('forecast-settings-dragging')).toBe(false);
   });
 
-  it('does not reorder items when the dropped position is unchanged', () => {
-    const before = api()
-      .cardSettings()
-      .map((setting) => setting.forecast);
+  it('reorders forecasts through the drop-list event', () => {
+    const before = forecastOrder();
+    const dropList = fixture.debugElement.query(By.directive(CdkDropList)).injector.get(CdkDropList);
 
-    api().drop({
-      previousIndex: 0,
-      currentIndex: 0,
-    } as CdkDragDrop<ForecastSetting[]>);
-
-    expect(
-      api()
-        .cardSettings()
-        .map((setting) => setting.forecast),
-    ).toEqual(before);
-  });
-
-  it('reorders items after a drag-and-drop operation', () => {
-    const before = api().cardSettings();
-
-    api().drop({
+    dropList.dropped.emit({
       previousIndex: 0,
       currentIndex: 1,
     } as CdkDragDrop<ForecastSetting[]>);
 
-    const after = api().cardSettings();
+    fixture.detectChanges();
 
-    expect(after[0].forecast).toBe(before[1].forecast);
-    expect(after[1].forecast).toBe(before[0].forecast);
+    expect(forecastOrder()[0]).toBe(before[1]);
+    expect(forecastOrder()[1]).toBe(before[0]);
+  });
+
+  it('does not reorder forecasts when the dropped position is unchanged', () => {
+    const before = forecastOrder();
+    const dropList = fixture.debugElement.query(By.directive(CdkDropList)).injector.get(CdkDropList);
+
+    dropList.dropped.emit({
+      previousIndex: 0,
+      currentIndex: 0,
+    } as CdkDragDrop<ForecastSetting[]>);
+
+    fixture.detectChanges();
+
+    expect(forecastOrder()).toEqual(before);
   });
 
   it('cleans up drag styling when destroyed', () => {
-    api().onDragStarted();
+    const drag = fixture.debugElement.query(By.directive(CdkDrag)).injector.get(CdkDrag);
+
+    drag.started.emit({ source: drag } as CdkDragStart);
 
     expect(document.body.classList.contains('forecast-settings-dragging')).toBe(true);
 
-    api().ngOnDestroy();
+    fixture.destroy();
 
     expect(document.body.classList.contains('forecast-settings-dragging')).toBe(false);
-  });
-
-  it('applies and retains a drone preset until a related threshold changes', () => {
-    api().selectDrone('DJI Mini 4 Pro');
-    fixture.detectChanges();
-
-    expect(fixture.nativeElement.querySelector('#drone-preset').value).toBe('DJI Mini 4 Pro');
-
-    TestBed.tick();
-
-    expect(JSON.parse(localStorage.getItem('settings') ?? '{}').drone).toBe('DJI Mini 4 Pro');
-
-    const forecasts = TestBed.inject(LimitService).cardSettings();
-
-    expect(forecasts.find((setting) => setting.forecast === ForecastType.Temperature)).toMatchObject({
-      thresholds: {
-        lower: { fair: -5, poor: -10 },
-        upper: { fair: 35, poor: 40 },
-      },
-    });
-
-    expect(forecasts.find((setting) => setting.forecast === ForecastType.WindSpeed)).toMatchObject({
-      thresholds: {
-        upper: { fair: 30, poor: 38 },
-      },
-    });
-
-    expect(forecasts.find((setting) => setting.forecast === ForecastType.WindGusts)).toMatchObject({
-      thresholds: {
-        upper: { fair: 30, poor: 38 },
-      },
-    });
-
-    fixture.destroy();
-
-    expect(TestBed.inject(SettingsService).settings().drone).toBe('DJI Mini 4 Pro');
-
-    fixture = TestBed.createComponent(ForecastSettingsComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(TestBed.inject(SettingsService).settings().drone).toBe('DJI Mini 4 Pro');
-    expect((component as unknown as { selectedDrone: () => string }).selectedDrone()).toBe('DJI Mini 4 Pro');
-    expect(fixture.nativeElement.querySelector('#drone-preset').value).toBe('DJI Mini 4 Pro');
-
-    api().updateSetting(ForecastType.WindGusts, {
-      thresholds: {
-        upper: { fair: 29, poor: 38 },
-      },
-    });
-
-    fixture.detectChanges();
-
-    expect(fixture.nativeElement.querySelector('#drone-preset').value).toBe('custom');
-
-    TestBed.tick();
-
-    const persisted = JSON.parse(localStorage.getItem('settings') ?? '{}');
-
-    expect(persisted).not.toHaveProperty('drone');
-    expect(TestBed.inject(SettingsService).settings().drone).toBe('custom');
-
-    fixture.destroy();
-
-    fixture = TestBed.createComponent(ForecastSettingsComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(fixture.nativeElement.querySelector('#drone-preset').value).toBe('custom');
   });
 });

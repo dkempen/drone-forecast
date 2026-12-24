@@ -1,20 +1,10 @@
-import { computed, signal, type Signal, type WritableSignal } from '@angular/core';
+import { computed, signal, type WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { setInput } from '../../../../shared/util/test/test.util';
-import { AssessmentAltitude } from '../../../settings/models/app-settings';
 import { Settings } from '../../../settings/models/settings';
 import { SettingsService } from '../../../settings/services/settings/settings.service';
-import {
-  AltitudeValues,
-  Conclusion,
-  Forecast,
-  ForecastCard,
-  ForecastType,
-  Height,
-  Temperature,
-  Unit,
-} from '../../models/forecast';
+import { Conclusion, Forecast, ForecastCard, ForecastType, Height, Temperature, Unit } from '../../models/forecast';
 import { LimitService } from '../../services/limit/limit.service';
 import { ForecastAltitudeValuesComponent } from './forecast-altitude-values.component';
 
@@ -48,17 +38,15 @@ describe('ForecastAltitudeValuesComponent', () => {
     value: { at2m: 8, at80m: 15, at120m: 13 },
   };
 
-  type ComponentInternals = {
-    altitudes: Signal<AssessmentAltitude[]>;
-    visible: Signal<boolean>;
-    forecast: () => Forecast<AltitudeValues> | null;
-    getAltitudeLabel: (altitude: AssessmentAltitude) => string;
-    getAltitudeValue: (altitude: AssessmentAltitude) => number | null;
-    getAltitudeConclusion: (altitude: AssessmentAltitude) => Conclusion;
-    round: (value: number) => number;
-  };
+  const labels = (): string[] =>
+    Array.from(fixture.nativeElement.querySelectorAll('.altitude-value__label') as NodeListOf<HTMLElement>).map(
+      (element) => element.textContent?.trim() ?? '',
+    );
 
-  const internals = (): ComponentInternals => fixture.componentInstance as unknown as ComponentInternals;
+  const readings = (): string[] =>
+    Array.from(
+      fixture.nativeElement.querySelectorAll('.altitude-value__reading .text-morph__value') as NodeListOf<HTMLElement>,
+    ).map((element) => element.textContent?.trim() ?? '');
 
   beforeEach(async () => {
     settingsState = signal({
@@ -92,6 +80,7 @@ describe('ForecastAltitudeValuesComponent', () => {
 
     setInput(fixture, 'card', card);
     setInput(fixture, 'forecast', null);
+    fixture.detectChanges();
   });
 
   it('renders the other altitude values', async () => {
@@ -100,14 +89,11 @@ describe('ForecastAltitudeValuesComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const labels = Array.from(
-      fixture.nativeElement.querySelectorAll('.altitude-value__label') as NodeListOf<HTMLElement>,
-    ).map((element) => element.textContent);
-
-    expect(labels).toEqual(['80m', '120m']);
+    expect(labels()).toEqual(['80m', '120m']);
+    expect(readings()).toEqual(['18', '21']);
   });
 
-  it('displays the actual 2m temperature measurement label', () => {
+  it('displays the actual 2m temperature measurement label', async () => {
     setInput(fixture, 'card', temperatureCard);
     settingsState.update((settings) => ({
       ...settings,
@@ -116,85 +102,104 @@ describe('ForecastAltitudeValuesComponent', () => {
     setInput(fixture, 'forecast', temperatureForecast);
 
     fixture.detectChanges();
+    await fixture.whenStable();
 
-    const labels = Array.from(
-      fixture.nativeElement.querySelectorAll('.altitude-value__label') as NodeListOf<HTMLElement>,
-    ).map((element) => element.textContent);
-
-    expect(labels).toEqual(['2m', '120m']);
-    expect(internals().getAltitudeValue(10)).toBe(8);
-    expect(internals().getAltitudeConclusion(10)).toBe(Conclusion.Fair);
+    expect(labels()).toEqual(['2m', '120m']);
+    expect(readings()).toEqual(['8', '13']);
     expect(conclusionFor).toHaveBeenCalledWith('temperature', temperatureForecast.value, 10);
   });
 
-  it('keeps the 10m label for non-temperature forecasts', () => {
-    expect(internals().getAltitudeLabel(10)).toBe('10m');
-    expect(internals().getAltitudeLabel(80)).toBe('80m');
-    expect(internals().getAltitudeLabel(120)).toBe('120m');
+  it('keeps the 10m label for non-temperature forecasts', async () => {
+    settingsState.update((settings) => ({
+      ...settings,
+      app: { ...settings.app, assessmentAltitude: 80 },
+    }));
+    setInput(fixture, 'forecast', forecast);
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(labels()).toEqual(['10m', '120m']);
   });
 
-  it('excludes the selected assessment altitude', () => {
-    expect(internals().altitudes()).toEqual([80, 120]);
+  it('excludes the selected assessment altitude', async () => {
+    setInput(fixture, 'forecast', forecast);
+    fixture.detectChanges();
+
+    expect(labels()).toEqual(['80m', '120m']);
 
     settingsState.update((settings) => ({
       ...settings,
       app: { ...settings.app, assessmentAltitude: 80 },
     }));
+    fixture.detectChanges();
 
-    expect(internals().altitudes()).toEqual([10, 120]);
+    expect(labels()).toEqual(['10m', '120m']);
   });
 
   it('is visible only when a forecast exists and other altitude values are enabled', () => {
-    expect(internals().visible()).toBe(false);
+    expect(fixture.nativeElement.querySelector('.altitude-values')).toBeNull();
 
     setInput(fixture, 'forecast', forecast);
-    expect(internals().visible()).toBe(true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.altitude-values')).not.toBeNull();
 
     settingsState.update((settings) => ({
       ...settings,
       app: { ...settings.app, showOtherAltitudeValues: false },
     }));
+    fixture.detectChanges();
 
-    expect(internals().visible()).toBe(false);
+    expect(fixture.nativeElement.querySelector('.altitude-values')).toBeNull();
 
     settingsState.update((settings) => ({
       ...settings,
       app: { ...settings.app, showOtherAltitudeValues: true },
     }));
+    fixture.detectChanges();
 
-    expect(internals().visible()).toBe(true);
+    expect(fixture.nativeElement.querySelector('.altitude-values')).not.toBeNull();
 
     setInput(fixture, 'forecast', null);
+    fixture.detectChanges();
 
-    expect(internals().visible()).toBe(false);
+    expect(fixture.nativeElement.querySelector('.altitude-values')).toBeNull();
   });
 
-  it('returns altitude values from the forecast', () => {
+  it('displays the conclusion colour for each altitude', () => {
     setInput(fixture, 'forecast', forecast);
+    fixture.detectChanges();
 
-    expect(internals().getAltitudeValue(10)).toBe(12);
-    expect(internals().getAltitudeValue(80)).toBe(18);
-    expect(internals().getAltitudeValue(120)).toBe(21);
-  });
+    const values = fixture.nativeElement.querySelectorAll('.altitude-value');
 
-  it('returns null altitude values when no forecast is available', () => {
-    expect(internals().getAltitudeValue(80)).toBeNull();
-  });
-
-  it('returns the forecast conclusion for the requested altitude', () => {
-    setInput(fixture, 'forecast', forecast);
-
-    expect(internals().getAltitudeConclusion(80)).toBe(Conclusion.Fair);
+    expect(values).toHaveLength(2);
+    expect(values[0].classList).toContain('theme-warning');
+    expect(values[1].classList).toContain('theme-warning');
     expect(conclusionFor).toHaveBeenCalledWith('windSpeed', forecast.value, 80);
+    expect(conclusionFor).toHaveBeenCalledWith('windSpeed', forecast.value, 120);
   });
 
-  it('returns an unknown conclusion when no forecast is available', () => {
-    expect(internals().getAltitudeConclusion(80)).toBe(Conclusion.Unknown);
-    expect(conclusionFor).not.toHaveBeenCalled();
+  it('uses the secondary colour when the conclusion is unknown', () => {
+    conclusionFor.mockReturnValue(Conclusion.Unknown);
+    setInput(fixture, 'forecast', forecast);
+    fixture.detectChanges();
+
+    const values = fixture.nativeElement.querySelectorAll('.altitude-value');
+
+    expect(values).toHaveLength(2);
+    expect(values[0].classList).toContain('theme-secondary');
+    expect(values[1].classList).toContain('theme-secondary');
   });
 
-  it('rounds numeric values to the nearest integer', () => {
-    expect(internals().round(12.4)).toBe(12);
-    expect(internals().round(12.5)).toBe(13);
+  it('rounds displayed numeric values to the nearest integer', async () => {
+    setInput(fixture, 'forecast', {
+      ...forecast,
+      value: { at10m: 12.4, at80m: 12.5, at120m: 13.6 },
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(readings()).toEqual(['13', '14']);
   });
 });

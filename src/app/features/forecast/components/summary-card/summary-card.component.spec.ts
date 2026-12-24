@@ -74,12 +74,19 @@ describe('SummaryCardComponent', () => {
     { value: Conclusion.Good, expectedIcon: 'bi-hand-thumbs-up' },
     { value: Conclusion.Fair, expectedIcon: 'bi-exclamation-triangle' },
     { value: Conclusion.Poor, expectedIcon: 'bi-x-octagon' },
-    { value: Conclusion.Unknown, expectedIcon: null },
-  ])('maps $value to the correct icon', ({ value, expectedIcon }) => {
+  ])('shows the matching icon for $value', ({ value, expectedIcon }) => {
+    hasLocation.set(true);
     conclusion.set(value);
+    fixture.detectChanges();
 
-    const icon = Reflect.get(fixture.componentInstance, 'icon') as () => string | null;
+    expect(fixture.nativeElement.querySelector(`app-icon-transition i.${expectedIcon}`)).not.toBeNull();
+  });
 
-    expect(icon()).toBe(expectedIcon);
+  it('does not show an icon for an unknown conclusion', () => {
+    hasLocation.set(true);
+    conclusion.set(Conclusion.Unknown);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-icon-transition i')).toBeNull();
   });
 });

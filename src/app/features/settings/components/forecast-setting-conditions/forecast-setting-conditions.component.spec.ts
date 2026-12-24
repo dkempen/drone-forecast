@@ -7,8 +7,47 @@ import { ForecastSettingConditions, ForecastSettingType } from '../../models/for
 import { ForecastSettingConditionsComponent } from './forecast-setting-conditions.component';
 
 describe('ForecastSettingConditionsComponent', () => {
-  let component: ForecastSettingConditionsComponent;
   let fixture: ComponentFixture<ForecastSettingConditionsComponent>;
+
+  const setting: ForecastSettingConditions = {
+    setting: ForecastSettingType.Conditions,
+    forecast: ForecastType.Conditions,
+    show: true,
+    fair: [WeatherCode.RainSlight],
+    poor: [WeatherCode.Thunderstorm],
+  };
+
+  const conditionSelect = (type: 'fair' | 'poor'): HTMLElement => {
+    const selects = fixture.nativeElement.querySelectorAll('ng-select') as NodeListOf<HTMLElement>;
+    const select = selects.item(type === 'fair' ? 0 : 1);
+
+    if (!select) {
+      throw new Error(`${type} condition selector was not found.`);
+    }
+
+    return select;
+  };
+
+  const toggleSelect = async (type: 'fair' | 'poor'): Promise<void> => {
+    const container = conditionSelect(type).querySelector('.ng-select-container') as HTMLElement | null;
+
+    if (!container) {
+      throw new Error(`${type} condition selector container was not found.`);
+    }
+
+    container.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+  };
+
+  const dropdownOptions = (): HTMLElement[] => {
+    const panel = document.querySelector('.ng-dropdown-panel') as HTMLElement | null;
+
+    return panel ? Array.from(panel.querySelectorAll('.ng-option') as NodeListOf<HTMLElement>) : [];
+  };
+
+  const option = (text: string): HTMLElement | undefined =>
+    dropdownOptions().find((item) => item.textContent?.trim() === text);
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -16,30 +55,31 @@ describe('ForecastSettingConditionsComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(ForecastSettingConditionsComponent);
-
-    setInput(fixture, 'setting', {
-      setting: ForecastSettingType.Conditions,
-      forecast: ForecastType.Conditions,
-      show: true,
-      fair: [WeatherCode.RainSlight],
-      poor: [WeatherCode.Thunderstorm],
-    } satisfies ForecastSettingConditions);
-
-    component = fixture.componentInstance;
+    setInput(fixture, 'setting', setting);
     fixture.detectChanges();
   });
 
-  it('keeps fair and poor weather selections mutually exclusive', () => {
-    const api = component as unknown as {
-      availableWeatherCodes: (type: 'fair' | 'poor') => WeatherCode[];
-      selectedWeatherCodes: (type: 'fair' | 'poor') => WeatherCode[];
-    };
+  afterEach(() => {
+    fixture.destroy();
+  });
 
-    expect(api.selectedWeatherCodes('fair')).toEqual([WeatherCode.RainSlight]);
-    expect(api.selectedWeatherCodes('poor')).toEqual([WeatherCode.Thunderstorm]);
+  it('keeps fair and poor weather selections mutually exclusive', async () => {
+    await toggleSelect('fair');
 
-    expect(api.availableWeatherCodes('fair')).not.toContain(WeatherCode.Thunderstorm);
-    expect(api.availableWeatherCodes('poor')).not.toContain(WeatherCode.RainSlight);
+    const fairOption = option('Slight rain');
+
+    expect(fairOption).toBeDefined();
+    expect(fairOption?.classList).toContain('ng-option-selected');
+    expect(option('Thunderstorm')).toBeUndefined();
+
+    await toggleSelect('fair');
+    await toggleSelect('poor');
+
+    const poorOption = option('Thunderstorm');
+
+    expect(poorOption).toBeDefined();
+    expect(poorOption?.classList).toContain('ng-option-selected');
+    expect(option('Slight rain')).toBeUndefined();
   });
 
   it('associates accessible labels with the fair and poor condition selectors', () => {
@@ -50,45 +90,58 @@ describe('ForecastSettingConditionsComponent', () => {
     expect(poorLabel.textContent.trim()).toBe('Poor Conditions');
   });
 
-  it('emits updated weather-code selections', () => {
+  it('emits updated weather-code selections when an option is selected', async () => {
     const changes: Partial<ForecastSettingConditions>[] = [];
-    component.valueChange.subscribe((value) => changes.push(value));
+    fixture.componentInstance.valueChange.subscribe((value) => changes.push(value));
 
-    const api = component as unknown as {
-      updateCondition: (type: 'fair' | 'poor', values: WeatherCode[]) => void;
-    };
+    await toggleSelect('fair');
 
-    api.updateCondition('fair', [WeatherCode.Fog]);
+    const fogOption = option('Fog');
 
-    expect(changes).toEqual([{ fair: [WeatherCode.Fog] }]);
+    if (!fogOption) {
+      throw new Error('Fog option was not found.');
+    }
+
+    fogOption.click();
+    fixture.detectChanges();
+
+    expect(changes).toEqual([
+      {
+        fair: [WeatherCode.RainSlight, WeatherCode.Fog],
+      },
+    ]);
   });
 
-  it('returns empty selections when no weather codes are configured', () => {
+  it('renders all available translated weather codes when no selections are configured', async () => {
     setInput(fixture, 'setting', {
       setting: ForecastSettingType.Conditions,
       forecast: ForecastType.Conditions,
       show: true,
     } satisfies ForecastSettingConditions);
-
     fixture.detectChanges();
 
-    const api = component as unknown as {
-      availableWeatherCodes: (type: 'fair' | 'poor') => WeatherCode[];
-      selectedWeatherCodes: (type: 'fair' | 'poor') => WeatherCode[];
-    };
+    await toggleSelect('fair');
 
-    expect(api.selectedWeatherCodes('fair')).toEqual([]);
-    expect(api.selectedWeatherCodes('poor')).toEqual([]);
-    expect(api.availableWeatherCodes('fair')).toEqual(Array.from(weatherCodeDisplayNames.keys()));
-    expect(api.availableWeatherCodes('poor')).toEqual(Array.from(weatherCodeDisplayNames.keys()));
+    expect(dropdownOptions()).toHaveLength(weatherCodeDisplayNames.size);
+    expect(option('Fog')).toBeDefined();
+    expect(option('Thunderstorm with heavy hail')).toBeDefined();
+
+    await toggleSelect('fair');
+    await toggleSelect('poor');
+
+    expect(dropdownOptions()).toHaveLength(weatherCodeDisplayNames.size);
   });
 
-  it('converts weather-code enum names to lower camel case', () => {
-    const api = component as unknown as {
-      getWeatherType: (value: WeatherCode) => string;
-    };
+  it('disables both selectors when the forecast is hidden', () => {
+    setInput(fixture, 'setting', {
+      ...setting,
+      show: false,
+    });
+    fixture.detectChanges();
 
-    expect(api.getWeatherType(WeatherCode.Fog)).toBe('fog');
-    expect(api.getWeatherType(WeatherCode.ThunderstormWithHeavyHail)).toBe('thunderstormWithHeavyHail');
+    const selects = Array.from(fixture.nativeElement.querySelectorAll('ng-select') as NodeListOf<HTMLElement>);
+
+    expect(selects).toHaveLength(2);
+    expect(selects.every((select) => select.classList.contains('ng-select-disabled'))).toBe(true);
   });
 });

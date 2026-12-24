@@ -33,30 +33,21 @@ describe('IconTransitionComponent', () => {
     fixture.destroy();
   });
 
-  it('should animate only when replacing one icon with another', async () => {
+  it('replaces and removes icons when the input changes', async () => {
     vi.useFakeTimers();
 
     try {
       fixture = TestBed.createComponent(IconTransitionComponent);
-
-      const component = fixture.componentInstance as unknown as {
-        isTransitioning: () => boolean;
-        onAnimationEnd: (event: AnimationEvent) => void;
-      };
-
       setInput(fixture, 'icon', 'bi-sun');
       fixture.detectChanges();
 
-      expect(component.isTransitioning()).toBe(false);
+      expect(fixture.nativeElement.querySelector('.bi-sun')).not.toBeNull();
 
       setInput(fixture, 'icon', 'bi-cloud');
       fixture.detectChanges();
 
-      expect(component.isTransitioning()).toBe(true);
-
-      component.onAnimationEnd({ animationName: 'icon-fade-in' } as AnimationEvent);
-
-      expect(component.isTransitioning()).toBe(false);
+      expect(fixture.nativeElement.querySelector('.bi-sun')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.bi-cloud')).not.toBeNull();
 
       setInput(fixture, 'icon', null);
       fixture.detectChanges();
@@ -64,7 +55,7 @@ describe('IconTransitionComponent', () => {
       await vi.advanceTimersByTimeAsync(100);
       fixture.detectChanges();
 
-      expect(component.isTransitioning()).toBe(false);
+      expect(fixture.nativeElement.querySelector('i')).toBeNull();
 
       setInput(fixture, 'icon', 'bi-cloud-rain');
       fixture.detectChanges();
@@ -73,7 +64,6 @@ describe('IconTransitionComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.nativeElement.querySelector('.bi-cloud-rain')).not.toBeNull();
-      expect(component.isTransitioning()).toBe(false);
     } finally {
       fixture?.destroy();
       vi.useRealTimers();

@@ -1,15 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { vi } from 'vitest';
 
 import { LocaleService } from '../../../core/services/i10n/i10n.service';
 import { setInput } from '../../util/test/test.util';
-import { TextMorphComponent } from '../text-morph/text-morph.component';
 import { TimeFlowComponent } from './time-flow.component';
 
 vi.mock('torph', () => ({
   TextMorph: class {
-    public update(): void {}
+    private readonly element: HTMLElement;
+
+    public constructor({ element }: { element: HTMLElement }) {
+      this.element = element;
+    }
+
+    public update(value: string): void {
+      this.element.textContent = value;
+    }
 
     public destroy(): void {}
   },
@@ -27,6 +33,24 @@ describe('TimeFlowComponent', () => {
 
   const value = new Date(2026, 5, 15, 13, 5, 9);
 
+  const getDisplayedValues = (): number[] =>
+    Array.from(fixture.nativeElement.querySelectorAll('.text-morph__value') as NodeListOf<HTMLElement>).map((element) =>
+      Number(element.textContent?.trim()),
+    );
+
+  const getSeparatorCount = (): number =>
+    (fixture.nativeElement.querySelectorAll(':scope > span') as NodeListOf<HTMLSpanElement>).length;
+
+  const getExpectedParts = (date: Date): number[] => {
+    const parts = new Intl.DateTimeFormat(localeService.locale(), {
+      hour: 'numeric',
+      minute: '2-digit',
+      second: '2-digit',
+    }).formatToParts(date);
+
+    return ['hour', 'minute', 'second'].map((type) => Number(parts.find((part) => part.type === type)?.value));
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TimeFlowComponent],
@@ -39,27 +63,14 @@ describe('TimeFlowComponent', () => {
     fixture.detectChanges();
   });
 
-  const getMorphValues = (): (string | number)[] =>
-    fixture.debugElement
-      .queryAll(By.directive(TextMorphComponent))
-      .map((element) => (element.componentInstance as TextMorphComponent).value());
-
-  const getSeparatorCount = (): number => fixture.nativeElement.querySelectorAll(':scope > span').length;
-
-  const getExpectedParts = (date: Date): number[] => {
-    const parts = new Intl.DateTimeFormat(localeService.locale(), {
-      hour: 'numeric',
-      minute: '2-digit',
-      second: '2-digit',
-    }).formatToParts(date);
-
-    return ['hour', 'minute', 'second'].map((type) => Number(parts.find((part) => part.type === type)?.value));
-  };
+  afterEach(() => {
+    fixture.destroy();
+  });
 
   it('renders hours and minutes without seconds by default', () => {
     const expected = getExpectedParts(value);
 
-    expect(getMorphValues()).toEqual(expected.slice(0, 2));
+    expect(getDisplayedValues()).toEqual(expected.slice(0, 2));
     expect(getSeparatorCount()).toBe(1);
   });
 
@@ -67,7 +78,7 @@ describe('TimeFlowComponent', () => {
     setInput(fixture, 'showSeconds', true);
     fixture.detectChanges();
 
-    expect(getMorphValues()).toEqual(getExpectedParts(value));
+    expect(getDisplayedValues()).toEqual(getExpectedParts(value));
     expect(getSeparatorCount()).toBe(2);
   });
 
@@ -78,6 +89,6 @@ describe('TimeFlowComponent', () => {
     setInput(fixture, 'value', nextValue);
     fixture.detectChanges();
 
-    expect(getMorphValues()).toEqual(getExpectedParts(nextValue));
+    expect(getDisplayedValues()).toEqual(getExpectedParts(nextValue));
   });
 });
