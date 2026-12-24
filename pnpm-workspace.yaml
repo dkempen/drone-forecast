@@ -15,5 +15,3 @@ allowBuilds:
   lmdb: false
   msgpackr-extract: false
   sharp: false
-minimumReleaseAgeExclude:
-  - '@analogjs/vite-plugin-angular@3.0.1'
