@@ -9,7 +9,6 @@ import { Weather, WeatherCode } from '../../models/weather';
 import { LocationService } from '../location/location.service';
 import { WeatherResponse, weatherResponseSchema } from './weather-response.schema';
 
-const DAY_IN_MS = 24 * 60 * 60 * 1000;
 const REFRESH_INTERVAL_MS = 1 * 60 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -36,7 +35,6 @@ export class WeatherService {
     return {
       queryKey: ['weather', location?.latitude, location?.longitude, forecastDays],
       enabled: location !== null,
-      gcTime: forecastDays * DAY_IN_MS,
       staleTime: REFRESH_INTERVAL_MS,
       refetchInterval: REFRESH_INTERVAL_MS,
       queryFn: async ({ signal }) => {
