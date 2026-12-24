@@ -135,7 +135,7 @@
       "openMeteoLicense": "CC BY 4.0 licentie",
       "geoNamesLicense": "CC BY 4.0 licentie",
       "geocodingApi": "Open-Meteo Geocoding API",
-      "geocodingApiLicense": "CC BY-NC 4.0-licentie",
+      "geocodingApiTerms": "Alleen niet-commercieel gebruik",
       "flightSafetyTitle": "Vliegveiligheid",
       "flightSafetyDisclaimer": "Weersverwachtingen en beoordelingen zijn schattingen en kunnen onjuist of onvolledig zijn. De resultaten zijn afhankelijk van de beschikbare voorspellingsgegevens, de geselecteerde locatie, ingestelde limieten en beoordelingshoogte. Controleer altijd de actuele omstandigheden en volg de geldende luchtvaartregels en instructies van de dronefabrikant. Drone Forecast bepaalt niet of een vlucht veilig is of wettelijk is toegestaan."
     },

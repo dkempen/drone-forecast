@@ -25,7 +25,7 @@ describe('AboutSettingsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('links to the weather and location data sources and licenses', () => {
+  it('links to the weather and location data sources, licenses and API terms', () => {
     const links = Array.from(fixture.nativeElement.querySelectorAll('a')) as HTMLAnchorElement[];
 
     expect(
@@ -43,9 +43,17 @@ describe('AboutSettingsComponent', () => {
     expect(
       links.some(
         (link) =>
-          link.href === 'https://creativecommons.org/licenses/by-nc/4.0/' && link.textContent?.includes('CC BY'),
+          link.href === 'https://open-meteo.com/en/docs/geocoding-api' &&
+          link.textContent?.includes('Open-Meteo Geocoding API'),
       ),
     ).toBe(true);
+    expect(
+      links.some(
+        (link) =>
+          link.href === 'https://open-meteo.com/en/terms' && link.textContent?.includes('Non-commercial use only'),
+      ),
+    ).toBe(true);
+    expect(links.some((link) => link.textContent?.includes('CC BY-NC'))).toBe(false);
   });
 
   it('renders the flight-safety disclaimer section', () => {

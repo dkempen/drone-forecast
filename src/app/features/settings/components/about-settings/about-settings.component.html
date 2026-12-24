@@ -65,18 +65,13 @@
           <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
         </a>
         <span class="fg-secondary sm">), via </span>
-        <a class="link-secondary sm" [href]="openMeteoUrl" target="_blank" rel="noopener noreferrer">
+        <a class="link-secondary sm text-nowrap" [href]="geocodingApiUrl" target="_blank" rel="noopener noreferrer">
           {{ 'settings.about.geocodingApi' | transloco }}
           <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
         </a>
         <span class="fg-secondary sm">(</span>
-        <a
-          class="link-secondary sm text-nowrap"
-          [href]="geocodingApiLicenseUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {{ 'settings.about.geocodingApiLicense' | transloco }}
+        <a class="link-secondary sm text-nowrap" [href]="openMeteoTermsUrl" target="_blank" rel="noopener noreferrer">
+          {{ 'settings.about.geocodingApiTerms' | transloco }}
           <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
         </a>
         <span class="fg-secondary sm">)</span>

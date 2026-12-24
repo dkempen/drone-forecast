@@ -13,7 +13,8 @@ export class AboutSettingsComponent {
   protected readonly authorUrl = 'https://github.com/dkempen';
   protected readonly releasesUrl = 'https://github.com/dkempen/drone-forecast/releases';
   protected readonly openMeteoUrl = 'https://open-meteo.com/';
+  protected readonly geocodingApiUrl = 'https://open-meteo.com/en/docs/geocoding-api';
   protected readonly geoNamesUrl = 'https://www.geonames.org/';
   protected readonly openMeteoLicenseUrl = 'https://creativecommons.org/licenses/by/4.0/';
-  protected readonly geocodingApiLicenseUrl = 'https://creativecommons.org/licenses/by-nc/4.0/';
+  protected readonly openMeteoTermsUrl = 'https://open-meteo.com/en/terms';
 }
