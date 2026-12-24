@@ -151,6 +151,7 @@ export class LimitService {
       return Conclusion.Fair;
     }
 
+    // Missing thresholds intentionally mean no restriction and therefore a Good assessment.
     return Conclusion.Good;
   }
 

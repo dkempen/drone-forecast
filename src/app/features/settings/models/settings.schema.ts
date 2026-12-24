@@ -41,10 +41,32 @@ const storedThresholdValuesSchema = z.object({
   poor: z.number().int().nullable().optional(),
 });
 
-const thresholdsSchema = z.object({
-  lower: thresholdValuesSchema.optional(),
-  upper: thresholdValuesSchema.optional(),
-});
+const thresholdsSchema = z
+  .object({
+    lower: thresholdValuesSchema.optional(),
+    upper: thresholdValuesSchema.optional(),
+  })
+  .superRefine(({ lower, upper }, context) => {
+    const values = [
+      { path: ['lower', 'poor'], value: lower?.poor },
+      { path: ['lower', 'fair'], value: lower?.fair },
+      { path: ['upper', 'fair'], value: upper?.fair },
+      { path: ['upper', 'poor'], value: upper?.poor },
+    ].filter((entry): entry is { path: string[]; value: number } => entry.value !== undefined);
+
+    for (let index = 1; index < values.length; index++) {
+      const previous = values[index - 1];
+      const current = values[index];
+
+      if (previous && current && current.value < previous.value) {
+        context.addIssue({
+          code: 'custom',
+          message: 'Thresholds must be in ascending order.',
+          path: current.path,
+        });
+      }
+    }
+  });
 
 const storedThresholdsSchema = z.object({
   lower: storedThresholdValuesSchema.optional(),
