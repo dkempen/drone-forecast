@@ -6,6 +6,8 @@
       #locationTrigger
       class="btn-link fs-lg d-flex align-items-center justify-content-center gap-3 mx-auto location-trigger"
       type="button"
+      aria-controls="location-options"
+      aria-expanded="false"
       (click)="openSearch()"
     >
       <i
@@ -31,6 +33,8 @@
       id="location-search"
       class="form-control w-100 location-search"
       type="search"
+      aria-controls="location-options"
+      aria-expanded="true"
       [attr.aria-label]="'location.searchPlaceholder' | transloco"
       [value]="query()"
       [placeholder]="'location.searchPlaceholder' | transloco"
@@ -41,9 +45,15 @@
 
   @if (isOpen()) {
     <section
+      id="location-options"
       class="position-absolute top-100 start-0 card bg-body fg-body shadow mt-1 location-options"
-      [attr.aria-label]="'location.title' | transloco"
+      role="region"
+      aria-labelledby="location-options-heading"
     >
+      <h2 id="location-options-heading" class="visually-hidden">
+        {{ 'location.title' | transloco }}
+      </h2>
+
       <ul class="list-group list-group-flush list-unstyled m-0">
         <li class="list-group-item d-flex align-items-center gap-3 location-row">
           <button

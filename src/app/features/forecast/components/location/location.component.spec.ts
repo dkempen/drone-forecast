@@ -192,6 +192,28 @@ describe('LocationComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
+  it('exposes the collapsed picker trigger state', () => {
+    const trigger = fixture.nativeElement.querySelector('.location-trigger') as HTMLButtonElement;
+
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(trigger.getAttribute('aria-controls')).toBe('location-options');
+    expect(fixture.nativeElement.querySelector('#location-options')).toBeNull();
+  });
+
+  it('exposes the expanded picker region and its heading', async () => {
+    await openPicker();
+
+    const input = searchInput();
+    const region = fixture.nativeElement.querySelector('#location-options') as HTMLElement;
+    const heading = fixture.nativeElement.querySelector('#location-options-heading') as HTMLHeadingElement;
+
+    expect(input.getAttribute('aria-expanded')).toBe('true');
+    expect(input.getAttribute('aria-controls')).toBe('location-options');
+    expect(region.getAttribute('role')).toBe('region');
+    expect(region.getAttribute('aria-labelledby')).toBe('location-options-heading');
+    expect(heading.textContent?.trim()).toBe('Location');
+  });
+
   it('shows attribution links for the location data sources', async () => {
     await openPicker();
 
