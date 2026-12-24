@@ -1,57 +1,95 @@
 @use 'bootstrap/scss/layout/_breakpoints.scss' as bp;
 
+$compass-size: 3rem;
+$wind-glyph-size: 2.5rem;
+$wind-opacity: 0.75;
+$wind-overlap: 0.1rem;
+
 .flight-altitude {
   font-size: 0.625rem;
   font-weight: 400;
   opacity: 0.82;
 }
 
-$compass-size: 3rem;
-
 .arrow {
   position: absolute;
   inset: 0;
-  rotate: var(--rotate-deg);
+  transform: rotate(var(--rotate-deg));
   z-index: 1;
 
   &.animate {
-    transition: rotate var(--animation-duration-short);
+    transition: transform var(--animation-duration-short);
   }
 }
 
-.compass .arrow {
-  font-size: 1.75rem !important;
+.compass {
+  width: $compass-size;
+  height: $compass-size;
+
+  .arrow {
+    font-size: 1.75rem;
+  }
+
+  span {
+    font-size: 0.7em;
+    position: absolute;
+  }
+
+  > span:not(.arrow) {
+    z-index: 2;
+  }
 }
 
 .arrow-indicator {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   z-index: 2;
 }
 
 .wind {
-  transform: translate(-50%, -50%) rotate(90deg) !important;
-  overflow: hidden;
+  top: 50%;
+  left: 50%;
   width: $compass-size;
   height: $compass-size;
+  transform: translate(-50%, -50%) rotate(90deg);
+  overflow: hidden;
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   mask-image: radial-gradient(circle, #000 20%, #0000 60%);
   z-index: 1;
+}
 
-  .bi {
-    animation: windScroll var(--animation-duration-long) linear infinite;
-    margin-top: -15%;
+.wind-track {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc($wind-glyph-size * 3 - $wind-overlap * 2);
+  height: $wind-glyph-size;
+  display: flex;
+  transform: translate(-50%, -50%);
+  opacity: $wind-opacity;
+  animation: windScroll var(--animation-duration-long) linear infinite;
+}
+
+.wind-glyph {
+  flex: 0 0 $wind-glyph-size;
+  font-size: $wind-glyph-size;
+  line-height: 1;
+  text-align: center;
+  margin-right: -$wind-overlap;
+
+  &::before {
+    vertical-align: 0;
   }
 }
 
 @keyframes windScroll {
   from {
-    transform: translate(-100%);
+    transform: translate(-50%, -50%);
   }
 
   to {
-    transform: translateX(0%);
+    transform: translate(calc(-50% - #{$wind-glyph-size} + #{$wind-overlap}), -50%);
   }
 }
 
@@ -89,7 +127,7 @@ $compass-size: 3rem;
     transition: none;
   }
 
-  .wind .bi {
+  .wind-track {
     animation: none;
   }
 }

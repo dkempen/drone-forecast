@@ -23,13 +23,15 @@
             [class.animate]="animate() && hasDirectionChanged()"
             [style.--rotate-deg]="angle() + 'deg'"
           >
-            <i class="arrow-indicator position-absolute top-50 start-50 translate-middle bi bi-arrow-down"></i>
+            <i class="arrow-indicator position-absolute bi bi-arrow-down"></i>
 
             @if (animate()) {
-              <span class="wind position-absolute top-50 start-50 translate-middle">
-                @for (_ of [0, 1, 2]; track $index) {
-                  <i class="fs-4xl fg-2 bi bi-water"></i>
-                }
+              <span class="wind position-absolute">
+                <span class="wind-track">
+                  @for (_ of [0, 1, 2]; track $index) {
+                    <i class="wind-glyph fg-2 bi bi-water"></i>
+                  }
+                </span>
               </span>
             }
           </span>

@@ -1,3 +1,5 @@
+@use 'bootstrap/scss/layout/_breakpoints.scss' as bp;
+
 .altitude-values {
   display: flex;
   flex-wrap: wrap;
@@ -84,6 +86,12 @@
 
   &.animate {
     transition: transform var(--animation-duration-short);
+  }
+}
+
+@include bp.media-breakpoint-down(sm) {
+  .altitude-value {
+    padding-inline: 0.25rem;
   }
 }
 
