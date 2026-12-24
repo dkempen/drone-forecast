@@ -65,6 +65,7 @@ describe('TimePickerComponent', () => {
   let locale: WritableSignal<string>;
   let hourNumber: WritableSignal<number>;
   let dayNumber: WritableSignal<number>;
+  let currentTimeIndex: () => number;
 
   const sliderElement = (): HTMLElement => {
     const element = fixture.nativeElement.querySelector('.timepicker') as HTMLElement | null;
@@ -118,14 +119,15 @@ describe('TimePickerComponent', () => {
     locale = signal('en-US');
     hourNumber = signal(13);
     dayNumber = signal(0);
+    currentTimeIndex = vi.fn(() => 5);
 
     const timeServiceMock = {
       timezone: timeZone,
       selectedDayTimes,
       hourNumber,
       dayNumber,
-      currentTimeSelected: computed(() => dayNumber() === 0 && hourNumber() === new Date().getHours()),
-      currentHour: () => new Date().getHours(),
+      currentTimeSelected: computed(() => dayNumber() === 0 && hourNumber() === currentTimeIndex()),
+      currentTimeIndex,
       getCalendarDateForDay: (day: number) => {
         const date = new Date();
         date.setHours(0, 0, 0, 0);
@@ -349,9 +351,9 @@ describe('TimePickerComponent', () => {
     }
   });
 
-  it('resets the selected day and hour when the current-time button is clicked', () => {
+  it('selects the current forecast index when the current-time button is clicked', () => {
     dayNumber.set(1);
-    hourNumber.set((new Date().getHours() + 1) % 24);
+    hourNumber.set(7);
     fixture.detectChanges();
 
     const button = fixture.nativeElement.querySelector('.time-now') as HTMLButtonElement;
@@ -362,7 +364,7 @@ describe('TimePickerComponent', () => {
     fixture.detectChanges();
 
     expect(button.classList).toContain('hover');
-    expect(sliderElement().getAttribute('data-value')).toBe(String(new Date().getHours()));
+    expect(sliderElement().getAttribute('data-value')).toBe('5');
   });
 
   it('refreshes the displayed dates when midnight is reached', () => {

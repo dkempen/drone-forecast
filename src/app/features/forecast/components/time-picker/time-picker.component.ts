@@ -98,7 +98,7 @@ export class TimePickerComponent {
 
   protected onNowButtonClicked(): void {
     this.day.set(0);
-    this.hour.set(this.timeService.currentHour());
+    this.hour.set(this.timeService.currentTimeIndex());
   }
 
   private millisecondsUntilNextDay(): number {
