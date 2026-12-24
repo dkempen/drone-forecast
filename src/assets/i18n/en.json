@@ -24,7 +24,9 @@
     "deviceTimeout": "Location request timed out. Try again.",
     "deviceUnavailable": "Current location unavailable. Try again.",
     "deviceUnsupported": "Location services aren't supported by this browser.",
-    "deviceError": "Couldn't get your location. Try again."
+    "deviceError": "Couldn't get your location. Try again.",
+    "attribution": "Location data by",
+    "attributionVia": "via"
   },
   "conclusion": {
     "unknown": "Unknown",
@@ -131,7 +133,7 @@
       "openMeteoLicense": "CC BY 4.0 license",
       "geoNamesLicense": "CC BY 4.0 license",
       "geocodingApi": "Open-Meteo Geocoding API",
-      "geocodingApiLicense": "CC BY license",
+      "geocodingApiLicense": "CC BY-NC 4.0 license",
       "flightSafetyTitle": "Flight safety",
       "flightSafetyDisclaimer": "Weather forecasts and assessments are estimates and may be inaccurate or incomplete. Results depend on available forecast data, selected location, configured limits and assessment altitude. Always check actual conditions and follow local aviation rules and your drone manufacturer's instructions. Drone Forecast does not determine whether a flight is safe or legally permitted."
     },

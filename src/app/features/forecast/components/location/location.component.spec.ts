@@ -192,6 +192,24 @@ describe('LocationComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
+  it('shows attribution links for the location data sources', async () => {
+    await openPicker();
+
+    const attribution = fixture.nativeElement.querySelector('.location-attribution') as HTMLElement | null;
+
+    expect(attribution).not.toBeNull();
+    expect(attribution?.textContent).toContain('GeoNames');
+    expect(attribution?.textContent).toContain('Open-Meteo');
+
+    const links = Array.from(attribution?.querySelectorAll('a') ?? []) as HTMLAnchorElement[];
+
+    expect(links.map((link) => link.href)).toEqual([
+      'https://www.geonames.org/',
+      'https://open-meteo.com/en/docs/geocoding-api',
+    ]);
+    expect(links.every((link) => link.target === '_blank' && link.rel === 'noopener noreferrer')).toBe(true);
+  });
+
   it('combines favorites and search results without duplicates', async () => {
     favorites.set([amsterdam]);
     results.set([amsterdam, rotterdam]);
@@ -425,5 +443,21 @@ describe('LocationComponent', () => {
     expect(trigger).not.toBeNull();
     expect(locationPickerOpen()).toBe(false);
     expect(document.activeElement).toBe(trigger);
+  });
+
+  it('keeps the picker open when interacting with the attribution footer', async () => {
+    await openPicker();
+
+    const footer = fixture.nativeElement.querySelector('.location-attribution') as HTMLElement;
+
+    footer.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+
+    expect(locationPickerOpen()).toBe(true);
+    expect(document.activeElement).toBe(searchInput());
+
+    footer.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+    expect(locationPickerOpen()).toBe(true);
   });
 });

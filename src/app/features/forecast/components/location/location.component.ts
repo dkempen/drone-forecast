@@ -31,6 +31,9 @@ export class LocationComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
+  protected readonly geoNamesUrl = 'https://www.geonames.org/';
+  protected readonly geocodingApiUrl = 'https://open-meteo.com/en/docs/geocoding-api';
+
   protected readonly selectedLocation = this.settings.select((settings) => settings.location.selected);
   protected readonly favorites = this.settings.select((settings) => settings.location.favorites);
 

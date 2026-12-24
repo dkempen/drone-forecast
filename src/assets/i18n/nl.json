@@ -24,7 +24,9 @@
     "deviceTimeout": "Locatie ophalen duurde te lang. Probeer opnieuw.",
     "deviceUnavailable": "Huidige locatie niet beschikbaar. Probeer opnieuw.",
     "deviceUnsupported": "Deze browser ondersteunt geen locatiebepaling.",
-    "deviceError": "Locatie ophalen mislukt. Probeer opnieuw."
+    "deviceError": "Locatie ophalen mislukt. Probeer opnieuw.",
+    "attribution": "Locatiegegevens van",
+    "attributionVia": "via"
   },
   "conclusion": {
     "unknown": "Onbekend",
@@ -131,7 +133,7 @@
       "openMeteoLicense": "CC BY 4.0 licentie",
       "geoNamesLicense": "CC BY 4.0 licentie",
       "geocodingApi": "Open-Meteo Geocoding API",
-      "geocodingApiLicense": "CC BY licentie",
+      "geocodingApiLicense": "CC BY-NC 4.0-licentie",
       "flightSafetyTitle": "Vliegveiligheid",
       "flightSafetyDisclaimer": "Weersverwachtingen en beoordelingen zijn schattingen en kunnen onjuist of onvolledig zijn. De resultaten zijn afhankelijk van de beschikbare voorspellingsgegevens, de geselecteerde locatie, ingestelde limieten en beoordelingshoogte. Controleer altijd de actuele omstandigheden en volg de geldende luchtvaartregels en instructies van de dronefabrikant. Drone Forecast bepaalt niet of een vlucht veilig is of wettelijk is toegestaan."
     },

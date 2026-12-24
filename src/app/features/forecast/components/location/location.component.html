@@ -124,6 +124,13 @@
           {{ 'location.noResults' | transloco }}
         </p>
       }
+
+      <p class="fg-3 text-center fs-xs px-3 py-2 mb-0 location-attribution" (mousedown)="$event.preventDefault()">
+        {{ 'location.attribution' | transloco }}
+        <a class="theme-secondary" [href]="geoNamesUrl" target="_blank" rel="noopener noreferrer">GeoNames</a>
+        {{ 'location.attributionVia' | transloco }}
+        <a class="theme-secondary" [href]="geocodingApiUrl" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+      </p>
     </section>
   }
 </div>
