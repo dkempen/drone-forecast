@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  plugins: [angular({ tsconfig: resolve(import.meta.dirname, 'tsconfig.vitest.json') })],
+  plugins: [angular({ tsconfig: resolve(import.meta.dirname, 'tsconfig.spec.json') })],
   test: {
     setupFiles: ['src/test-setup.ts'],
     include: ['src/**/*.spec.ts'],
