@@ -1,3 +1,4 @@
+// Required to style elements rendered by child setting components across Angular's view encapsulation boundary.
 ::ng-deep input[type='number'] {
   width: 6ch;
 }
@@ -20,6 +21,7 @@ tbody > tr > app-forecast-setting-sun {
   display: contents;
 }
 
+// Required to style the CDK drag preview, which is rendered outside this component's view.
 ::ng-deep .cdk-drag-preview {
   display: table;
   width: 100%;
@@ -86,6 +88,8 @@ tbody > tr > app-forecast-setting-sun {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .cdk-drag-animating,
+  .cdk-drop-list-dragging tr:not(.cdk-drag-placeholder),
   .forecast-reorder-handle {
     transition: none;
   }
