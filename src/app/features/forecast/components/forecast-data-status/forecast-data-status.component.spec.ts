@@ -97,6 +97,23 @@ describe('ForecastDataStatusComponent', () => {
     expect(button.querySelector('.status-error')).not.toBeNull();
   });
 
+  it('announces forecast status changes to screen readers', () => {
+    const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    const status = fixture.nativeElement.querySelector('#forecast-status-label') as HTMLElement;
+
+    expect(button.getAttribute('aria-labelledby')).toBe('forecast-refresh-label forecast-status-label forecast-age');
+    expect(status.getAttribute('role')).toBe('status');
+    expect(status.getAttribute('aria-live')).toBe('polite');
+    expect(status.getAttribute('aria-atomic')).toBe('true');
+
+    const initialStatus = status.textContent;
+
+    hasError.set(true);
+    fixture.detectChanges();
+
+    expect(status.textContent).not.toBe(initialStatus);
+  });
+
   it('refreshes the forecast when the control is clicked', () => {
     const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
 
