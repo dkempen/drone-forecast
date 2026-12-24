@@ -31,6 +31,26 @@ const appSettingsSchema = z.object({
   showOtherAltitudeValues: z.boolean(),
 });
 
+const thresholdValuesSchema = z.object({
+  fair: z.number().int().optional(),
+  poor: z.number().int().optional(),
+});
+
+const storedThresholdValuesSchema = z.object({
+  fair: z.number().int().nullable().optional(),
+  poor: z.number().int().nullable().optional(),
+});
+
+const thresholdsSchema = z.object({
+  lower: thresholdValuesSchema.optional(),
+  upper: thresholdValuesSchema.optional(),
+});
+
+const storedThresholdsSchema = z.object({
+  lower: storedThresholdValuesSchema.optional(),
+  upper: storedThresholdValuesSchema.optional(),
+});
+
 const forecastSettingSchema = z.discriminatedUnion('setting', [
   z.object({
     forecast: forecastTypeSchema,
@@ -39,26 +59,9 @@ const forecastSettingSchema = z.discriminatedUnion('setting', [
   }),
   z.object({
     forecast: forecastTypeSchema,
-    setting: z.literal(ForecastSettingType.Lower),
+    setting: z.literal(ForecastSettingType.Thresholds),
     show: z.boolean(),
-    fairLower: z.number().optional(),
-    poorLower: z.number().optional(),
-  }),
-  z.object({
-    forecast: forecastTypeSchema,
-    setting: z.literal(ForecastSettingType.Upper),
-    show: z.boolean(),
-    fairUpper: z.number().optional(),
-    poorUpper: z.number().optional(),
-  }),
-  z.object({
-    forecast: forecastTypeSchema,
-    setting: z.literal(ForecastSettingType.LowerUpper),
-    show: z.boolean(),
-    fairLower: z.number().optional(),
-    fairUpper: z.number().optional(),
-    poorLower: z.number().optional(),
-    poorUpper: z.number().optional(),
+    thresholds: thresholdsSchema,
   }),
   z.object({
     forecast: forecastTypeSchema,
@@ -102,17 +105,13 @@ export const settingsSchema = z.object({
 /**
  * Stored forecasts contain their identifier and only customized properties.
  *
- * null explicitly removes an optional property inherited from the defaults.
- * Optional fields also allow loading the original complete settings format.
+ * null explicitly removes an optional value inherited from the defaults.
  */
 export const storedForecastSettingSchema = z.object({
   forecast: forecastTypeSchema,
   setting: z.enum(ForecastSettingType).optional(),
   show: z.boolean().optional(),
-  fairLower: z.number().nullable().optional(),
-  poorLower: z.number().nullable().optional(),
-  fairUpper: z.number().nullable().optional(),
-  poorUpper: z.number().nullable().optional(),
+  thresholds: storedThresholdsSchema.optional(),
   night: conclusionSchema.nullable().optional(),
   fair: z.array(weatherCodeSchema).nullable().optional(),
   poor: z.array(weatherCodeSchema).nullable().optional(),
@@ -135,10 +134,7 @@ export const storedForecastsSchema = z.array(storedForecastSettingSchema).superR
 });
 
 /**
- * Sparse settings schema.
- *
- * All properties are optional so the original complete settings format
- * is also accepted without a separate migration path.
+ * Sparse settings schema. Omitted properties inherit their current defaults.
  */
 export const storedSettingsSchema = z.object({
   app: appSettingsSchema.partial().optional(),

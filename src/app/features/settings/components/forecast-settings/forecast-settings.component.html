@@ -53,8 +53,9 @@
           {{ 'conclusion.poor' | transloco }}
         </th>
         <th scope="col" rowspan="2">
-          <span id="forecast-show-label">{{ 'settings.forecasts.show' | transloco }}</span>
           <i class="bi bi-eye" aria-hidden="true"></i>
+          <br />
+          <span id="forecast-show-label">{{ 'settings.forecasts.show' | transloco }}</span>
         </th>
       </tr>
 
@@ -104,20 +105,8 @@
                   (valueChange)="updateSetting(setting.forecast, $event)"
                 />
               }
-              @case (cardSettingType.Lower) {
-                <app-forecast-setting-lower
-                  [setting]="setting"
-                  (valueChange)="updateSetting(setting.forecast, $event)"
-                />
-              }
-              @case (cardSettingType.Upper) {
-                <app-forecast-setting-upper
-                  [setting]="setting"
-                  (valueChange)="updateSetting(setting.forecast, $event)"
-                />
-              }
-              @case (cardSettingType.LowerUpper) {
-                <app-forecast-setting-lower-upper
+              @case (cardSettingType.Thresholds) {
+                <app-forecast-setting-thresholds
                   [setting]="setting"
                   (valueChange)="updateSetting(setting.forecast, $event)"
                 />

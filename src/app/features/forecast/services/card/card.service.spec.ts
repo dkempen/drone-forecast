@@ -43,17 +43,19 @@ describe('CardService', () => {
     settingsService.updateForecasts(() => [
       {
         forecast: ForecastType.Visibility,
-        setting: ForecastSettingType.Lower,
+        setting: ForecastSettingType.Thresholds,
         show: true,
-        fairLower: 3,
-        poorLower: 1,
+        thresholds: {
+          lower: { fair: 3, poor: 1 },
+        },
       },
       {
         forecast: ForecastType.WindSpeed,
-        setting: ForecastSettingType.Upper,
+        setting: ForecastSettingType.Thresholds,
         show: false,
-        fairUpper: 38,
-        poorUpper: 42,
+        thresholds: {
+          upper: { fair: 38, poor: 42 },
+        },
       },
     ]);
 

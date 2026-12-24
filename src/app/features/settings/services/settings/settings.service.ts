@@ -3,7 +3,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { Language } from '../../../../core/providers/i18n/i18n.provider';
 import { AppSettings } from '../../models/app-settings';
 import { DronePresetSelection } from '../../models/drone-settings';
-import { ForecastSetting } from '../../models/forecast-settings';
+import { ForecastSetting, ForecastSettingType, ForecastThresholds } from '../../models/forecast-settings';
 import { createDefaultSettings, Settings } from '../../models/settings';
 import { settingsSchema, StoredForecastSetting, storedSettingsSchema } from '../../models/settings.schema';
 
@@ -104,8 +104,7 @@ export class SettingsService {
   /**
    * Loads stored settings over the current defaults.
    *
-   * The same process handles both sparse settings and the original
-   * complete settings format. Missing properties always inherit defaults.
+   * Missing properties always inherit defaults.
    */
   private loadSettings(): Settings {
     let raw: unknown;
@@ -192,13 +191,25 @@ export class SettingsService {
   /**
    * Applies one forecast's stored properties to its defaults.
    *
-   * null explicitly removes an optional property inherited from the defaults.
+   * Threshold overrides are merged per value so unspecified values retain
+   * their current defaults.
    */
   private applyForecastOverride(defaultSetting: ForecastSetting, override: StoredForecastSetting): ForecastSetting {
     const merged: Record<string, unknown> = { ...defaultSetting };
 
     for (const [key, value] of Object.entries(override)) {
       if (key === 'forecast') {
+        continue;
+      }
+
+      if (key === 'thresholds' && this.isObject(value)) {
+        const defaultThresholds = this.isObject(merged[key]) ? (merged[key] as unknown as ForecastThresholds) : {};
+
+        merged[key] = this.applyThresholdOverride(
+          defaultThresholds,
+          value as NonNullable<StoredForecastSetting['thresholds']>,
+        );
+
         continue;
       }
 
@@ -210,6 +221,54 @@ export class SettingsService {
     }
 
     return merged as unknown as ForecastSetting;
+  }
+
+  /**
+   * Merges individual stored threshold overrides into the defaults.
+   *
+   * null explicitly removes a threshold. Values not present in the override
+   * remain unchanged.
+   */
+  private applyThresholdOverride(
+    defaultThresholds: ForecastThresholds,
+    overrides: NonNullable<StoredForecastSetting['thresholds']>,
+  ): ForecastThresholds {
+    const thresholds: ForecastThresholds = {
+      ...(defaultThresholds.lower ? { lower: { ...defaultThresholds.lower } } : {}),
+      ...(defaultThresholds.upper ? { upper: { ...defaultThresholds.upper } } : {}),
+    };
+
+    for (const direction of ['lower', 'upper'] as const) {
+      const overrideValues = overrides[direction];
+
+      if (!overrideValues) {
+        continue;
+      }
+
+      const values = { ...(thresholds[direction] ?? {}) };
+
+      for (const level of ['fair', 'poor'] as const) {
+        if (!Object.prototype.hasOwnProperty.call(overrideValues, level)) {
+          continue;
+        }
+
+        const value = overrideValues[level];
+
+        if (value === null) {
+          delete values[level];
+        } else if (value !== undefined) {
+          values[level] = value;
+        }
+      }
+
+      if (Object.keys(values).length > 0) {
+        thresholds[direction] = values;
+      } else {
+        delete thresholds[direction];
+      }
+    }
+
+    return thresholds;
   }
 
   /**
@@ -252,6 +311,20 @@ export class SettingsService {
           continue;
         }
 
+        if (
+          key === 'thresholds' &&
+          defaultSetting?.setting === ForecastSettingType.Thresholds &&
+          current.setting === ForecastSettingType.Thresholds
+        ) {
+          const thresholds = this.createStoredThresholds(defaultSetting.thresholds, current.thresholds);
+
+          if (thresholds) {
+            override[key] = thresholds;
+          }
+
+          continue;
+        }
+
         const defaultValue = defaultSetting ? (defaultSetting as unknown as Record<string, unknown>)[key] : undefined;
 
         const currentValue = (current as unknown as Record<string, unknown>)[key];
@@ -287,6 +360,37 @@ export class SettingsService {
     }
 
     return stored;
+  }
+
+  /**
+   * Returns only threshold values that differ from their defaults.
+   *
+   * null explicitly removes a default value when the user clears it.
+   */
+  private createStoredThresholds(
+    defaults: ForecastThresholds,
+    current: ForecastThresholds,
+  ): Record<string, Record<string, number | null>> | undefined {
+    const overrides: Record<string, Record<string, number | null>> = {};
+
+    for (const direction of ['lower', 'upper'] as const) {
+      const values: Record<string, number | null> = {};
+
+      for (const level of ['fair', 'poor'] as const) {
+        const defaultValue = defaults[direction]?.[level];
+        const currentValue = current[direction]?.[level];
+
+        if (!this.valuesEqual(defaultValue, currentValue)) {
+          values[level] = currentValue ?? null;
+        }
+      }
+
+      if (Object.keys(values).length > 0) {
+        overrides[direction] = values;
+      }
+    }
+
+    return Object.keys(overrides).length > 0 ? overrides : undefined;
   }
 
   private saveSettings(settings: Settings): void {

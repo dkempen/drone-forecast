@@ -3,9 +3,7 @@ import { WeatherCode } from '../../forecast/models/weather';
 
 export enum ForecastSettingType {
   None = 'none',
-  Lower = 'lower',
-  Upper = 'upper',
-  LowerUpper = 'lowerUpper',
+  Thresholds = 'thresholds',
   Conditions = 'conditions',
   Sun = 'sun',
 }
@@ -15,28 +13,26 @@ export interface ForecastSettingBase {
   show: boolean;
 }
 
+export interface ForecastThresholdValues {
+  fair?: number;
+  poor?: number;
+}
+
+export interface ForecastThresholds {
+  lower?: ForecastThresholdValues;
+  upper?: ForecastThresholdValues;
+}
+
+export type ThresholdDirection = keyof ForecastThresholds;
+export type ThresholdLevel = keyof ForecastThresholdValues;
+
 export interface ForecastSettingNone extends ForecastSettingBase {
   setting: ForecastSettingType.None;
 }
 
-export interface ForecastSettingLower extends ForecastSettingBase {
-  setting: ForecastSettingType.Lower;
-  fairLower?: number;
-  poorLower?: number;
-}
-
-export interface ForecastSettingUpper extends ForecastSettingBase {
-  setting: ForecastSettingType.Upper;
-  fairUpper?: number;
-  poorUpper?: number;
-}
-
-export interface ForecastSettingLowerUpper extends ForecastSettingBase {
-  setting: ForecastSettingType.LowerUpper;
-  fairLower?: number;
-  fairUpper?: number;
-  poorLower?: number;
-  poorUpper?: number;
+export interface ForecastSettingThresholds extends ForecastSettingBase {
+  setting: ForecastSettingType.Thresholds;
+  thresholds: ForecastThresholds;
 }
 
 export interface ForecastSettingSun extends ForecastSettingBase {
@@ -51,12 +47,7 @@ export interface ForecastSettingConditions extends ForecastSettingBase {
 }
 
 export type ForecastSetting =
-  | ForecastSettingNone
-  | ForecastSettingLower
-  | ForecastSettingUpper
-  | ForecastSettingLowerUpper
-  | ForecastSettingSun
-  | ForecastSettingConditions;
+  ForecastSettingNone | ForecastSettingThresholds | ForecastSettingSun | ForecastSettingConditions;
 
 export const defaultForecastSettings: ForecastSetting[] = [
   {
@@ -99,33 +90,36 @@ export const defaultForecastSettings: ForecastSetting[] = [
   },
   {
     forecast: ForecastType.Temperature,
-    setting: ForecastSettingType.LowerUpper,
+    setting: ForecastSettingType.Thresholds,
     show: true,
-    fairLower: 3,
-    fairUpper: 35,
-    poorLower: 0,
-    poorUpper: 40,
+    thresholds: {
+      lower: { fair: -5, poor: -10 },
+      upper: { fair: 35, poor: 40 },
+    },
   },
   {
     forecast: ForecastType.Precipitation,
-    setting: ForecastSettingType.Upper,
+    setting: ForecastSettingType.Thresholds,
     show: true,
-    fairUpper: 50,
-    poorUpper: 75,
+    thresholds: {
+      upper: { fair: 50, poor: 75 },
+    },
   },
   {
     forecast: ForecastType.WindSpeed,
-    setting: ForecastSettingType.Upper,
+    setting: ForecastSettingType.Thresholds,
     show: true,
-    fairUpper: 38,
-    poorUpper: 42,
+    thresholds: {
+      upper: { fair: 33, poor: 38 },
+    },
   },
   {
     forecast: ForecastType.WindGusts,
-    setting: ForecastSettingType.Upper,
+    setting: ForecastSettingType.Thresholds,
     show: true,
-    fairUpper: 38,
-    poorUpper: 42,
+    thresholds: {
+      upper: { fair: 33, poor: 38 },
+    },
   },
   {
     forecast: ForecastType.WindDirection,
@@ -134,14 +128,18 @@ export const defaultForecastSettings: ForecastSetting[] = [
   },
   {
     forecast: ForecastType.CloudCover,
-    setting: ForecastSettingType.Upper,
+    setting: ForecastSettingType.Thresholds,
     show: true,
+    thresholds: {
+      upper: {},
+    },
   },
   {
     forecast: ForecastType.Visibility,
-    setting: ForecastSettingType.Lower,
+    setting: ForecastSettingType.Thresholds,
     show: true,
-    fairLower: 3,
-    poorLower: 1,
+    thresholds: {
+      lower: { fair: 3, poor: 1 },
+    },
   },
 ];

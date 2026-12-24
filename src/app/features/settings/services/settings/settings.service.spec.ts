@@ -8,7 +8,7 @@ import { Language, provideI18n } from '../../../../core/providers/i18n/i18n.prov
 import { ForecastType } from '../../../forecast/models/forecast';
 import { ForecastLocation } from '../../../forecast/models/location';
 import { WeatherCode } from '../../../forecast/models/weather';
-import { defaultForecastSettings } from '../../models/forecast-settings';
+import { ForecastSettingType, defaultForecastSettings } from '../../models/forecast-settings';
 import {
   settingsSchema,
   storedForecastSettingSchema,
@@ -39,6 +39,29 @@ describe('SettingsService', () => {
       favorites: [],
     });
     expect(service.settings().app.showOtherAltitudeValues).toBe(false);
+  });
+
+  it('provides the default temperature, wind speed and wind gust thresholds', () => {
+    expect(service.settings().forecasts.find((setting) => setting.forecast === ForecastType.Temperature)).toMatchObject(
+      {
+        thresholds: {
+          lower: { fair: -5, poor: -10 },
+          upper: { fair: 35, poor: 40 },
+        },
+      },
+    );
+
+    expect(service.settings().forecasts.find((setting) => setting.forecast === ForecastType.WindSpeed)).toMatchObject({
+      thresholds: {
+        upper: { fair: 33, poor: 38 },
+      },
+    });
+
+    expect(service.settings().forecasts.find((setting) => setting.forecast === ForecastType.WindGusts)).toMatchObject({
+      thresholds: {
+        upper: { fair: 33, poor: 38 },
+      },
+    });
   });
 
   it('stores every forecast identifier without unchanged default properties', () => {
@@ -115,11 +138,24 @@ describe('SettingsService', () => {
     expect(document.documentElement.lang).toBe(Language.Dutch);
   });
 
-  it('persists only customized forecast properties', () => {
+  it('persists only customized threshold values', () => {
     service.updateForecasts((forecasts) =>
-      forecasts.map((setting) =>
-        setting.forecast === ForecastType.Temperature ? { ...setting, fairLower: 5 } : setting,
-      ),
+      forecasts.map((setting) => {
+        if (setting.forecast !== ForecastType.Temperature || setting.setting !== ForecastSettingType.Thresholds) {
+          return setting;
+        }
+
+        return {
+          ...setting,
+          thresholds: {
+            ...setting.thresholds,
+            lower: {
+              ...setting.thresholds.lower,
+              fair: -3,
+            },
+          },
+        };
+      }),
     );
 
     TestBed.tick();
@@ -128,22 +164,158 @@ describe('SettingsService', () => {
 
     expect(persisted.forecasts).toEqual(
       defaultForecastSettings.map(({ forecast }) =>
-        forecast === ForecastType.Temperature ? { forecast, fairLower: 5 } : { forecast },
+        forecast === ForecastType.Temperature
+          ? {
+              forecast,
+              thresholds: {
+                lower: { fair: -3 },
+              },
+            }
+          : { forecast },
       ),
     );
-
-    expect(persisted.forecastOverrides).toBeUndefined();
-    expect(persisted.forecastOrder).toBeUndefined();
-    expect(persisted.version).toBeUndefined();
   });
 
-  it('inherits unspecified forecast properties from the current defaults', () => {
+  it('inherits unchanged threshold values from the current defaults', () => {
     localStorage.setItem(
       'settings',
       JSON.stringify({
         forecasts: [
           {
             forecast: ForecastType.Temperature,
+            thresholds: {
+              lower: { fair: -3 },
+            },
+          },
+        ],
+      }),
+    );
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(SettingsService);
+
+    expect(service.settings().forecasts.find((setting) => setting.forecast === ForecastType.Temperature)).toMatchObject(
+      {
+        thresholds: {
+          lower: { fair: -3, poor: -10 },
+          upper: { fair: 35, poor: 40 },
+        },
+      },
+    );
+  });
+
+  it('persists cleared default threshold values and removes them when loading', () => {
+    service.updateForecasts((forecasts) =>
+      forecasts.map((setting) => {
+        if (setting.forecast !== ForecastType.Temperature || setting.setting !== ForecastSettingType.Thresholds) {
+          return setting;
+        }
+
+        const lower = { ...setting.thresholds.lower };
+        delete lower.fair;
+
+        return {
+          ...setting,
+          thresholds: {
+            ...setting.thresholds,
+            lower,
+          },
+        };
+      }),
+    );
+
+    TestBed.tick();
+
+    const persisted = JSON.parse(localStorage.getItem('settings') ?? '{}');
+    const temperatureOverride = persisted.forecasts.find(
+      (setting: { forecast: ForecastType }) => setting.forecast === ForecastType.Temperature,
+    );
+
+    expect(temperatureOverride).toEqual({
+      forecast: ForecastType.Temperature,
+      thresholds: {
+        lower: { fair: null },
+      },
+    });
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(SettingsService);
+
+    const temperature = service.settings().forecasts.find((setting) => setting.forecast === ForecastType.Temperature);
+
+    expect(
+      temperature?.setting === ForecastSettingType.Thresholds ? temperature.thresholds.lower : undefined,
+    ).not.toHaveProperty('fair');
+    expect(temperature).toMatchObject({
+      thresholds: {
+        lower: { poor: -10 },
+        upper: { fair: 35, poor: 40 },
+      },
+    });
+  });
+
+  it('removes threshold overrides when values are reset to their defaults', () => {
+    service.updateForecasts((forecasts) =>
+      forecasts.map((setting) => {
+        if (setting.forecast !== ForecastType.Temperature || setting.setting !== ForecastSettingType.Thresholds) {
+          return setting;
+        }
+
+        return {
+          ...setting,
+          thresholds: {
+            ...setting.thresholds,
+            lower: {
+              ...setting.thresholds.lower,
+              fair: -3,
+            },
+          },
+        };
+      }),
+    );
+
+    TestBed.tick();
+
+    service.updateForecasts((forecasts) =>
+      forecasts.map((setting) => {
+        if (setting.forecast !== ForecastType.Temperature || setting.setting !== ForecastSettingType.Thresholds) {
+          return setting;
+        }
+
+        return {
+          ...setting,
+          thresholds: {
+            ...setting.thresholds,
+            lower: {
+              ...setting.thresholds.lower,
+              fair: -5,
+            },
+          },
+        };
+      }),
+    );
+
+    TestBed.tick();
+
+    const persisted = JSON.parse(localStorage.getItem('settings') ?? '{}');
+
+    expect(
+      persisted.forecasts.find((setting: { forecast: ForecastType }) => setting.forecast === ForecastType.Temperature),
+    ).toEqual({
+      forecast: ForecastType.Temperature,
+    });
+  });
+
+  it('does not migrate old flat forecast thresholds', () => {
+    localStorage.setItem(
+      'settings',
+      JSON.stringify({
+        forecasts: [
+          {
+            forecast: ForecastType.Temperature,
+            setting: 'lowerUpper',
             fairLower: 5,
           },
         ],
@@ -154,37 +326,9 @@ describe('SettingsService', () => {
     TestBed.configureTestingModule({});
     service = TestBed.inject(SettingsService);
 
-    const temperature = service.settings().forecasts.find((setting) => setting.forecast === ForecastType.Temperature);
-
-    expect(temperature).toMatchObject({
-      fairLower: 5,
-      fairUpper: 35,
-      poorLower: 0,
-      poorUpper: 40,
-    });
-  });
-
-  it('removes explicitly deleted optional forecast properties', () => {
-    localStorage.setItem(
-      'settings',
-      JSON.stringify({
-        forecasts: [
-          {
-            forecast: ForecastType.Temperature,
-            fairLower: null,
-          },
-        ],
-      }),
+    expect(service.settings().forecasts.find((setting) => setting.forecast === ForecastType.Temperature)).toEqual(
+      defaultForecastSettings.find((setting) => setting.forecast === ForecastType.Temperature),
     );
-
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(SettingsService);
-
-    const temperature = service.settings().forecasts.find((setting) => setting.forecast === ForecastType.Temperature);
-
-    expect(temperature).not.toHaveProperty('fairLower');
-    expect(temperature).toHaveProperty('fairUpper', 35);
   });
 
   it('restores forecasts missing from stored settings using their defaults', () => {
@@ -277,13 +421,26 @@ describe('SettingsService', () => {
     });
   });
 
-  it('loads the original complete settings format and normalizes it automatically', () => {
+  it('loads the current complete settings format and normalizes it automatically', () => {
     const original = structuredClone(service.settings());
 
     original.app.assessmentAltitude = 80;
-    original.forecasts = original.forecasts.map((setting) =>
-      setting.forecast === ForecastType.Temperature ? { ...setting, fairLower: 5 } : setting,
-    );
+    original.forecasts = original.forecasts.map((setting) => {
+      if (setting.forecast !== ForecastType.Temperature || setting.setting !== ForecastSettingType.Thresholds) {
+        return setting;
+      }
+
+      return {
+        ...setting,
+        thresholds: {
+          ...setting.thresholds,
+          lower: {
+            ...setting.thresholds.lower,
+            fair: -3,
+          },
+        },
+      };
+    });
 
     localStorage.setItem('settings', JSON.stringify(original));
 
@@ -295,10 +452,10 @@ describe('SettingsService', () => {
 
     expect(service.settings().forecasts.find((setting) => setting.forecast === ForecastType.Temperature)).toMatchObject(
       {
-        fairLower: 5,
-        fairUpper: 35,
-        poorLower: 0,
-        poorUpper: 40,
+        thresholds: {
+          lower: { fair: -3, poor: -10 },
+          upper: { fair: 35, poor: 40 },
+        },
       },
     );
 
@@ -313,14 +470,21 @@ describe('SettingsService', () => {
 
     expect(persisted.forecasts).toEqual(
       defaultForecastSettings.map(({ forecast }) =>
-        forecast === ForecastType.Temperature ? { forecast, fairLower: 5 } : { forecast },
+        forecast === ForecastType.Temperature
+          ? {
+              forecast,
+              thresholds: {
+                lower: { fair: -3 },
+              },
+            }
+          : { forecast },
       ),
     );
 
     expect(persisted.location).toBeUndefined();
   });
 
-  it('loads older saved settings with missing application and location properties', () => {
+  it('loads saved settings with missing application and location properties', () => {
     localStorage.setItem(
       'settings',
       JSON.stringify({
@@ -365,11 +529,18 @@ describe('SettingsService', () => {
     }
   });
 
-  it('accepts sparse stored settings and explicitly deleted optional properties', () => {
+  it('accepts sparse stored settings and nested threshold values', () => {
     expect(
       storedSettingsSchema.safeParse({
         app: { forecastDays: 7 },
-        forecasts: [{ forecast: ForecastType.Temperature, fairLower: null }],
+        forecasts: [
+          {
+            forecast: ForecastType.Temperature,
+            thresholds: {
+              lower: { fair: -3 },
+            },
+          },
+        ],
         location: { selected: null },
       }).success,
     ).toBe(true);
@@ -377,9 +548,33 @@ describe('SettingsService', () => {
     expect(
       storedForecastSettingSchema.safeParse({
         forecast: ForecastType.Temperature,
-        fairLower: null,
+        thresholds: {
+          lower: { fair: -3 },
+        },
       }).success,
     ).toBe(true);
+  });
+
+  it('accepts null threshold values as deletion markers', () => {
+    expect(
+      storedForecastSettingSchema.safeParse({
+        forecast: ForecastType.Temperature,
+        thresholds: {
+          lower: { fair: null },
+        },
+      }).success,
+    ).toBe(true);
+  });
+
+  it('rejects fractional stored threshold values', () => {
+    expect(
+      storedForecastSettingSchema.safeParse({
+        forecast: ForecastType.Temperature,
+        thresholds: {
+          lower: { fair: -3.5 },
+        },
+      }).success,
+    ).toBe(false);
   });
 
   it('rejects invalid forecast values and weather codes', () => {

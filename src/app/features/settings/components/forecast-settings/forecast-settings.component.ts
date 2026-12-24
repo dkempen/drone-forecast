@@ -9,20 +9,16 @@ import { DronePresetSelection, droneSettings } from '../../models/drone-settings
 import { ForecastSetting, ForecastSettingType } from '../../models/forecast-settings';
 import { SettingsService } from '../../services/settings/settings.service';
 import { ForecastSettingConditionsComponent } from '../forecast-setting-conditions/forecast-setting-conditions.component';
-import { ForecastSettingLowerUpperComponent } from '../forecast-setting-lower-upper/forecast-setting-lower-upper.component';
-import { LowerForecastSettingComponent } from '../forecast-setting-lower/forecast-setting-lower.component';
 import { ForecastSettingNoneComponent } from '../forecast-setting-none/forecast-setting-none.component';
 import { ForecastSettingSunComponent } from '../forecast-setting-sun/forecast-setting-sun.component';
-import { ForecastSettingUpperComponent } from '../forecast-setting-upper/forecast-setting-upper.component';
+import { ForecastSettingThresholdsComponent } from '../forecast-setting-thresholds/forecast-setting-thresholds.component';
 
 @Component({
   selector: 'app-forecast-settings',
   imports: [
     TranslocoPipe,
     ForecastSettingNoneComponent,
-    LowerForecastSettingComponent,
-    ForecastSettingUpperComponent,
-    ForecastSettingLowerUpperComponent,
+    ForecastSettingThresholdsComponent,
     ForecastSettingSunComponent,
     ForecastSettingConditionsComponent,
     CdkDropList,
@@ -56,11 +52,14 @@ export class ForecastSettingsComponent implements OnDestroy {
       ),
     );
 
-    const editedLimit = Object.keys(changes).some((key) =>
-      ['fairLower', 'poorLower', 'fairUpper', 'poorUpper'].includes(key),
-    );
+    const editedThresholds = 'thresholds' in changes;
 
-    if (editedLimit && (forecast === ForecastType.Temperature || forecast === ForecastType.WindSpeed)) {
+    if (
+      editedThresholds &&
+      (forecast === ForecastType.Temperature ||
+        forecast === ForecastType.WindSpeed ||
+        forecast === ForecastType.WindGusts)
+    ) {
       this.settingsService.updateDrone('custom');
     }
   }
@@ -79,21 +78,36 @@ export class ForecastSettingsComponent implements OnDestroy {
 
     this.settingsService.updateForecasts((settings) =>
       settings.map((setting) => {
-        if (setting.forecast === ForecastType.Temperature && setting.setting === ForecastSettingType.LowerUpper) {
+        if (setting.forecast === ForecastType.Temperature && setting.setting === ForecastSettingType.Thresholds) {
           return {
             ...setting,
-            fairLower: preset.minTemperature + 5,
-            poorLower: preset.minTemperature,
-            fairUpper: preset.maxTemperature - 5,
-            poorUpper: preset.maxTemperature,
+            thresholds: {
+              ...setting.thresholds,
+              lower: {
+                fair: preset.minTemperature + 5,
+                poor: preset.minTemperature,
+              },
+              upper: {
+                fair: preset.maxTemperature - 5,
+                poor: preset.maxTemperature,
+              },
+            },
           };
         }
 
-        if (setting.forecast === ForecastType.WindSpeed && setting.setting === ForecastSettingType.Upper) {
+        if (
+          (setting.forecast === ForecastType.WindSpeed || setting.forecast === ForecastType.WindGusts) &&
+          setting.setting === ForecastSettingType.Thresholds
+        ) {
           return {
             ...setting,
-            fairUpper: Math.round(preset.maxWindSpeed * 0.8),
-            poorUpper: preset.maxWindSpeed,
+            thresholds: {
+              ...setting.thresholds,
+              upper: {
+                fair: Math.round(preset.maxWindSpeed * 0.8),
+                poor: preset.maxWindSpeed,
+              },
+            },
           };
         }
 

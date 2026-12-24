@@ -4,7 +4,7 @@ import { vi } from 'vitest';
 
 import { ForecastType } from '../../../forecast/models/forecast';
 import { LimitService } from '../../../forecast/services/limit/limit.service';
-import { ForecastSetting } from '../../models/forecast-settings';
+import { ForecastSetting, ForecastThresholds } from '../../models/forecast-settings';
 import { SettingsService } from '../../services/settings/settings.service';
 import { ForecastSettingsComponent } from './forecast-settings.component';
 
@@ -12,11 +12,13 @@ describe('ForecastSettingsComponent', () => {
   let component: ForecastSettingsComponent;
   let fixture: ComponentFixture<ForecastSettingsComponent>;
 
+  type SettingChanges = { show?: boolean } | { thresholds: ForecastThresholds };
+
   type ComponentInternals = {
     cardSettings: () => ForecastSetting[];
     reorderAnnouncement: () => string;
     getSetting: (forecast: unknown) => ForecastSetting | undefined;
-    updateSetting: (forecast: ForecastSetting['forecast'], changes: Partial<ForecastSetting>) => void;
+    updateSetting: (forecast: ForecastSetting['forecast'], changes: SettingChanges) => void;
     selectDrone: (value: string) => void;
     updateShow: (forecast: ForecastSetting['forecast'], show: boolean) => void;
     moveSetting: (forecast: ForecastSetting['forecast'], forecastName: string, event: KeyboardEvent) => void;
@@ -76,22 +78,57 @@ describe('ForecastSettingsComponent', () => {
     expect(Array.from(row?.children ?? []).some((child) => child.matches('th[scope="row"]'))).toBe(true);
   });
 
-  it('switches to custom when a temperature limit changes', () => {
+  it('switches to custom when a temperature threshold changes', () => {
     const settings = TestBed.inject(SettingsService);
     const updateDrone = vi.spyOn(settings, 'updateDrone');
 
-    api().updateSetting(ForecastType.Temperature, { fairUpper: 30 });
+    api().updateSetting(ForecastType.Temperature, {
+      thresholds: {
+        lower: { fair: -5, poor: -10 },
+        upper: { fair: 30, poor: 40 },
+      },
+    });
 
     expect(updateDrone).toHaveBeenCalledWith('custom');
     expect(settings.settings().drone).toBe('custom');
     expect(
       settings.settings().forecasts.find((setting) => setting.forecast === ForecastType.Temperature),
     ).toMatchObject({
-      fairUpper: 30,
+      thresholds: {
+        lower: { fair: -5, poor: -10 },
+        upper: { fair: 30, poor: 40 },
+      },
     });
   });
 
-  it('does not switch to custom when a non-limit setting changes', () => {
+  it('switches to custom when a wind speed threshold changes', () => {
+    const settings = TestBed.inject(SettingsService);
+    const updateDrone = vi.spyOn(settings, 'updateDrone');
+
+    api().updateSetting(ForecastType.WindSpeed, {
+      thresholds: {
+        upper: { fair: 30, poor: 38 },
+      },
+    });
+
+    expect(updateDrone).toHaveBeenCalledWith('custom');
+  });
+
+  it('switches to custom when a wind gust threshold changes', () => {
+    const settings = TestBed.inject(SettingsService);
+    const updateDrone = vi.spyOn(settings, 'updateDrone');
+
+    api().updateSetting(ForecastType.WindGusts, {
+      thresholds: {
+        upper: { fair: 30, poor: 38 },
+      },
+    });
+
+    expect(updateDrone).toHaveBeenCalledWith('custom');
+    expect(settings.settings().drone).toBe('custom');
+  });
+
+  it('does not switch to custom when a non-threshold setting changes', () => {
     const updateDrone = vi.spyOn(TestBed.inject(SettingsService), 'updateDrone');
 
     api().updateSetting(ForecastType.Temperature, { show: false });
@@ -99,16 +136,24 @@ describe('ForecastSettingsComponent', () => {
     expect(updateDrone).not.toHaveBeenCalled();
   });
 
-  it('does not switch to custom when an unrelated forecast limit changes', () => {
+  it('does not switch to custom when an unrelated forecast threshold changes', () => {
     const settings = TestBed.inject(SettingsService);
     const updateDrone = vi.spyOn(settings, 'updateDrone');
 
-    api().updateSetting(ForecastType.WindGusts, { fairUpper: 30 });
+    api().updateSetting(ForecastType.Visibility, {
+      thresholds: {
+        lower: { fair: 4, poor: 1 },
+      },
+    });
 
     expect(updateDrone).not.toHaveBeenCalled();
-    expect(settings.settings().forecasts.find((setting) => setting.forecast === ForecastType.WindGusts)).toMatchObject({
-      fairUpper: 30,
-    });
+    expect(settings.settings().forecasts.find((setting) => setting.forecast === ForecastType.Visibility)).toMatchObject(
+      {
+        thresholds: {
+          lower: { fair: 4, poor: 1 },
+        },
+      },
+    );
   });
 
   it('sets custom when the custom drone preset is selected', () => {
@@ -266,7 +311,7 @@ describe('ForecastSettingsComponent', () => {
     expect(document.body.classList.contains('forecast-settings-dragging')).toBe(false);
   });
 
-  it('applies and retains a drone preset until a related limit changes', () => {
+  it('applies and retains a drone preset until a related threshold changes', () => {
     api().selectDrone('DJI Mini 4 Pro');
     fixture.detectChanges();
 
@@ -279,15 +324,22 @@ describe('ForecastSettingsComponent', () => {
     const forecasts = TestBed.inject(LimitService).cardSettings();
 
     expect(forecasts.find((setting) => setting.forecast === ForecastType.Temperature)).toMatchObject({
-      fairLower: -5,
-      poorLower: -10,
-      fairUpper: 35,
-      poorUpper: 40,
+      thresholds: {
+        lower: { fair: -5, poor: -10 },
+        upper: { fair: 35, poor: 40 },
+      },
     });
 
     expect(forecasts.find((setting) => setting.forecast === ForecastType.WindSpeed)).toMatchObject({
-      fairUpper: 30,
-      poorUpper: 38,
+      thresholds: {
+        upper: { fair: 30, poor: 38 },
+      },
+    });
+
+    expect(forecasts.find((setting) => setting.forecast === ForecastType.WindGusts)).toMatchObject({
+      thresholds: {
+        upper: { fair: 30, poor: 38 },
+      },
     });
 
     fixture.destroy();
@@ -302,7 +354,11 @@ describe('ForecastSettingsComponent', () => {
     expect((component as unknown as { selectedDrone: () => string }).selectedDrone()).toBe('DJI Mini 4 Pro');
     expect(fixture.nativeElement.querySelector('#drone-preset').value).toBe('DJI Mini 4 Pro');
 
-    api().updateSetting(ForecastType.Temperature, { fairUpper: 39 });
+    api().updateSetting(ForecastType.WindGusts, {
+      thresholds: {
+        upper: { fair: 29, poor: 38 },
+      },
+    });
 
     fixture.detectChanges();
 

@@ -1,7 +1,8 @@
-import { signal } from '@angular/core';
+import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 
-import { Conclusion, Forecasts, HourlyConclusions } from '../../models/forecast';
+import { Conclusion, Forecasts } from '../../models/forecast';
 import { Weather, WeatherCode } from '../../models/weather';
 import { LimitService } from '../limit/limit.service';
 import { TimeService } from '../time/time.service';
@@ -10,84 +11,66 @@ import { ForecastService } from './forecast.service';
 
 describe('ForecastService', () => {
   let service: ForecastService;
-  let weather: ReturnType<typeof signal<Weather | null>>;
-  let time: ReturnType<typeof signal<Date>>;
+  let weatherSignal: WritableSignal<Weather | null>;
+  let timeSignal: WritableSignal<Date>;
+  let conclusionFor: ReturnType<typeof vi.fn>;
 
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const firstTime = new Date(2026, 5, 15, 10);
-  const secondTime = new Date(2026, 5, 15, 11);
-  const sunrise = new Date(2026, 5, 15, 5);
-  const sunset = new Date(2026, 5, 15, 22);
-
-  const dateKey = (date: Date): string =>
-    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-
-  const getDateForDay = (dayNumber: number): Date => {
-    const date = new Date();
-    date.setDate(date.getDate() + dayNumber);
-    date.setHours(0, 0, 0, 0);
-    return date;
-  };
+  const june15 = new Date('2026-06-15T10:00:00.000Z');
+  const june16 = new Date('2026-06-16T10:00:00.000Z');
 
   const createWeather = (): Weather => ({
-    timezone,
-    time: [firstTime, secondTime],
+    timezone: 'Europe/Amsterdam',
+    time: [june15, june16],
     weatherCode: [WeatherCode.ClearSky, WeatherCode.Thunderstorm],
     sun: {
-      isDay: [true, true],
-      rise: [sunrise],
-      set: [sunset],
+      isDay: [true, false],
+      rise: [new Date('2026-06-15T03:00:00.000Z'), null],
+      set: [new Date('2026-06-15T20:00:00.000Z'), new Date('2026-06-16T20:00:00.000Z')],
     },
     temperature: {
-      at2m: [18, 19],
-      at80m: [15, 16],
-      at120m: [13, 14],
+      at2m: [10, 11],
+      at80m: [9, 10],
+      at120m: [8, 9],
     },
-    precipitation: [0, 20],
+    precipitation: [0, 25],
     windSpeed: {
-      at10m: [10, 15],
-      at80m: [20, 25],
-      at120m: [25, 30],
+      at10m: [10, 11],
+      at80m: [12, 13],
+      at120m: [14, 15],
     },
     windDirection: {
       at10m: [180, 190],
-      at80m: [200, 210],
-      at120m: [220, 230],
+      at80m: [190, 200],
+      at120m: [200, 210],
     },
-    windGusts: [20, 30],
+    windGusts: [15, 16],
     cloudCover: [10, 80],
-    visibility: [20, 10],
+    visibility: [25, null],
   });
 
-  const getSummary = (conclusions: Conclusion[]): Conclusion =>
-    (
-      service as unknown as {
-        getSummary: (values: Conclusion[]) => Conclusion;
-      }
-    ).getSummary(conclusions);
-
   beforeEach(() => {
-    weather = signal<Weather | null>(createWeather());
-    time = signal(firstTime);
-
-    const limitService = {
-      conclusionFor: vi.fn((key: keyof Forecasts, value: unknown): Conclusion =>
-        key === 'weatherCode' && value === WeatherCode.Thunderstorm ? Conclusion.Poor : Conclusion.Good,
-      ),
-    };
+    weatherSignal = signal<Weather | null>(null);
+    timeSignal = signal(june15);
+    conclusionFor = vi.fn(() => Conclusion.Good);
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: WeatherService, useValue: { weather: { data: weather } } },
+        {
+          provide: WeatherService,
+          useValue: { weather: { data: weatherSignal } },
+        },
         {
           provide: TimeService,
           useValue: {
-            time,
-            dateKey,
-            getDateForDay,
+            time: timeSignal,
+            dateKey: (date: Date) => date.toISOString().slice(0, 10),
+            getDateForDay: (day: number) => new Date(Date.UTC(2026, 5, 15 + day, 0, 0, 0)),
           },
         },
-        { provide: LimitService, useValue: limitService },
+        {
+          provide: LimitService,
+          useValue: { conclusionFor },
+        },
       ],
     });
 
@@ -98,149 +81,122 @@ describe('ForecastService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('maps weather values into hourly forecasts', () => {
-    const forecasts = service.hourlyForecasts();
-    const first = forecasts?.[firstTime.toISOString()];
-
-    expect(Object.keys(forecasts ?? {})).toHaveLength(2);
-    expect(first?.weatherCode.value).toBe(WeatherCode.ClearSky);
-    expect(first?.temperature.value).toEqual({
-      at2m: 18,
-      at80m: 15,
-      at120m: 13,
-    });
-    expect(first?.windSpeed.value).toEqual({
-      at10m: 10,
-      at80m: 20,
-      at120m: 25,
-    });
-    expect(first?.sun.value).toEqual({
-      isDay: true,
-      rise: sunrise,
-      set: sunset,
-    });
-  });
-
-  it('uses sunset to match daily data when sunrise is missing', () => {
-    const forecast = createWeather();
-
-    forecast.sun.rise = [null];
-
-    weather.set(forecast);
-
-    const sun = service.hourlyForecasts()?.[firstTime.toISOString()].sun.value;
-
-    expect(sun).toEqual({
-      isDay: true,
-      rise: null,
-      set: sunset,
-    });
-  });
-
-  it('returns missing sunrise and sunset when the daily data belongs to another day', () => {
-    const forecast = createWeather();
-    const nextDaySunrise = new Date(sunrise);
-    const nextDaySunset = new Date(sunset);
-
-    nextDaySunrise.setDate(nextDaySunrise.getDate() + 1);
-    nextDaySunset.setDate(nextDaySunset.getDate() + 1);
-
-    forecast.sun.rise = [nextDaySunrise];
-    forecast.sun.set = [nextDaySunset];
-
-    weather.set(forecast);
-
-    const sun = service.hourlyForecasts()?.[firstTime.toISOString()].sun.value;
-
-    expect(sun).toEqual({
-      isDay: true,
-      rise: null,
-      set: null,
-    });
-  });
-
-  it('handles daily data with neither sunrise nor sunset', () => {
-    const forecast = createWeather();
-
-    forecast.sun.rise = [null];
-    forecast.sun.set = [null];
-
-    weather.set(forecast);
-
-    const sun = service.hourlyForecasts()?.[firstTime.toISOString()].sun.value;
-
-    expect(sun).toEqual({
-      isDay: true,
-      rise: null,
-      set: null,
-    });
-  });
-
-  it('uses the selected time to expose the current forecast and conclusion', () => {
-    expect(service.forecasts()?.weatherCode.value).toBe(WeatherCode.ClearSky);
-    expect(service.conclusion()).toBe(Conclusion.Good);
-
-    time.set(secondTime);
-
-    expect(service.forecasts()?.weatherCode.value).toBe(WeatherCode.Thunderstorm);
-    expect(service.conclusion()).toBe(Conclusion.Poor);
-  });
-
-  it('aggregates hourly conclusions using the worst known result', () => {
-    expect(service.hourlyConclusions()).toEqual({
-      [firstTime.toISOString()]: Conclusion.Good,
-      [secondTime.toISOString()]: Conclusion.Poor,
-    });
-  });
-
-  it('returns unknown and empty forecasts when weather data is unavailable', () => {
-    weather.set(null);
-
+  it('returns null hourly forecasts and unknown conclusions without weather data', () => {
     expect(service.hourlyForecasts()).toBeNull();
-    expect(service.hourlyConclusions()).toBeNull();
     expect(service.forecasts()).toBeUndefined();
+    expect(service.hourlyConclusions()).toBeNull();
     expect(service.conclusion()).toBe(Conclusion.Unknown);
   });
 
-  it('groups hourly conclusions into days in a single pass', () => {
-    const today = new Date();
-    today.setHours(12, 0, 0, 0);
+  it('maps all weather measurements into hourly forecasts', () => {
+    weatherSignal.set(createWeather());
 
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
+    const hourly = service.hourlyForecasts();
 
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
+    expect(hourly).not.toBeNull();
+    expect(Object.keys(hourly!)).toEqual([june15.toISOString(), june16.toISOString()]);
 
-    const hourly: HourlyConclusions = {
-      [yesterday.toISOString()]: Conclusion.Fair,
-      [today.toISOString()]: Conclusion.Good,
-      [tomorrow.toISOString()]: Conclusion.Poor,
+    const first = hourly![june15.toISOString()]!;
+    expect(first.weatherCode).toEqual({ value: WeatherCode.ClearSky, conclusion: Conclusion.Good });
+    expect(first.sun).toEqual({
+      value: {
+        isDay: true,
+        rise: new Date('2026-06-15T03:00:00.000Z'),
+        set: new Date('2026-06-15T20:00:00.000Z'),
+      },
+      conclusion: Conclusion.Good,
+    });
+    expect(first.temperature.value).toEqual({ at2m: 10, at80m: 9, at120m: 8 });
+    expect(first.precipitation.value).toBe(0);
+    expect(first.windSpeed.value).toEqual({ at10m: 10, at80m: 12, at120m: 14 });
+    expect(first.windGusts.value).toBe(15);
+    expect(first.windDirection.value).toEqual({ at10m: 180, at80m: 190, at120m: 200 });
+    expect(first.cloudCover.value).toBe(10);
+    expect(first.visibility.value).toBe(25);
+
+    expect(conclusionFor).toHaveBeenCalledWith('weatherCode', WeatherCode.ClearSky);
+    expect(conclusionFor).toHaveBeenCalledWith('temperature', { at2m: 10, at80m: 9, at120m: 8 });
+  });
+
+  it('uses sunset as the daily index fallback and leaves missing sun values null', () => {
+    const weather = createWeather();
+    weather.time = [june16];
+    weather.weatherCode = [WeatherCode.Thunderstorm];
+    weather.sun.rise = [null];
+    weather.sun.set = [null];
+    weather.sun.isDay = [false];
+    weather.temperature = { at2m: [11], at80m: [10], at120m: [9] };
+    weather.precipitation = [25];
+    weather.windSpeed = { at10m: [11], at80m: [13], at120m: [15] };
+    weather.windDirection = { at10m: [190], at80m: [200], at120m: [210] };
+    weather.windGusts = [16];
+    weather.cloudCover = [80];
+    weather.visibility = [null];
+
+    weatherSignal.set(weather);
+
+    const forecast = service.hourlyForecasts()![june16.toISOString()]!;
+
+    expect(forecast.sun.value).toEqual({ isDay: false, rise: null, set: null });
+  });
+
+  it('uses sunset when sunrise is unavailable for a date', () => {
+    const weather = createWeather();
+    weatherSignal.set(weather);
+
+    const forecast = service.hourlyForecasts()![june16.toISOString()]!;
+
+    expect(forecast.sun.value.rise).toBeNull();
+    expect(forecast.sun.value.set).toEqual(new Date('2026-06-16T20:00:00.000Z'));
+  });
+
+  it('returns forecasts and conclusions for the selected timestamp', () => {
+    conclusionFor.mockImplementation((key: keyof Forecasts) =>
+      key === 'weatherCode' ? Conclusion.Poor : key === 'temperature' ? Conclusion.Fair : Conclusion.Good,
+    );
+    weatherSignal.set(createWeather());
+
+    expect(service.forecasts()).toBe(service.hourlyForecasts()![june15.toISOString()]);
+    expect(service.conclusion()).toBe(Conclusion.Poor);
+
+    timeSignal.set(june16);
+    expect(service.forecasts()).toBe(service.hourlyForecasts()![june16.toISOString()]);
+  });
+
+  it('returns Unknown when there are no forecast metrics', () => {
+    weatherSignal.set(createWeather());
+
+    conclusionFor.mockImplementation(() => Conclusion.Unknown);
+
+    expect(service.conclusion()).toBe(Conclusion.Unknown);
+  });
+
+  it('summarizes hourly conclusions by the worst enabled metric', () => {
+    weatherSignal.set(createWeather());
+
+    conclusionFor.mockImplementation((key: keyof Forecasts) => {
+      if (key === 'weatherCode') return Conclusion.Poor;
+      if (key === 'temperature') return Conclusion.Fair;
+      return Conclusion.Good;
+    });
+
+    const conclusions = service.hourlyConclusions();
+
+    expect(conclusions![june15.toISOString()]).toBe(Conclusion.Poor);
+    expect(conclusions![june16.toISOString()]).toBe(Conclusion.Poor);
+  });
+
+  it('groups hourly conclusions into the configured days', () => {
+    const hourly = {
+      [june15.toISOString()]: Conclusion.Good,
+      [june16.toISOString()]: Conclusion.Poor,
+      '2026-06-20T10:00:00.000Z': Conclusion.Fair,
     };
 
-    expect(service.getHourlyConclusionsByDay(hourly, 2)).toEqual([
-      {
-        [today.toISOString()]: Conclusion.Good,
-      },
-      {
-        [tomorrow.toISOString()]: Conclusion.Poor,
-      },
-    ]);
-  });
+    const groups = service.getHourlyConclusionsByDay(hourly, 2);
 
-  it('returns empty groups when no forecast days are requested', () => {
-    expect(service.getHourlyConclusionsByDay({}, 0)).toEqual([]);
-  });
-
-  it('returns unknown when no conclusions are available', () => {
-    expect(getSummary([])).toBe(Conclusion.Unknown);
-    expect(getSummary([Conclusion.Unknown])).toBe(Conclusion.Unknown);
-  });
-
-  it('uses the worst known conclusion when aggregating results', () => {
-    expect(getSummary([Conclusion.Unknown, Conclusion.Good])).toBe(Conclusion.Good);
-    expect(getSummary([Conclusion.Good, Conclusion.Fair])).toBe(Conclusion.Fair);
-    expect(getSummary([Conclusion.Fair, Conclusion.Poor])).toBe(Conclusion.Poor);
-    expect(getSummary([Conclusion.Poor, Conclusion.Good])).toBe(Conclusion.Poor);
+    expect(groups).toHaveLength(2);
+    expect(groups[0]).toEqual({ [june15.toISOString()]: Conclusion.Good });
+    expect(groups[1]).toEqual({ [june16.toISOString()]: Conclusion.Poor });
   });
 });

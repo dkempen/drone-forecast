@@ -4,11 +4,9 @@ import { AssessmentAltitude } from '../../../settings/models/app-settings';
 import {
   ForecastSetting,
   ForecastSettingConditions,
-  ForecastSettingLower,
-  ForecastSettingLowerUpper,
   ForecastSettingSun,
+  ForecastSettingThresholds,
   ForecastSettingType,
-  ForecastSettingUpper,
 } from '../../../settings/models/forecast-settings';
 import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { Conclusion, Forecasts, ForecastType } from '../../models/forecast';
@@ -89,12 +87,8 @@ export class LimitService {
         return this.concludeConditions(value, setting);
       case ForecastSettingType.Sun:
         return this.concludeSun(value, setting);
-      case ForecastSettingType.Lower:
-        return this.concludeLowerLimit(value, setting);
-      case ForecastSettingType.Upper:
-        return this.concludeUpperLimit(value, setting);
-      case ForecastSettingType.LowerUpper:
-        return this.concludeLowerUpperLimit(value, setting);
+      case ForecastSettingType.Thresholds:
+        return this.concludeThresholds(value, setting);
     }
   }
 
@@ -134,60 +128,26 @@ export class LimitService {
     return conclusion ?? Conclusion.Good;
   }
 
-  private concludeLowerLimit(value: unknown, setting: ForecastSettingLower): Conclusion {
-    const number = this.toNumber(value);
-
-    if (number === null) {
-      return Conclusion.Unknown;
-    }
-    if (setting.poorLower !== null && setting.poorLower !== undefined && number < setting.poorLower) {
-      return Conclusion.Poor;
-    }
-    if (setting.fairLower !== null && setting.fairLower !== undefined && number < setting.fairLower) {
-      return Conclusion.Fair;
-    }
-
-    return Conclusion.Good;
-  }
-
-  private concludeUpperLimit(value: unknown, setting: ForecastSettingUpper): Conclusion {
-    const number = this.toNumber(value);
-
-    if (number === null) {
-      return Conclusion.Unknown;
-    }
-    if (setting.poorUpper !== null && setting.poorUpper !== undefined && number > setting.poorUpper) {
-      return Conclusion.Poor;
-    }
-    if (setting.fairUpper !== null && setting.fairUpper !== undefined && number > setting.fairUpper) {
-      return Conclusion.Fair;
-    }
-
-    return Conclusion.Good;
-  }
-
-  private concludeLowerUpperLimit(value: unknown, setting: ForecastSettingLowerUpper): Conclusion {
+  private concludeThresholds(value: unknown, setting: ForecastSettingThresholds): Conclusion {
     const number = this.toNumber(value);
 
     if (number === null) {
       return Conclusion.Unknown;
     }
 
-    const poorLowerExceeded =
-      setting.poorLower !== null && setting.poorLower !== undefined && number < setting.poorLower;
-    const poorUpperExceeded =
-      setting.poorUpper !== null && setting.poorUpper !== undefined && number > setting.poorUpper;
+    const { lower, upper } = setting.thresholds;
 
-    if (poorLowerExceeded || poorUpperExceeded) {
+    const poorExceeded =
+      (lower?.poor !== undefined && number < lower.poor) || (upper?.poor !== undefined && number > upper.poor);
+
+    if (poorExceeded) {
       return Conclusion.Poor;
     }
 
-    const fairLowerExceeded =
-      setting.fairLower !== null && setting.fairLower !== undefined && number < setting.fairLower;
-    const fairUpperExceeded =
-      setting.fairUpper !== null && setting.fairUpper !== undefined && number > setting.fairUpper;
+    const fairExceeded =
+      (lower?.fair !== undefined && number < lower.fair) || (upper?.fair !== undefined && number > upper.fair);
 
-    if (fairLowerExceeded || fairUpperExceeded) {
+    if (fairExceeded) {
       return Conclusion.Fair;
     }
 

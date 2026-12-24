@@ -44,8 +44,9 @@ describe('LimitService', () => {
   it('returns Good when no limits are configured', () => {
     setForecastSetting({
       forecast: ForecastType.WindSpeed,
-      setting: ForecastSettingType.None,
+      setting: ForecastSettingType.Thresholds,
       show: true,
+      thresholds: {},
     });
 
     expect(service.conclusionFor('windSpeed', 20)).toBe(Conclusion.Good);
@@ -54,10 +55,11 @@ describe('LimitService', () => {
   it('returns Unknown for missing values when a setting is enabled', () => {
     setForecastSetting({
       forecast: ForecastType.Visibility,
-      setting: ForecastSettingType.Lower,
+      setting: ForecastSettingType.Thresholds,
       show: true,
-      fairLower: 3,
-      poorLower: 1,
+      thresholds: {
+        lower: { fair: 3, poor: 1 },
+      },
     });
 
     expect(service.conclusionFor('visibility', null)).toBe(Conclusion.Unknown);
@@ -122,13 +124,14 @@ describe('LimitService', () => {
     expect(service.conclusionFor('visibility', 20)).toBe(Conclusion.Good);
   });
 
-  it('evaluates lower limits', () => {
+  it('evaluates lower thresholds', () => {
     setForecastSetting({
       forecast: ForecastType.Visibility,
-      setting: ForecastSettingType.Lower,
+      setting: ForecastSettingType.Thresholds,
       show: true,
-      fairLower: 3,
-      poorLower: 1,
+      thresholds: {
+        lower: { fair: 3, poor: 1 },
+      },
     });
 
     expect(service.conclusionFor('visibility', 0)).toBe(Conclusion.Poor);
@@ -136,13 +139,14 @@ describe('LimitService', () => {
     expect(service.conclusionFor('visibility', 3)).toBe(Conclusion.Good);
   });
 
-  it('evaluates upper limits', () => {
+  it('evaluates upper thresholds', () => {
     setForecastSetting({
       forecast: ForecastType.WindSpeed,
-      setting: ForecastSettingType.Upper,
+      setting: ForecastSettingType.Thresholds,
       show: true,
-      fairUpper: 38,
-      poorUpper: 42,
+      thresholds: {
+        upper: { fair: 38, poor: 42 },
+      },
     });
 
     expect(service.conclusionFor('windSpeed', 43)).toBe(Conclusion.Poor);
@@ -150,15 +154,15 @@ describe('LimitService', () => {
     expect(service.conclusionFor('windSpeed', 38)).toBe(Conclusion.Good);
   });
 
-  it('evaluates lower and upper limits together', () => {
+  it('evaluates lower and upper thresholds together', () => {
     setForecastSetting({
       forecast: ForecastType.Temperature,
-      setting: ForecastSettingType.LowerUpper,
+      setting: ForecastSettingType.Thresholds,
       show: true,
-      fairLower: 3,
-      fairUpper: 35,
-      poorLower: 0,
-      poorUpper: 40,
+      thresholds: {
+        lower: { fair: 3, poor: 0 },
+        upper: { fair: 35, poor: 40 },
+      },
     });
 
     expect(service.conclusionFor('temperature', -1)).toBe(Conclusion.Poor);
@@ -168,13 +172,14 @@ describe('LimitService', () => {
     expect(service.conclusionFor('temperature', 41)).toBe(Conclusion.Poor);
   });
 
-  it('rounds measurements before evaluating limits', () => {
+  it('rounds measurements before evaluating thresholds', () => {
     setForecastSetting({
       forecast: ForecastType.Visibility,
-      setting: ForecastSettingType.Upper,
+      setting: ForecastSettingType.Thresholds,
       show: true,
-      fairUpper: 10,
-      poorUpper: 20,
+      thresholds: {
+        upper: { fair: 10, poor: 20 },
+      },
     });
 
     expect(service.conclusionFor('visibility', 10.4)).toBe(Conclusion.Good);
@@ -184,44 +189,45 @@ describe('LimitService', () => {
   it('returns Unknown for height values missing at the selected altitude', () => {
     setForecastSetting({
       forecast: ForecastType.Temperature,
-      setting: ForecastSettingType.Lower,
+      setting: ForecastSettingType.Thresholds,
       show: true,
-      poorLower: 0,
+      thresholds: {
+        lower: { poor: 0 },
+      },
     });
 
     expect(service.conclusionFor('temperature', { at2m: 20, at80m: null, at120m: 90 }, 80)).toBe(Conclusion.Unknown);
     expect(service.conclusionFor('temperature', '20')).toBe(Conclusion.Unknown);
   });
 
-  it('supports limits without optional thresholds', () => {
+  it('supports thresholds without optional values', () => {
     setForecastSetting({
       forecast: ForecastType.Visibility,
-      setting: ForecastSettingType.Lower,
+      setting: ForecastSettingType.Thresholds,
       show: true,
-      fairLower: undefined,
-      poorLower: undefined,
+      thresholds: {
+        lower: {},
+      },
     });
 
     expect(service.conclusionFor('visibility', 0)).toBe(Conclusion.Good);
 
     setForecastSetting({
       forecast: ForecastType.WindSpeed,
-      setting: ForecastSettingType.Upper,
+      setting: ForecastSettingType.Thresholds,
       show: true,
-      fairUpper: undefined,
-      poorUpper: undefined,
+      thresholds: {
+        upper: {},
+      },
     });
 
     expect(service.conclusionFor('windSpeed', 100)).toBe(Conclusion.Good);
 
     setForecastSetting({
       forecast: ForecastType.Temperature,
-      setting: ForecastSettingType.LowerUpper,
+      setting: ForecastSettingType.Thresholds,
       show: true,
-      fairLower: undefined,
-      poorLower: undefined,
-      fairUpper: undefined,
-      poorUpper: undefined,
+      thresholds: {},
     });
 
     expect(service.conclusionFor('temperature', 20)).toBe(Conclusion.Good);
@@ -230,9 +236,11 @@ describe('LimitService', () => {
   it('uses the configured assessment altitude and supports an explicit altitude', () => {
     setForecastSetting({
       forecast: ForecastType.Temperature,
-      setting: ForecastSettingType.Lower,
+      setting: ForecastSettingType.Thresholds,
       show: true,
-      poorLower: 0,
+      thresholds: {
+        lower: { poor: 0 },
+      },
     });
 
     const altitude: AssessmentAltitude = 80;
@@ -251,10 +259,11 @@ describe('LimitService', () => {
   it('uses the available 10m gust measurement regardless of assessment altitude', () => {
     setForecastSetting({
       forecast: ForecastType.WindGusts,
-      setting: ForecastSettingType.Upper,
+      setting: ForecastSettingType.Thresholds,
       show: true,
-      fairUpper: 38,
-      poorUpper: 42,
+      thresholds: {
+        upper: { fair: 38, poor: 42 },
+      },
     });
 
     settingsService.updateAppSettings({ assessmentAltitude: 80 });
