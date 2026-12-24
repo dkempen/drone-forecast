@@ -143,15 +143,21 @@ When a configured metric has unavailable data, its unknown result does not overr
 
 ## Security
 
-The published Docker image includes several security measures:
+The published Docker image:
 
 - Runs as a non-root user (`10001:10001`).
-- Read-only container filesystem.
-- All Linux capabilities dropped.
-- No privilege escalation (`no-new-privileges`).
-- Minimal distroless runtime image.
-- Multi-platform images built using Docker Buildx.
-- Build provenance attestations published to GitHub.
+- Uses a minimal Static Web Server runtime image.
+- Contains the built static application files, rather than the Node.js build environment.
+
+The recommended Docker Compose configuration additionally:
+
+- Uses a read-only container filesystem.
+- Drops all Linux capabilities.
+- Disables privilege escalation with `no-new-privileges`.
+
+These Compose restrictions are runtime configuration and are not embedded in the published image. Apply equivalent restrictions when deploying with another container orchestrator.
+
+Images are built for multiple platforms using Docker. Build provenance attestations are published to GitHub.
 
 ## Development
 

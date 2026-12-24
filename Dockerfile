@@ -15,3 +15,4 @@ FROM ghcr.io/static-web-server/static-web-server:3.0.0-beta.6@sha256:d650a298057
 
 COPY sws.toml .
 COPY --from=build /app/dist/drone-forecast/browser /public
+USER 10001:10001
