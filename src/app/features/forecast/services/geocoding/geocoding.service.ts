@@ -1,26 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, Signal } from '@angular/core';
 import { injectQuery, toResource } from '@tanstack/angular-query';
-import { firstValueFrom, Observable, takeUntil } from 'rxjs';
+import { firstValueFrom, takeUntil } from 'rxjs';
+import { abortNotifier } from '../../../../shared/util/abort-notifier/abort-notifier';
 import { GeocodingResponse, geocodingResponseSchema } from './geocoding-response.schema';
 
-export function abortNotifier(signal: AbortSignal): Observable<void> {
-  return new Observable<void>((subscriber) => {
-    const onAbort = (): void => {
-      subscriber.next();
-      subscriber.complete();
-    };
-
-    if (signal.aborted) {
-      onAbort();
-      return;
-    }
-
-    signal.addEventListener('abort', onAbort, { once: true });
-
-    return () => signal.removeEventListener('abort', onAbort);
-  });
-}
+const REQUEST_TIMEOUT_MS = 15_000;
 
 @Injectable({
   providedIn: 'root',
@@ -42,6 +27,7 @@ export class GeocodingService {
               this.http
                 .get<unknown>('https://geocoding-api.open-meteo.com/v1/search', {
                   params: { name, language: languageCode },
+                  timeout: REQUEST_TIMEOUT_MS,
                 })
                 .pipe(takeUntil(abortNotifier(signal))),
             );

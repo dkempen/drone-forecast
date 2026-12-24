@@ -210,6 +210,7 @@ describe('WeatherService', () => {
     expect(request.request.method).toBe('GET');
     expect(request.request.params.get('latitude')).toBe('52.37');
     expect(request.request.params.get('longitude')).toBe('4.9');
+    expect(request.request.timeout).toBe(15_000);
 
     request.flush(createResponse());
 

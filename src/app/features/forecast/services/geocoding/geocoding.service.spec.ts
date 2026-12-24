@@ -4,7 +4,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
-import { abortNotifier, GeocodingService } from './geocoding.service';
+import { GeocodingService } from './geocoding.service';
 
 describe('GeocodingService', () => {
   let service: GeocodingService;
@@ -22,36 +22,6 @@ describe('GeocodingService', () => {
     TestBed.resetTestingModule();
   });
 
-  it('notifies immediately when an abort signal is already aborted', async () => {
-    const controller = new AbortController();
-    controller.abort();
-
-    const next = vi.fn();
-    const complete = vi.fn();
-
-    abortNotifier(controller.signal).subscribe({ next, complete });
-
-    expect(next).toHaveBeenCalledOnce();
-    expect(complete).toHaveBeenCalledOnce();
-  });
-
-  it('notifies and removes its listener when an abort signal fires', () => {
-    const controller = new AbortController();
-    const next = vi.fn();
-    const complete = vi.fn();
-    const removeEventListener = vi.spyOn(controller.signal, 'removeEventListener');
-
-    const subscription = abortNotifier(controller.signal).subscribe({ next, complete });
-
-    controller.abort();
-
-    expect(next).toHaveBeenCalledOnce();
-    expect(complete).toHaveBeenCalledOnce();
-
-    subscription.unsubscribe();
-    expect(removeEventListener).toHaveBeenCalledOnce();
-  });
-
   it('searches Open-Meteo and maps results to forecast locations', async () => {
     const query = signal(' Amsterdam ');
     const language = signal('nl');
@@ -63,6 +33,7 @@ describe('GeocodingService', () => {
 
     expect(request.request.params.get('name')).toBe('Amsterdam');
     expect(request.request.params.get('language')).toBe('nl');
+    expect(request.request.timeout).toBe(15_000);
 
     request.flush({
       results: [

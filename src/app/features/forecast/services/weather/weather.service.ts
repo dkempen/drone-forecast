@@ -2,7 +2,8 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable } from '@angular/core';
 import { injectQuery } from '@tanstack/angular-query';
-import { firstValueFrom, fromEvent, takeUntil } from 'rxjs';
+import { firstValueFrom, takeUntil } from 'rxjs';
+import { abortNotifier } from '../../../../shared/util/abort-notifier/abort-notifier';
 import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { Weather, WeatherCode } from '../../models/weather';
 import { LocationService } from '../location/location.service';
@@ -10,6 +11,7 @@ import { WeatherResponse, weatherResponseSchema } from './weather-response.schem
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 const REFRESH_INTERVAL_MS = 1 * 60 * 60 * 1000;
+const REQUEST_TIMEOUT_MS = 15_000;
 
 const KNOWN_WEATHER_CODES = new Set<number>(
   Object.values(WeatherCode).filter((value): value is WeatherCode => typeof value === 'number'),
@@ -73,8 +75,9 @@ export class WeatherService {
                 daily: 'sunrise,sunset',
                 models: 'best_match',
               },
+              timeout: REQUEST_TIMEOUT_MS,
             })
-            .pipe(takeUntil(fromEvent(signal, 'abort'))),
+            .pipe(takeUntil(abortNotifier(signal))),
         );
 
         return weatherResponseSchema.parse(response);
