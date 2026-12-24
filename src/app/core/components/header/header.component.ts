@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, ViewChild } from '@angular/core';
+import { Component, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ForecastDataStatusComponent } from '../../../features/forecast/components/forecast-data-status/forecast-data-status.component';
@@ -20,10 +20,9 @@ import { SettingsModalComponent } from '../../../features/settings/modals/settin
   styleUrl: './header.component.scss',
 })
 export class HeaderComponent {
-  @ViewChild(SettingsModalComponent)
-  private settingsModal!: SettingsModalComponent;
+  private readonly settingsModal = viewChild.required(SettingsModalComponent);
 
   protected openSettings(): void {
-    void this.settingsModal.open();
+    void this.settingsModal().open();
   }
 }

@@ -9,7 +9,7 @@ import {
   OnDestroy,
   signal,
   untracked,
-  ViewChild,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, throttleTime } from 'rxjs';
@@ -34,8 +34,7 @@ export class TextMorphComponent implements AfterViewInit, OnDestroy {
   public readonly pad = input<number>();
   public readonly suffix = input<string>('');
 
-  @ViewChild('target', { static: true })
-  private readonly target!: ElementRef<HTMLElement>;
+  private readonly target = viewChild.required<ElementRef<HTMLElement>>('target');
 
   private readonly document = inject(DOCUMENT);
   private readonly locale = inject(LocaleService).locale;
@@ -69,7 +68,7 @@ export class TextMorphComponent implements AfterViewInit, OnDestroy {
       this.morph?.destroy();
 
       this.morph = new TextMorph({
-        element: this.target.nativeElement,
+        element: this.target().nativeElement,
         locale,
         duration: this.getAnimationDuration(),
         disabled: !animated,
