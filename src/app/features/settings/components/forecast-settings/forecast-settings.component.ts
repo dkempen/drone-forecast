@@ -5,7 +5,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ForecastType } from '../../../forecast/models/forecast';
 import { CardService } from '../../../forecast/services/card/card.service';
 import { LimitService } from '../../../forecast/services/limit/limit.service';
-import { DronePresetSelection, droneSettings } from '../../models/drone-settings';
+import { droneSettings } from '../../models/drone-settings';
 import { ForecastSetting, ForecastSettingType } from '../../models/forecast-settings';
 import { SettingsService } from '../../services/settings/settings.service';
 import { ForecastSettingConditionsComponent } from '../forecast-setting-conditions/forecast-setting-conditions.component';
@@ -115,7 +115,7 @@ export class ForecastSettingsComponent implements OnDestroy {
       }),
     );
 
-    this.settingsService.updateDrone(preset.name as DronePresetSelection);
+    this.settingsService.updateDrone(preset.name);
   }
 
   protected updateShow(forecast: ForecastSetting['forecast'], show: boolean): void {

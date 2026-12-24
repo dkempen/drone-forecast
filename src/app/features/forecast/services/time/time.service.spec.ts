@@ -103,6 +103,19 @@ describe('TimeService', () => {
     expect(service.currentTimeIndex()).toBe(1);
   });
 
+  it('uses 23 actual hours when fallback times are needed on the spring DST transition', () => {
+    vi.setSystemTime(new Date('2026-03-29T00:30:00.000Z'));
+    weatherTimezone.set('Europe/Amsterdam');
+    weatherTimes.set([]);
+    TestBed.tick();
+
+    const times = service.selectedDayTimes();
+
+    expect(times).toHaveLength(23);
+    expect(times[0]).toEqual(new Date('2026-03-28T23:00:00.000Z'));
+    expect(times[22]).toEqual(new Date('2026-03-29T21:00:00.000Z'));
+  });
+
   it('keeps both occurrences of the repeated autumn hour selectable', () => {
     vi.setSystemTime(new Date('2026-10-25T01:30:00.000Z'));
     weatherTimezone.set('Europe/Amsterdam');
@@ -122,6 +135,19 @@ describe('TimeService', () => {
 
     service.hourNumber.set(3);
     expect(service.time()).toEqual(times[3]);
+  });
+
+  it('uses 25 actual hours when fallback times are needed on the autumn DST transition', () => {
+    vi.setSystemTime(new Date('2026-10-25T01:30:00.000Z'));
+    weatherTimezone.set('Europe/Amsterdam');
+    weatherTimes.set([]);
+    TestBed.tick();
+
+    const times = service.selectedDayTimes();
+
+    expect(times).toHaveLength(25);
+    expect(times[0]).toEqual(new Date('2026-10-24T22:00:00.000Z'));
+    expect(times[24]).toEqual(new Date('2026-10-25T22:00:00.000Z'));
   });
 
   it('updates whether the current time is selected', () => {

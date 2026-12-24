@@ -3,7 +3,7 @@ import { Language } from '../../../core/providers/i18n/i18n.provider';
 import { Conclusion, ForecastType } from '../../forecast/models/forecast';
 import { WeatherCode } from '../../forecast/models/weather';
 import { ASSESSMENT_ALTITUDES, FORECAST_DAYS } from './app-settings';
-import { droneSettings } from './drone-settings';
+import { DronePresetSelection, droneSettings } from './drone-settings';
 import { ForecastSettingType } from './forecast-settings';
 
 const forecastTypeSchema = z.enum(ForecastType);
@@ -100,6 +100,11 @@ const forecastSettingSchema = z.discriminatedUnion('setting', [
   }),
 ]);
 
+const dronePresetSchema = z.custom<DronePresetSelection>(
+  (value): value is DronePresetSelection =>
+    typeof value === 'string' && (value === 'custom' || droneSettings.some((drone) => drone.name === value)),
+);
+
 export const settingsSchema = z.object({
   app: appSettingsSchema,
   forecasts: z.array(forecastSettingSchema).superRefine((forecasts, context) => {
@@ -117,7 +122,7 @@ export const settingsSchema = z.object({
       seen.add(forecast.forecast);
     });
   }),
-  drone: z.string().refine((value) => value === 'custom' || droneSettings.some((drone) => drone.name === value)),
+  drone: dronePresetSchema,
   location: z.object({
     selected: locationSchema.nullable(),
     favorites: z.array(locationSchema),

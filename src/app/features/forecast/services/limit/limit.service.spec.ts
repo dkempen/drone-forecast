@@ -27,10 +27,10 @@ describe('LimitService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('returns Good when a forecast setting is missing or hidden', () => {
+  it('returns Unknown when a forecast setting is missing or hidden', () => {
     settingsService.updateForecasts(() => []);
 
-    expect(service.conclusionFor('windSpeed', 20)).toBe(Conclusion.Good);
+    expect(service.conclusionFor('windSpeed', 20)).toBe(Conclusion.Unknown);
 
     setForecastSetting({
       forecast: ForecastType.WindSpeed,
@@ -38,7 +38,7 @@ describe('LimitService', () => {
       show: false,
     });
 
-    expect(service.conclusionFor('windSpeed', 20)).toBe(Conclusion.Good);
+    expect(service.conclusionFor('windSpeed', 20)).toBe(Conclusion.Unknown);
   });
 
   it('returns Good when no limits are configured', () => {

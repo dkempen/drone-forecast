@@ -157,7 +157,15 @@ export class TimeService {
       return times;
     }
 
-    return Array.from({ length: 24 }, (_, hour) => this.getDateForDay(dayNumber, hour));
+    const start = this.getDateForDay(dayNumber).getTime();
+    const end = this.getDateForDay(dayNumber + 1).getTime();
+    const fallbackTimes: Date[] = [];
+
+    for (let timestamp = start; timestamp < end; timestamp += 60 * 60 * 1000) {
+      fallbackTimes.push(new Date(timestamp));
+    }
+
+    return fallbackTimes;
   }
 
   private getCurrentTimeIndex(times: Date[], timestamp: number): number {

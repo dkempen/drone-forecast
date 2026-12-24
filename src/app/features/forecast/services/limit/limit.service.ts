@@ -29,9 +29,9 @@ export class LimitService {
     const cardType = this.cardTypeForForecastKey(key);
     const setting = this.cardSettings().find((x) => x.forecast === cardType);
 
-    // One Show setting intentionally controls both card visibility and participation in the overall assessment.
+    // Hidden or unconfigured metrics are not part of the assessment.
     if (!setting || !setting.show) {
-      return Conclusion.Good;
+      return Conclusion.Unknown;
     }
 
     return this.conclude(this.valueAtAltitude(key, value, altitude), setting);
