@@ -2,6 +2,7 @@ import { computed, signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
+import { LocaleService } from '../../../../core/services/i10n/i10n.service';
 import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { WeatherService } from '../weather/weather.service';
 import { TimeService } from './time.service';
@@ -11,6 +12,7 @@ describe('TimeService', () => {
   let settingsService: SettingsService;
   let weatherTimezone: WritableSignal<string>;
   let weatherTimes: WritableSignal<Date[]>;
+  let locale: WritableSignal<string>;
 
   const createHourlyTimes = (start: string, count: number): Date[] => {
     const timestamp = new Date(start).getTime();
@@ -24,6 +26,7 @@ describe('TimeService', () => {
 
     weatherTimezone = signal(Intl.DateTimeFormat().resolvedOptions().timeZone);
     weatherTimes = signal(Array.from({ length: 7 * 24 }, (_, hour) => new Date(2026, 5, 15, hour)));
+    locale = signal('en-US');
 
     TestBed.configureTestingModule({
       providers: [
@@ -34,6 +37,10 @@ describe('TimeService', () => {
               data: computed(() => ({ timezone: weatherTimezone(), time: weatherTimes() })),
             },
           },
+        },
+        {
+          provide: LocaleService,
+          useValue: { locale: locale.asReadonly() },
         },
       ],
     });
@@ -146,11 +153,14 @@ describe('TimeService', () => {
     expect(service.dayNumber()).toBe(6);
   });
 
-  it('resets the selected day when it reaches the forecast-day limit', () => {
-    service.dayNumber.set(7);
+  it('preserves the selected day when the forecast range is increased', () => {
+    service.dayNumber.set(5);
     TestBed.tick();
 
-    expect(service.dayNumber()).toBe(0);
+    settingsService.updateAppSettings({ forecastDays: 14 });
+    TestBed.tick();
+
+    expect(service.dayNumber()).toBe(5);
   });
 
   it('resets the selected day when the forecast range is reduced', () => {

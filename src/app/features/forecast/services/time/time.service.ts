@@ -1,6 +1,7 @@
-import { computed, effect, inject, Injectable, linkedSignal, signal } from '@angular/core';
+import { computed, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { switchMap, timer } from 'rxjs';
+import { LocaleService } from '../../../../core/services/i10n/i10n.service';
 import { SettingsService } from '../../../settings/services/settings/settings.service';
 import { WeatherService } from '../weather/weather.service';
 
@@ -19,6 +20,7 @@ interface DateTimeParts {
 export class TimeService {
   private readonly weatherService = inject(WeatherService, { optional: true });
   private readonly settings = inject(SettingsService);
+  private readonly locale = inject(LocaleService).locale;
   private readonly currentTimestamp = signal(Date.now());
 
   public readonly timezone = computed(
@@ -27,7 +29,7 @@ export class TimeService {
 
   private readonly dateTimeFormatter = computed(
     () =>
-      new Intl.DateTimeFormat('en-CA', {
+      new Intl.DateTimeFormat(this.locale(), {
         timeZone: this.timezone(),
         calendar: 'gregory',
         numberingSystem: 'latn',
@@ -54,7 +56,11 @@ export class TimeService {
   });
 
   public readonly daysAhead = this.settings.select((x) => x.app.forecastDays);
-  public readonly dayNumber = signal(0);
+
+  public readonly dayNumber = linkedSignal<number, number>({
+    source: () => this.daysAhead(),
+    computation: (daysAhead, previous) => (previous && previous.value < daysAhead ? previous.value : 0),
+  });
 
   public readonly time = computed(() => {
     const times = this.selectedDayTimes();
@@ -86,12 +92,6 @@ export class TimeService {
           this.hourNumber.set(this.getCurrentTimeIndex(this.selectedDayTimes(), timestamp));
         }
       });
-
-    effect(() => {
-      if (this.dayNumber() >= this.daysAhead()) {
-        this.dayNumber.set(0);
-      }
-    });
   }
 
   public currentHour(): number {
