@@ -31,8 +31,8 @@ export class WeatherService {
     const location = this.location();
     const forecastDays = this.days();
 
-    // Coordinate-keyed forecasts are deliberately persisted so previously viewed locations remain available offline.
-    // Device coordinates remain transient settings-wise, even though their forecast cache is retained locally.
+    // Forecast queries for all locations, including device-derived coordinates, are deliberately persisted for offline use.
+    // Device coordinates stay transient in settings; only their coordinate-keyed forecast cache is retained locally.
     return {
       queryKey: ['weather', location?.latitude, location?.longitude, forecastDays],
       enabled: location !== null,

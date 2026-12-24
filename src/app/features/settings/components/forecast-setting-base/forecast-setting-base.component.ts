@@ -1,6 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { ForecastSettingBase } from '../../models/forecast-settings';
 
+// Intentionally a component: this base is extended by components.
 @Component({ template: '' })
 export abstract class ForecastSettingBaseComponent<TCardSettings extends ForecastSettingBase> {
   readonly setting = input.required<TCardSettings>();

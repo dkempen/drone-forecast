@@ -19,6 +19,7 @@ export class GeocodingService {
         const name = query().trim();
         const languageCode = language();
 
+        // Keep successful search results cached so previously searched locations remain available offline.
         return {
           queryKey: ['geocoding', name, languageCode],
           enabled: name.length >= 2,

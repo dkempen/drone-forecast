@@ -4,6 +4,7 @@ import { SettingsService } from '../../../settings/services/settings/settings.se
 import { AltitudeValues, Forecast, ForecastCard, ForecastValueType } from '../../models/forecast';
 import { ForecastService } from '../../services/forecast/forecast.service';
 
+// Intentionally a component: this base is extended by components.
 @Component({
   template: '',
   host: { class: 'col-6 md:col-4 lg:col-3' },

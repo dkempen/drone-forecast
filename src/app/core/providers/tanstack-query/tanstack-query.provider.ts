@@ -32,6 +32,7 @@ const storage = {
   },
 };
 
+// Do not filter persisted queries: forecasts for all locations, including device coordinates, and geocoding searches are retained for offline use.
 const persister = createAsyncStoragePersister({ storage, key: 'cache' });
 
 export function provideTanstackQuery(): EnvironmentProviders {
