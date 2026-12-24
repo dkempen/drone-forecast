@@ -26,7 +26,21 @@ describe('ForecastSettingLowerComponent', () => {
     fixture.detectChanges();
   });
 
-  it('emits the updated fair lower threshold', () => {
+  it('emits the updated fair lower threshold as a whole number', () => {
+    const changes: Partial<ForecastSettingLower>[] = [];
+    fixture.componentInstance.valueChange.subscribe((value) => changes.push(value));
+
+    const input = fixture.nativeElement.querySelector('#fair-lower-visibility') as HTMLInputElement;
+
+    expect(input.getAttribute('step')).toBe('1');
+
+    input.value = '2';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+
+    expect(changes).toEqual([{ fairLower: 2 }]);
+  });
+
+  it('rejects fractional threshold values', () => {
     const changes: Partial<ForecastSettingLower>[] = [];
     fixture.componentInstance.valueChange.subscribe((value) => changes.push(value));
 
@@ -35,7 +49,8 @@ describe('ForecastSettingLowerComponent', () => {
     input.value = '2.5';
     input.dispatchEvent(new Event('input', { bubbles: true }));
 
-    expect(changes).toEqual([{ fairLower: 2.5 }]);
+    expect(changes).toEqual([]);
+    expect(input.value).toBe('3');
   });
 
   it('emits undefined when the threshold is cleared', () => {

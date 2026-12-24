@@ -50,6 +50,9 @@ describe('ForecastSettingLowerUpperComponent', () => {
     const poorLower = fixture.nativeElement.querySelector('#poor-lower-temperature') as HTMLInputElement;
     const poorUpper = fixture.nativeElement.querySelector('#poor-upper-temperature') as HTMLInputElement;
 
+    expect([fairLower, fairUpper, poorLower, poorUpper].every((input) => input.getAttribute('step') === '1')).toBe(
+      true,
+    );
     expect(poorLower.getAttribute('max')).toBe('3');
     expect(fairLower.getAttribute('min')).toBe('0');
     expect(fairLower.getAttribute('max')).toBe('35');

@@ -45,6 +45,8 @@ describe('ForecastSettingUpperComponent', () => {
     const fairUpper = fixture.nativeElement.querySelector('#fair-upper-windSpeed') as HTMLInputElement;
     const poorUpper = fixture.nativeElement.querySelector('#poor-upper-windSpeed') as HTMLInputElement;
 
+    expect(fairUpper.getAttribute('step')).toBe('1');
+    expect(poorUpper.getAttribute('step')).toBe('1');
     expect(fairUpper.getAttribute('min')).toBe('0');
     expect(fairUpper.getAttribute('max')).toBe('42');
     expect(poorUpper.getAttribute('min')).toBe('38');

@@ -4,6 +4,7 @@
   <input
     [id]="id('fair-upper')"
     type="number"
+    step="1"
     class="form-control form-control-sm"
     [disabled]="!setting().show"
     [value]="setting().fairUpper ?? ''"
@@ -20,6 +21,7 @@
   <input
     [id]="id('poor-upper')"
     type="number"
+    step="1"
     class="form-control form-control-sm"
     [disabled]="!setting().show"
     [value]="setting().poorUpper ?? ''"

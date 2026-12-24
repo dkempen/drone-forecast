@@ -30,7 +30,7 @@ export abstract class ForecastSettingBaseComponent<TCardSettings extends Forecas
   protected update<K extends keyof TCardSettings>(property: K, event: Event): void {
     const input = event.target as HTMLInputElement;
 
-    if (input.validity.rangeUnderflow || input.validity.rangeOverflow) {
+    if (input.validity.rangeUnderflow || input.validity.rangeOverflow || input.validity.stepMismatch) {
       const currentValue = (this.setting() as unknown as Record<string, unknown>)[property as string];
       input.value = String(currentValue ?? '');
       return;
