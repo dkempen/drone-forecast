@@ -19,10 +19,11 @@ export class GeocodingService {
         const name = query().trim();
         const languageCode = language();
 
-        // Keep successful search results cached so previously searched locations remain available offline.
         return {
           queryKey: ['geocoding', name, languageCode],
           enabled: name.length >= 2,
+          // Reuse cached search results for as long as they remain in the query cache.
+          staleTime: Infinity,
           queryFn: async ({ signal }): Promise<GeocodingResponse> => {
             const response = await firstValueFrom(
               this.http

@@ -20,6 +20,7 @@ describe('GeocodingService', () => {
     http.match((req) => req.url === 'https://geocoding-api.open-meteo.com/v1/search');
     http.verify({ ignoreCancelled: true });
     TestBed.resetTestingModule();
+    vi.useRealTimers();
   });
 
   it('searches Open-Meteo and maps results to forecast locations', async () => {
@@ -48,7 +49,7 @@ describe('GeocodingService', () => {
     ]);
   });
 
-  it('reuses cached results for the same search', async () => {
+  it('reuses cached results regardless of their age', async () => {
     const first = TestBed.runInInjectionContext(() => service.search(signal('Amsterdam'), signal('nl')));
 
     await TestBed.tick();
@@ -63,13 +64,15 @@ describe('GeocodingService', () => {
 
     await new Promise((resolve) => setTimeout(resolve, 10));
 
-    http.expectNone((req) => req.url === 'https://geocoding-api.open-meteo.com/v1/search');
+    vi.useFakeTimers();
+    vi.setSystemTime(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
     const second = TestBed.runInInjectionContext(() => service.search(signal('Amsterdam'), signal('nl')));
 
     await TestBed.tick();
 
     expect(second.value()).toEqual(first.value());
+    http.expectNone((req) => req.url === 'https://geocoding-api.open-meteo.com/v1/search');
   });
 
   it('does not request results for short search terms', async () => {
