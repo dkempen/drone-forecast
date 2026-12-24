@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import Dialog from 'bootstrap/js/dist/dialog.js';
 import { vi } from 'vitest';
 
-import { SettingsModalComponent } from '../../../features/settings/modals/settings/settings-modal.component';
 import { HeaderComponent } from './header.component';
 
 describe('HeaderComponent', () => {
@@ -22,12 +22,20 @@ describe('HeaderComponent', () => {
   });
 
   it('opens the settings modal when the settings button is clicked', () => {
-    const open = vi.spyOn(SettingsModalComponent.prototype, 'open').mockResolvedValue(undefined);
+    const show = vi.fn().mockResolvedValue(undefined);
+    const dispose = vi.fn();
+    const instance = { show, dispose } as unknown as Dialog;
+
+    const getOrCreateInstance = vi.spyOn(Dialog, 'getOrCreateInstance').mockReturnValue(instance);
 
     const button = fixture.nativeElement.querySelector('button.settings') as HTMLButtonElement;
     button.click();
 
-    expect(open).toHaveBeenCalledOnce();
+    const dialog = fixture.nativeElement.querySelector('app-settings-modal dialog');
+
+    expect(getOrCreateInstance).toHaveBeenCalledOnce();
+    expect(getOrCreateInstance).toHaveBeenCalledWith(dialog);
+    expect(show).toHaveBeenCalledOnce();
   });
 
   it('provides an accessible name for the settings button', () => {
