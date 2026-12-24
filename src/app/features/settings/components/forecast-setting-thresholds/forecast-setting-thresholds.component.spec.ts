@@ -139,6 +139,27 @@ describe('ForecastSettingThresholdsComponent', () => {
     ]);
   });
 
+  it('ignores incomplete numeric input instead of treating it as a cleared value', () => {
+    const changes: Partial<ForecastSettingThresholds>[] = [];
+    fixture.componentInstance.valueChange.subscribe((value) => changes.push(value));
+
+    const input = fixture.nativeElement.querySelector('#poor-lower-temperature') as HTMLInputElement;
+
+    Object.defineProperty(input, 'validity', {
+      configurable: true,
+      value: {
+        badInput: true,
+        rangeUnderflow: false,
+        rangeOverflow: false,
+        stepMismatch: false,
+      },
+    });
+
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+
+    expect(changes).toEqual([]);
+  });
+
   it('renders only the configured threshold directions', () => {
     setInput(fixture, 'setting', {
       ...temperatureSetting,

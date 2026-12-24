@@ -23,6 +23,10 @@ export abstract class ForecastSettingBaseComponent<TCardSettings extends Forecas
   protected inputValue(event: Event, currentValue: unknown): string | number | undefined | null {
     const input = event.target as HTMLInputElement;
 
+    if (input.validity.badInput) {
+      return null;
+    }
+
     if (input.validity.rangeUnderflow || input.validity.rangeOverflow || input.validity.stepMismatch) {
       input.value = String(currentValue ?? '');
       return null;
