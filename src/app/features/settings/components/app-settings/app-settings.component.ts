@@ -1,5 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
-import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { Component, inject } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Language } from '../../../../core/providers/i18n/i18n.provider';
 import { ASSESSMENT_ALTITUDES, AssessmentAltitude, FORECAST_DAYS, ForecastDays } from '../../models/app-settings';
 import { SettingsService } from '../../services/settings/settings.service';
@@ -11,10 +11,9 @@ import { SettingsService } from '../../services/settings/settings.service';
   styleUrl: './app-settings.component.scss',
 })
 export class AppSettingsComponent {
-  private readonly translocoService = inject(TranslocoService);
   private readonly settingsService = inject(SettingsService);
 
-  protected readonly languages = signal<string[]>(this.translocoService.getAvailableLangs().map((x) => x.toString()));
+  protected readonly languages = Object.values(Language);
   protected readonly currentLanguage = this.settingsService.select((x) => x.app.language);
   protected readonly animations = this.settingsService.select((x) => x.app.animations);
   protected readonly showSeconds = this.settingsService.select((x) => x.app.showSeconds);

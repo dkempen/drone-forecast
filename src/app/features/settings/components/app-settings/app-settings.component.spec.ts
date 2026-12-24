@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { Language } from '../../../../core/providers/i18n/i18n.provider';
 import { SettingsService } from '../../services/settings/settings.service';
 import { AppSettingsComponent } from './app-settings.component';
 
@@ -29,12 +30,27 @@ describe('AppSettingsComponent', () => {
     expect(Array.from(assessmentAltitude.options).map((option) => option.value)).toEqual(['10', '80', '120']);
   });
 
-  it('updates the language when the selection changes', () => {
+  it('renders Dutch as selected when it is the configured language', async () => {
+    settingsService.updateAppSettings({ language: Language.Dutch });
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
     const language = fixture.nativeElement.querySelector('#language') as HTMLSelectElement;
-    language.value = 'nl';
+    expect(language.value).toBe(Language.Dutch);
+  });
+
+  it('updates and renders the language when the selection changes', async () => {
+    const language = fixture.nativeElement.querySelector('#language') as HTMLSelectElement;
+    language.value = Language.Dutch;
     language.dispatchEvent(new Event('change'));
 
-    expect(settingsService.settings().app.language).toBe('nl');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(settingsService.settings().app.language).toBe(Language.Dutch);
+    expect(language.value).toBe(Language.Dutch);
+    expect(language.selectedOptions[0].textContent).toContain('Nederlands');
   });
 
   it('updates animations when the checkbox changes', () => {

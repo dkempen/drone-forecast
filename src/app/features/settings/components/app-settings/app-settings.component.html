@@ -5,9 +5,9 @@
 <div class="row">
   <label for="language" class="sm:col-4 col-form-label">{{ 'language.title' | transloco }}</label>
   <div class="col-auto">
-    <select id="language" class="form-control" [value]="currentLanguage()" (change)="updateLanguage($event)">
-      @for (language of languages(); track $index) {
-        <option [value]="language">
+    <select id="language" class="form-control" (change)="updateLanguage($event)">
+      @for (language of languages; track $index) {
+        <option [value]="language" [selected]="language === currentLanguage()">
           {{ `language.${language}` | transloco: undefined : `${language}|static` }}
           @if (language === currentLanguage()) {
             ({{ 'language.current' | transloco }})
