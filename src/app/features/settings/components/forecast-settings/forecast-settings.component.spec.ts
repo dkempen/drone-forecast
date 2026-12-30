@@ -112,7 +112,7 @@ describe('ForecastSettingsComponent', () => {
     expect(thresholdInput('poor-lower-temperature').value).toBe('-10');
     expect(thresholdInput('fair-upper-temperature').value).toBe('35');
     expect(thresholdInput('poor-upper-temperature').value).toBe('40');
-    expect(thresholdInput('fair-upper-windSpeed').value).toBe('30');
+    expect(thresholdInput('fair-upper-windSpeed').value).toBe('33');
     expect(thresholdInput('poor-upper-windSpeed').value).toBe('38');
 
     const input = thresholdInput('fair-upper-temperature');

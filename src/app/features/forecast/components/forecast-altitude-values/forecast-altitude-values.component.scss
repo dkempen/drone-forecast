@@ -7,6 +7,7 @@
   align-items: center;
   gap: 0.125rem;
   width: 100%;
+  margin-block-start: 0.05rem;
 }
 
 .altitude-value {
@@ -63,10 +64,19 @@
 
 .altitude-value__reading {
   display: inline-block;
+  box-sizing: border-box;
   overflow: clip;
+  width: auto;
+  height: 1em;
+  min-height: 1em;
   font-size: 0.75rem;
   line-height: 1;
   --text-morph-suffix-font-size: 0.5rem;
+}
+
+.altitude-value__placeholder {
+  width: 2em;
+  flex-shrink: 0;
 }
 
 .altitude-value__label,

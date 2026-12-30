@@ -48,6 +48,9 @@ describe('ForecastAltitudeValuesComponent', () => {
       fixture.nativeElement.querySelectorAll('.altitude-value__reading .text-morph__value') as NodeListOf<HTMLElement>,
     ).map((element) => element.textContent?.trim() ?? '');
 
+  const placeholders = (): HTMLElement[] =>
+    Array.from(fixture.nativeElement.querySelectorAll('.altitude-value__placeholder') as NodeListOf<HTMLElement>);
+
   beforeEach(async () => {
     settingsState = signal({
       app: {
@@ -91,6 +94,12 @@ describe('ForecastAltitudeValuesComponent', () => {
 
     expect(labels()).toEqual(['80m', '120m']);
     expect(readings()).toEqual(['18', '21']);
+  });
+
+  it('renders an individual placeholder for each other altitude while loading', () => {
+    expect(labels()).toEqual(['80m', '120m']);
+    expect(placeholders()).toHaveLength(2);
+    expect(placeholders().every((element) => element.classList.contains('placeholder'))).toBe(true);
   });
 
   it('displays the actual 2m temperature measurement label', async () => {
@@ -137,13 +146,15 @@ describe('ForecastAltitudeValuesComponent', () => {
     expect(labels()).toEqual(['10m', '120m']);
   });
 
-  it('is visible only when a forecast exists and other altitude values are enabled', () => {
-    expect(fixture.nativeElement.querySelector('.altitude-values')).toBeNull();
+  it('is visible whenever other altitude values are enabled', () => {
+    expect(fixture.nativeElement.querySelector('.altitude-values')).not.toBeNull();
+    expect(placeholders()).toHaveLength(2);
 
     setInput(fixture, 'forecast', forecast);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.altitude-values')).not.toBeNull();
+    expect(placeholders()).toHaveLength(0);
 
     settingsState.update((settings) => ({
       ...settings,
@@ -164,7 +175,8 @@ describe('ForecastAltitudeValuesComponent', () => {
     setInput(fixture, 'forecast', null);
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('.altitude-values')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.altitude-values')).not.toBeNull();
+    expect(placeholders()).toHaveLength(2);
   });
 
   it('displays the conclusion colour for each altitude', () => {

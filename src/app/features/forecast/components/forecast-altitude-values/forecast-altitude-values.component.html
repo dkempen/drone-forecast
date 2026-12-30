@@ -6,7 +6,7 @@
       @let value = getAltitudeValue(altitude);
       @let status = getAltitudeConclusion(altitude);
 
-      @if (value !== null) {
+      @if (!data || value !== null) {
         <span
           class="altitude-value"
           [class.altitude-value--same-status]="status === data?.conclusion"
@@ -19,20 +19,24 @@
         >
           <span class="altitude-value__label">{{ getAltitudeLabel(altitude) }}</span>
 
-          @if (directionAngles(); as angles) {
-            <i
-              class="bi bi-arrow-down altitude-arrow"
-              [class.animate]="animate() && changedDirections().has(altitude)"
-              aria-hidden="true"
-              [style.transform]="'rotate(' + angles[altitude] + 'deg)'"
-            ></i>
-          }
+          @if (value !== null) {
+            @if (directionAngles(); as angles) {
+              <i
+                class="bi bi-arrow-down altitude-arrow"
+                [class.animate]="animate() && changedDirections().has(altitude)"
+                aria-hidden="true"
+                [style.transform]="'rotate(' + angles[altitude] + 'deg)'"
+              ></i>
+            }
 
-          <app-text-morph
-            class="altitude-value__reading"
-            [value]="round(value)"
-            [suffix]="`unit.${card().unit}` | transloco"
-          />
+            <app-text-morph
+              class="altitude-value__reading"
+              [value]="round(value)"
+              [suffix]="`unit.${card().unit}` | transloco"
+            />
+          } @else {
+            <span class="altitude-value__reading altitude-value__placeholder placeholder" aria-hidden="true">​</span>
+          }
         </span>
       }
     }

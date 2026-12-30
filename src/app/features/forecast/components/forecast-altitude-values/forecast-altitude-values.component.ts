@@ -28,7 +28,7 @@ export class ForecastAltitudeValuesComponent {
   protected readonly altitudes = computed(() =>
     ASSESSMENT_ALTITUDES.filter((altitude) => altitude !== this.assessmentAltitude()),
   );
-  protected readonly visible = computed(() => this.forecast() !== null && this.showOtherAltitudeValues());
+  protected readonly visible = computed(() => this.showOtherAltitudeValues());
 
   protected readonly joinAltitudeValues = computed(() => {
     const forecast = this.forecast();

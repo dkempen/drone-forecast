@@ -5,6 +5,11 @@ article {
   cursor: auto;
 }
 
+h2 {
+  block-size: 1.8rem;
+  line-height: 1.8rem;
+}
+
 @include bp.media-breakpoint-down(sm) {
   h2 {
     font-size: 1rem;
