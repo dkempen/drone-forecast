@@ -16,7 +16,7 @@ export class ForecastDataStatusComponent {
   protected readonly weather = this.weatherService.weather;
   protected readonly hasLocation = this.weatherService.hasLocation;
 
-  protected readonly isLoading = computed(() => this.weather.isPending());
+  protected readonly isLoading = computed(() => !this.hasLocation() || this.weather.isPending());
   protected readonly isLive = computed(() => this.weather.data() !== undefined && !this.weather.isError());
   protected readonly status = computed(() => (this.isLoading() ? 'loading' : this.isLive() ? 'live' : 'error'));
 
@@ -45,6 +45,8 @@ export class ForecastDataStatusComponent {
   });
 
   protected refreshForecast(): void {
-    this.weatherService.refresh();
+    if (this.hasLocation()) {
+      this.weatherService.refresh();
+    }
   }
 }

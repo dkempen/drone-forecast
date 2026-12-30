@@ -76,12 +76,18 @@ describe('ForecastDataStatusComponent', () => {
     expect(forecastAgeText()).toBe('Updated 2m ago');
   });
 
-  it('hides the refresh control when no location is available', () => {
+  it('keeps the refresh control visible while the location is initializing', () => {
     hasLocation.set(false);
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('button')).toBeNull();
-    expect(fixture.nativeElement.querySelector('#forecast-status-label')).toBeNull();
+    const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    const status = fixture.nativeElement.querySelector('#forecast-status-label') as HTMLElement;
+
+    expect(button).not.toBeNull();
+    expect(button.querySelector('.status-loading')).not.toBeNull();
+    expect(button.disabled).toBe(true);
+    expect(forecastAgeText()).toBe('Loading forecast…');
+    expect(status.textContent?.trim()).toBe('Loading forecast');
   });
 
   it('shows the live status and refresh control when a location is available', () => {
@@ -151,6 +157,18 @@ describe('ForecastDataStatusComponent', () => {
     button.click();
 
     expect(refresh).toHaveBeenCalledOnce();
+  });
+
+  it('does not refresh when no location is available', () => {
+    hasLocation.set(false);
+    fixture.detectChanges();
+
+    const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+
+    button.click();
+
+    expect(button.disabled).toBe(true);
+    expect(refresh).not.toHaveBeenCalled();
   });
 
   it('disables the refresh control while weather data is fetching', () => {
