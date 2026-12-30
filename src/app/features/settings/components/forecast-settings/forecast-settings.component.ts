@@ -104,7 +104,7 @@ export class ForecastSettingsComponent implements OnDestroy {
             thresholds: {
               ...setting.thresholds,
               upper: {
-                fair: Math.round(preset.maxWindSpeed * 0.8),
+                fair: preset.maxWindSpeed - 5,
                 poor: preset.maxWindSpeed,
               },
             },
