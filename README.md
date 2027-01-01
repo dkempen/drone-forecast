@@ -249,7 +249,7 @@ Weather forecasts are estimates and may not reflect actual local conditions. Alw
 [vulnerabilities]: package.json
 [stars-badge]: https://img.shields.io/github/stars/dkempen/drone-forecast
 [stars]: https://github.com/dkempen/drone-forecast
-[`compose.yaml`]: compose.yaml
+[`compose.yaml`]: docker/compose.yaml
 [open-meteo]: https://open-meteo.com/
 [open-meteo-license]: https://creativecommons.org/licenses/by/4.0/
 [open-meteo-terms]: https://open-meteo.com/en/terms

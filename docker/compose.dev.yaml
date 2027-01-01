@@ -1,8 +1,9 @@
+name: drone-forecast
 services:
   drone-forecast:
     build:
-      context: .
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: docker/build.Dockerfile
     container_name: drone-forecast
     ports:
       - 8080:8080

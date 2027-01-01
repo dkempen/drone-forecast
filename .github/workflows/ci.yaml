@@ -160,7 +160,7 @@ jobs:
         id: push
         with:
           context: .
-          file: Dockerfile.ci
+          file: docker/ci.Dockerfile
           push: true
           pull: true
           tags: ${{ steps.meta.outputs.tags }}
