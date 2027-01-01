@@ -53,6 +53,7 @@
     "@vite-pwa/assets-generator": "^2.0.0",
     "@vitest/coverage-v8": "^5.1.2",
     "angular-eslint": "^22.9.0",
+    "cf": "^1.4.0",
     "eslint": "^10.17.0",
     "eslint-plugin-only-warn": "^1.2.1",
     "husky": "^9.1.7",

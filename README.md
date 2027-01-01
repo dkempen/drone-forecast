@@ -15,6 +15,7 @@
 
 <div align="center">
 
+[![Website][website-badge]][website]
 [![Version][version-badge]][version]
 [![GitHub Container Registry][ghcr-badge]][ghcr]
 [![Docker Hub][dockerhub-badge]][dockerhub]
@@ -30,8 +31,14 @@
   Weather forecasts for drone pilots. Track hourly conditions, set custom flying limits, and find the best time to fly.
 </b></font></p>
 
+<p align="center">
+  <a href="https://droneforecast.nl"><strong>Try the live app</strong></a>
+</p>
+
 <div align="center">
-  <img src="https://raw.githubusercontent.com/dkempen/drone-forecast/master/images/demo.gif" alt="Drone Forecast app demonstration">
+  <a href="https://droneforecast.nl">
+    <img src="https://raw.githubusercontent.com/dkempen/drone-forecast/master/images/demo.gif" alt="Open the live Drone Forecast app">
+  </a>
 </div>
 
 ## Features
@@ -48,7 +55,13 @@
 - **Efficient** - Automatically refreshes forecasts every hour, supports manual refresh, and persists cached weather data locally for faster loading and offline use.
 - **Open source** - Built with Angular and powered by the free Open-Meteo weather and geocoding APIs.
 
-## Installation
+## Try it online
+
+Use the hosted version at **[droneforecast.nl](https://droneforecast.nl)**.
+
+No installation is required. Add it to your home screen for an app-like experience.
+
+## Self-hosting
 
 The recommended way to run Drone Forecast is using Docker Compose.
 
@@ -203,7 +216,8 @@ On pushes to the default branch or version tags, the workflow also builds and pu
 - **UI toolkit** - [Bootstrap]
 - **Weather and geocoding data** - [Open-Meteo]
 - **Data fetching and caching** - [TanStack Query]
-- **Static web server deployment** - [Static Web Server]
+- **Deployment** - [Cloudflare Workers]
+- **Self-hosted web server** - [Static Web Server]
 
 ## Data sources
 
@@ -219,6 +233,8 @@ Weather forecasts and location search are provided by [Open-Meteo][open-meteo].
 
 Weather forecasts are estimates and may not reflect actual local conditions. Always assess current conditions, follow applicable regulations and manufacturer guidance, and use your own judgement when deciding whether it is safe to fly. The pilot is responsible for the flight and its safety.
 
+[website-badge]: https://img.shields.io/badge/Website-1284c5
+[website]: https://droneforecast.nl
 [version-badge]: https://img.shields.io/github/v/release/dkempen/drone-forecast?label=Version
 [version]: https://github.com/dkempen/drone-forecast/releases
 [ghcr-badge]: https://img.shields.io/badge/GHCR-5f5f5f?logo=docker&logoColor=fff
@@ -243,4 +259,5 @@ Weather forecasts are estimates and may not reflect actual local conditions. Alw
 [angular]: https://angular.dev/
 [bootstrap]: https://getbootstrap.com/
 [tanstack query]: https://tanstack.com/query/latest/docs/framework/angular/overview
+[cloudflare workers]: https://workers.cloudflare.com/
 [static web server]: https://static-web-server.net/
