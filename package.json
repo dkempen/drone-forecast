@@ -1,6 +1,7 @@
 {
   "name": "drone-forecast",
   "private": true,
+  "type": "module",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",

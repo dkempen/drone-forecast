@@ -12,7 +12,7 @@ on:
       - .husky/**
       - .vscode/**
       - compose*.yaml
-      - lint-staged.config.mts
+      - lint-staged.config.ts
       - README.md
 
 concurrency:
